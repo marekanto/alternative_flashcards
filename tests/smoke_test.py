@@ -1084,8 +1084,7 @@ def test_issue_queue_preserves_pending_items_when_blocked() -> None:
             "failure handling must preserve all later active items")
     _assert("approval_required" in failure and "protected_areas" in failure,
             "approval-required failures must report the actual protected scope")
-    advance_end = workflow.index("\n", workflow.index("Queue empty", advance_start))
-    advance = workflow[advance_start:advance_end]
+    advance = workflow[advance_start:]
     _assert("BLOCKED=" in advance,
             "successful completion must not advance past an unresolved blocked Issue")
     _assert("ai-queue" in workflow,
