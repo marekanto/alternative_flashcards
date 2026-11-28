@@ -210,7 +210,8 @@ def _workflow_invariants(path: str, text: str) -> None:
                 "set -o pipefail", "gh pr checks", "--required", "gh pr merge"]
     if path.endswith("ai-issue.yml"):
         required.extend([
-            "ai-sensitive-approved", "ai-blocked", "ALLOW_SENSITIVE_CHANGES",
+            "ai-sensitive-approved", "ai-blocked", "ai-queue", "ALLOW_SENSITIVE_CHANGES",
+            "BLOCKER=", "OLDER_ACTIVE=", "approval_required", "protected_areas",
             "Verify sensitive approval fingerprint",
             "Verify task and approval unchanged before PR",
             "agent/issue_payload.py", "agent/approval.py",

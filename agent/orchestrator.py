@@ -41,6 +41,7 @@ FAILURE_INFRASTRUCTURE = "infrastructure"
 FAILURE_TRUNCATED_OUTPUT = "truncated_output"
 FAILURE_NON_INFRASTRUCTURE = "non_infrastructure"
 FAILURE_NONE = "none"
+FAILURE_APPROVAL_REQUIRED = "approval_required"
 
 
 def run(args):
@@ -306,13 +307,9 @@ def _run_pipeline():
                 )
             continue
 
-        try:
-            enforce_sensitive_guard(source, updated, allow_sensitive)
-        except SensitiveChangeNotApproved as e:
-            raise RuntimeError(
-                f"{e} Workflow stopped without retrying. "
-                "Obtain explicit approval for this Issue before rerunning."
-            ) from e
+        # The actual patch is authoritative for protected-scope classification.
+        # Never infer that approval is unnecessary from the task's stated intent.
+        enforce_sensitive_guard(source, updated, allow_sensitive)
 
         source_path.write_text(updated, encoding="utf-8")
         try:
@@ -398,6 +395,14 @@ def main():
         print("MAINTENANCE_ELIGIBLE=false")
         print("ERROR:", str(exc), file=sys.stderr)
         raise
+    except SensitiveChangeNotApproved as exc:
+        areas = ",".join(exc.areas)
+        _write_github_outputs(False, FAILURE_APPROVAL_REQUIRED, protected_areas=areas)
+        print("ERROR_CLASS=" + FAILURE_APPROVAL_REQUIRED)
+        print("PROTECTED_AREAS=" + areas)
+        print("MAINTENANCE_ELIGIBLE=false")
+        print("ERROR:", str(exc), file=sys.stderr)
+        raise
     except Exception as exc:
         _write_github_outputs(False, FAILURE_NON_INFRASTRUCTURE)
         print("ERROR_CLASS=" + FAILURE_NON_INFRASTRUCTURE)
@@ -409,7 +414,7 @@ def main():
     print("MAINTENANCE_ELIGIBLE=false")
 
 
-def _write_github_outputs(maintenance_eligible: bool, failure_class: str):
+def _write_github_outputs(maintenance_eligible: bool, failure_class: str, protected_areas: str = ""):
     """Publish an explicit, conservative recovery decision to GitHub Actions."""
     output_path = os.getenv("GITHUB_OUTPUT")
     if not output_path:
@@ -417,6 +422,8 @@ def _write_github_outputs(maintenance_eligible: bool, failure_class: str):
     with open(output_path, "a", encoding="utf-8") as output:
         output.write(f"maintenance_eligible={str(maintenance_eligible).lower()}\n")
         output.write(f"failure_class={failure_class}\n")
+        if protected_areas:
+            output.write(f"protected_areas={protected_areas}\n")
 
 
 if __name__ == "__main__":
