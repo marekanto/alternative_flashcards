@@ -76,15 +76,20 @@ def changed_protected_areas(before, after):
 class SensitiveChangeNotApproved(PermissionError):
     """Patch touches protected logic without explicit per-Issue approval."""
 
+    def __init__(self, areas):
+        self.areas = sorted(set(areas))
+        super().__init__(
+            "Protected AltCards logic changed without explicit approval: "
+            + ", ".join(self.areas)
+            + ". Approval is determined from the actual source diff, not task intent. "
+            + "Add ai-sensitive-approved only after reviewing and approving this exact scope."
+        )
+
 
 def enforce_sensitive_guard(before, after, allow_sensitive):
     changed = changed_protected_areas(before, after)
     if changed and not allow_sensitive:
-        raise SensitiveChangeNotApproved(
-            "Protected AltCards logic changed without explicit approval: "
-            + ", ".join(changed)
-            + ". Add the ai-sensitive-approved label only after approving this exact scope."
-        )
+        raise SensitiveChangeNotApproved(changed)
 
 
 def enforce_file_allowlist(paths):
