@@ -58,6 +58,8 @@ jobs:
             --description "Explicit owner approval for protected AltCards logic changes" || true
           gh label create ai-blocked --color B60205 \
             --description "Agent failed; queue is paused until human intervention" || true
+          gh label create ai-queue --color FBCA04 \
+            --description "Waiting in the serialized AI issue queue" || true
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -75,11 +77,30 @@ jobs:
           CURRENT=$(gh issue view "$ISSUE_NUMBER" --json state,labels)
           STATE=$(echo "$CURRENT" | jq -r '.state')
           HAS_ACTIVE_LABEL=$(echo "$CURRENT" | jq -r '[.labels[].name] | index("ai-task") != null')
+          HAS_BLOCKED_LABEL=$(echo "$CURRENT" | jq -r '[.labels[].name] | index("ai-blocked") != null')
           HAS_SENSITIVE_APPROVAL=$(echo "$CURRENT" | jq -r '[.labels[].name] | index("ai-sensitive-approved") != null')
-          if [ "$STATE" != "OPEN" ] || [ "$HAS_ACTIVE_LABEL" != "true" ]; then
+          if [ "$STATE" != "OPEN" ] || [ "$HAS_ACTIVE_LABEL" != "true" ] || [ "$HAS_BLOCKED_LABEL" = "true" ]; then
             echo "active=false" >> "$GITHUB_OUTPUT"
             echo "allow_sensitive=false" >> "$GITHUB_OUTPUT"
-            echo "Issue is no longer the active queue item; skipping stale workflow run."
+            echo "Issue is closed, blocked, or no longer active; skipping stale workflow run."
+            exit 0
+          fi
+          BLOCKER=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label ai-blocked \
+            --json number --jq "[.[] | select(.number < $ISSUE_NUMBER)] | sort_by(.number) | .[0].number")
+          OLDER_ACTIVE=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label ai-task \
+            --json number --jq "[.[] | select(.number < $ISSUE_NUMBER)] | sort_by(.number) | .[0].number")
+          if [ "$BLOCKER" != "null" ] && [ -n "$BLOCKER" ]; then
+            echo "Queue paused by earlier blocked Issue #$BLOCKER."
+            gh issue edit "$ISSUE_NUMBER" --add-label ai-queue --remove-label ai-task
+            echo "active=false" >> "$GITHUB_OUTPUT"
+            echo "allow_sensitive=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$OLDER_ACTIVE" != "null" ] && [ -n "$OLDER_ACTIVE" ]; then
+            echo "Issue #$OLDER_ACTIVE owns the worker; returning #$ISSUE_NUMBER to ai-queue."
+            gh issue edit "$ISSUE_NUMBER" --add-label ai-queue --remove-label ai-task
+            echo "active=false" >> "$GITHUB_OUTPUT"
+            echo "allow_sensitive=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           echo "active=true" >> "$GITHUB_OUTPUT"
@@ -462,13 +483,28 @@ jobs:
           # Oznaczamy problem i zdejmujemy ai-task, aby komentarze nie uruchamiały
           # kolejnych prób w pętli. Człowiek musi świadomie ponownie dodać ai-task.
           gh issue edit "$ISSUE_NUMBER" --add-label ai-blocked --remove-label ai-task
+
+          # A failed item pauses the queue. Persist later active items as queued,
+          # even if their pending workflow runs are cancelled by GitHub concurrency.
+          for QUEUED in $(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label ai-task \
+            --json number --jq "[.[] | select(.number > $ISSUE_NUMBER) | .number] | .[]"); do
+            gh issue edit "$QUEUED" --add-label ai-queue --remove-label ai-task
+          done
+
+          if [ "${{ steps.agent.outputs.failure_class }}" = "approval_required" ]; then
+            FAILURE_NOTE="The actual patch changed protected area(s): ${{ steps.agent.outputs.protected_areas }}. Approval is determined from the source diff, not from the task's intended behaviour. Review and explicitly approve this exact scope before retrying."
+          else
+            FAILURE_NOTE="The agent did not complete the task. Review the workflow log and correct the cause before retrying."
+          fi
           gh issue comment "$ISSUE_NUMBER" --body "$(cat <<EOF_COMMENT
           ❌ **Agent nie ukończył zadania. Kolejka została zatrzymana.**
 
-          Issue otrzymało etykietę \`ai-blocked\`, a aktywna etykieta \`ai-task\` została zdjęta.
+          $FAILURE_NOTE
+
+          Issue otrzymało etykietę `ai-blocked`, a aktywna etykieta `ai-task` została zdjęta. Późniejsze zadania zachowano jako `ai-queue`.
           Sprawdź [log workflow](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}).
 
-          Po usunięciu przyczyny błędu usuń \`ai-blocked\` i ponownie dodaj \`ai-task\`. Dopiero wtedy agent wznowi to zadanie. Kolejka nie przejdzie do następnego Issue automatycznie.
+          Po usunięciu przyczyny błędu usuń `ai-blocked` i ponownie dodaj `ai-task`. Kolejka nie przejdzie do następnego Issue automatycznie.
           EOF_COMMENT
           )"
 
@@ -478,6 +514,13 @@ jobs:
           # Usuwamy aktywną etykietę dopiero po merge i zamknięciu bieżącego Issue.
           gh issue edit "$ISSUE_NUMBER" --remove-label ai-task
 
+          BLOCKED=$(gh issue list --repo "$GITHUB_REPOSITORY" --label ai-blocked --state open \
+            --json number --jq 'sort_by(.number) | .[0].number')
+          if [ -n "$BLOCKED" ] && [ "$BLOCKED" != "null" ]; then
+            echo "Queue remains paused by blocked Issue #$BLOCKED."
+            exit 0
+          fi
+
           NEXT=$(gh issue list --repo "$GITHUB_REPOSITORY" \
             --label ai-queue --state open --limit 100 \
             --json number,labels \
@@ -485,7 +528,7 @@ jobs:
 
           if [ -n "$NEXT" ] && [ "$NEXT" != "null" ]; then
             echo "Starting next queued issue: #$NEXT"
-            # Jedna operacja etykiet uruchamia następny workflow.
+            gh issue edit "$NEXT" --remove-label ai-task --add-label ai-queue
             gh issue edit "$NEXT" --add-label ai-task --remove-label ai-queue
           else
             echo "Queue empty — all tasks completed."
