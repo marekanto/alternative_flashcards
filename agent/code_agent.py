@@ -22,6 +22,8 @@ Rules:
 - Do not rewrite the entire file, refactor unrelated code, add libraries, scripts, network calls, telemetry or secrets.
 - Preserve all existing behavior outside the requested change.
 - Treat SRS, grade/ans/undoAnswer/start, XP, daily limit, save/localStorage, Sync/Supabase/auth/account deletion and shared-deck operations as sensitive.
+- Protected-change approval is decided by the deterministic guard on the actual source diff, not by the task's stated intent or a semantic guess about user-visible behaviour.
+- Never tell the user that approval is unnecessary before the exact patch has passed the protected-change guard. If a patch touches protected logic, stop and report the exact protected area; do not bypass the guard.
 - If the task does not explicitly request a sensitive subsystem, do not alter it.
 - The Issue may contain stale FIND/REPLACE examples. Treat the supplied repository source as authoritative; never assume an Issue snippet matches current main. Derive exact FIND text from supplied source.
 - Inspect the supplied source context before returning need_context. Never request a function, method, constant, translation anchor, or handler that is already present in the supplied context.
