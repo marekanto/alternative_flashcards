@@ -424,6 +424,18 @@ def build_context(task: str, source: str, extra_names: list[str] | None = None) 
                 else:
                     missing.append(f"html:{name}")
                 continue
+            # Qualified Sync.method requests are JavaScript object methods,
+            # not dotted TR dictionary keys. Resolve them against the current
+            # Sync object before attempting translation-entry extraction.
+            sync_method_match = re.fullmatch(r"Sync\.([A-Za-z_$][\w$]{0,80})", name)
+            if sync_method_match:
+                method = sync_method_match.group(1)
+                sync_body = extract_sync_method(source, method)
+                if sync_body:
+                    push(f"expanded:Sync.{method}", sync_body)
+                else:
+                    missing.append(f"Sync.{method}")
+                continue
             is_translation_key = bool(
                 re.fullmatch(r"[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+", name)
             )
