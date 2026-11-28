@@ -618,7 +618,7 @@ Sync = {
       if(!data || !data.length) return;
       const latest = data[0];
       const lastSeen = localStorage.getItem('altcards-changelog');
-      if (lastSeen !== latest.version) {
+      if (lastSeen !== latest.version && this.profile) {
         const titleTxt = latest['title_' + UI] || latest.title_pl || latest.title_en || latest.title || '';
         const contentTxt = latest['content_' + UI] || latest.content_pl || latest.content_en || latest.content || '';
         setTimeout(() => {
@@ -628,7 +628,7 @@ Sync = {
             <h2 style="text-align:center;font-size:32px;margin-bottom:10px">🚀</h2>
             <h3 style="text-align:center;color:var(--ac)">${esc(titleTxt)}</h3>
             <div class="mu" style="margin-bottom:24px;line-height:1.6">${esc(contentTxt)}</div>
-            <button class="p" onclick="document.getElementById('md').remove(); localStorage.setItem('altcards-changelog', '${latest.version}')">${t('common.ok')}</button>
+            <button class="p" onclick="document.getElementById('md').remove(); localStorage.setItem('altcards-changelog', '${latest.version}'); render()">${t('common.ok')}</button>
           </div>`;
           document.body.appendChild(m);
         }, 2000);
