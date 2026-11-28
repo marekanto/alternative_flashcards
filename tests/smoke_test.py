@@ -566,6 +566,29 @@ def test_need_context_symbol_extraction() -> None:
             and "expanded:TR:add.sg.unavailable" in translation_context["included"],
             f"orchestrator did not deliver the requested translation context: {translation_context}")
 
+    sync_method_proposal = {
+        "status": "need_context",
+        "reason": "Need current `Sync.checkChangelog` method source for a minimal patch.",
+        "missing_context": ["Sync.checkChangelog"],
+    }
+    sync_method_names = orchestrator._requested_context_names(
+        sync_method_proposal, "Fix changelog timer during onboarding"
+    )
+    _assert("Sync.checkChangelog" in sync_method_names,
+            f"qualified Sync method was not extracted: {sync_method_names}")
+    sync_method_context = build_context(
+        "Fix changelog timer during onboarding", SOURCE,
+        extra_names=sync_method_names,
+    )
+    _assert(sync_method_context["ok"],
+            f"qualified Sync method context failed: {sync_method_context['missing']}")
+    _assert("expanded:Sync.checkChangelog" in sync_method_context["included"],
+            f"qualified Sync method context was not included: {sync_method_context['included']}")
+    _assert("async checkChangelog()" in sync_method_context["context"],
+            "qualified Sync context did not include the current async method body")
+    _assert("translation:Sync.checkChangelog" not in sync_method_context["missing"],
+            "qualified Sync method was incorrectly treated as a translation key")
+
     html_proposal = {
         "status": "need_context",
         "reason": "Need the exact source around the closing body tag.",
