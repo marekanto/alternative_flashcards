@@ -516,7 +516,7 @@ function saveNick(){
   $('#nick-err').textContent = '';
   Sync.setNickname(n).then(err=>{
     if(err) $('#nick-err').textContent = err.includes('duplicate') ? t('nick.taken') : err;
-    else { $('#md').remove(); hideLogin(); render(); toast(t('nick.welcome').replace('{n}', n)); }
+    else { $('#md').remove(); hideLogin(); render(); toast(t('nick.welcome').replace('{n}', n)); if(Sync.pendingTutorial){ Sync.pendingTutorial = false; showTutorial(); } }
   });
 }
 
@@ -549,7 +549,7 @@ function showLogin(){
     if(signUp&&!r.data.session){err.textContent=t('login.err.confirm');return}
     Sync.user = r.data.user || r.data.session?.user;
     await Sync.startSession();
-    if(signUp) showTutorial();
+    if(signUp) { if(Sync.profile) showTutorial(); else Sync.pendingTutorial = true; }
   };
   $('#lbtn').onclick=()=>go(false);
   $('#rbtn').onclick=()=>go(true);
