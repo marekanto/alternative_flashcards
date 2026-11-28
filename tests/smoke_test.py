@@ -291,8 +291,11 @@ def test_sensitive_guard_requires_explicit_approval() -> None:
     after = "const defaults={newLimit:50,dailyGoal:20,xp:0};"
     try:
         enforce_sensitive_guard(before, after, False)
-    except SensitiveChangeNotApproved:
-        pass
+    except SensitiveChangeNotApproved as exc:
+        _assert(exc.areas == ["defaults"],
+                f"approval exception did not expose exact protected areas: {exc.areas}")
+        _assert("actual source diff" in str(exc),
+                "approval explanation must distinguish actual diff from task intent")
     else:
         raise AssertionError("protected defaults change passed without approval")
 
@@ -1039,6 +1042,57 @@ def test_ordinary_qa_failure_is_not_eligible_for_maintenance() -> None:
 
 
 
+def test_orchestrator_emits_approval_required_classification() -> None:
+    import os
+    import tempfile
+    import orchestrator
+    from unittest.mock import patch
+
+    with tempfile.TemporaryDirectory(prefix="altcards-approval-output-") as td:
+        output = pathlib.Path(td) / "github-output.txt"
+        with patch.dict(os.environ, {"GITHUB_OUTPUT": str(output)}), \
+             patch.object(orchestrator, "_run_pipeline",
+                          side_effect=SensitiveChangeNotApproved(["sync"])):
+            try:
+                orchestrator.main()
+            except SensitiveChangeNotApproved:
+                pass
+            else:
+                raise AssertionError("protected change must stop the orchestrator")
+        payload = output.read_text(encoding="utf-8")
+        _assert("failure_class=approval_required" in payload,
+                "protected change was not classified as approval_required")
+        _assert("protected_areas=sync" in payload,
+                "protected area was not exposed to the workflow")
+
+
+def test_issue_queue_preserves_pending_items_when_blocked() -> None:
+    from agent import maintenance_agent
+
+    workflow = (ROOT / ".github/workflows/ai-issue.yml").read_text(encoding="utf-8")
+    gate_start = workflow.index("- name: Verify issue is still the active queue item")
+    gate_end = workflow.index("- name: Clarify", gate_start)
+    gate = workflow[gate_start:gate_end]
+    _assert("BLOCKER=" in gate and "OLDER_ACTIVE=" in gate,
+            "queue worker must respect earlier blocked and active Issues")
+    _assert("--add-label ai-queue --remove-label ai-task" in gate,
+            "later active items must be durably demoted to ai-queue")
+    failure_start = workflow.index("- name: Block failed issue and stop automatic retries")
+    advance_start = workflow.index("- name: Advance queue", failure_start)
+    failure = workflow[failure_start:advance_start]
+    _assert("select(.number > $ISSUE_NUMBER)" in failure,
+            "failure handling must preserve all later active items")
+    _assert("approval_required" in failure and "protected_areas" in failure,
+            "approval-required failures must report the actual protected scope")
+    advance_end = workflow.index("\n", workflow.index("Queue empty", advance_start))
+    advance = workflow[advance_start:advance_end]
+    _assert("BLOCKED=" in advance,
+            "successful completion must not advance past an unresolved blocked Issue")
+    _assert("ai-queue" in workflow,
+            "the durable queue label is missing")
+    maintenance_agent._workflow_invariants(".github/workflows/ai-issue.yml", workflow)
+
+
 def test_issue_workflow_excludes_automation_comments() -> None:
     """PAT-authored workflow comments must not retrigger runs or inflate TASK."""
     workflow = (ROOT / ".github/workflows/ai-issue.yml").read_text(encoding="utf-8")
@@ -1288,6 +1342,8 @@ def main() -> int:
         test_brace_matcher_handles_templates_and_nested,
         test_function_context_preserves_declaration_modifiers,
         test_sensitive_guard_requires_explicit_approval,
+        test_orchestrator_emits_approval_required_classification,
+        test_issue_queue_preserves_pending_items_when_blocked,
         test_validation_failure_refines_next_instruction,
         test_generic_xp_task_is_complete,
         test_ranking_bonus_task,
