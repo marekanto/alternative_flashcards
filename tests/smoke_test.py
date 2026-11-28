@@ -1052,10 +1052,10 @@ def test_orchestrator_emits_approval_required_classification() -> None:
         output = pathlib.Path(td) / "github-output.txt"
         with patch.dict(os.environ, {"GITHUB_OUTPUT": str(output)}), \
              patch.object(orchestrator, "_run_pipeline",
-                          side_effect=SensitiveChangeNotApproved(["sync"])):
+                          side_effect=orchestrator.SensitiveChangeNotApproved(["sync"])):
             try:
                 orchestrator.main()
-            except SensitiveChangeNotApproved:
+            except orchestrator.SensitiveChangeNotApproved:
                 pass
             else:
                 raise AssertionError("protected change must stop the orchestrator")
