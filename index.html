@@ -600,6 +600,9 @@ Sync = {
       if(data) {
         const serverXp = data.reduce((sum, row) => sum + (row.amount||0), 0);
         if(!S.settings.xpBase) S.settings.xpBase = serverXp;
+        if(S.settings.xpLogOffset === undefined){ S.settings.xpLogOffset = serverXp - (S.settings.xp||0); save(); }
+        const expectedXp = serverXp - S.settings.xpLogOffset;
+        if(Math.abs(expectedXp - (S.settings.xp||0)) > 50) console.warn('XP drift', {xp:S.settings.xp, expectedXp, serverXp});
       }
     } catch(e) {}
     
@@ -707,7 +710,7 @@ Sync = {
   },
   async logXp(amount){
     if(IS_DEV)return false;
-    if(!this.user||this.user.id==='offline'||amount<=0)return false;
+    if(!this.user||this.user.id==='offline'||amount===0||amount==null)return false;
     try{
       const {error}=await this.client.from('xp_logs').insert({user_id:this.user.id,amount:amount});
       if(error)throw error;
@@ -728,6 +731,14 @@ Sync = {
       if(!data) { localStorage.setItem(key,'1'); return; }
       const idx = data.findIndex(d=>d.user_id===this.user.id);
       if(idx>=0 && idx<3 && S.settings.lastDailyBonus !== yd){
+        const dayStart = new Date(); dayStart.setHours(0,0,0,0);
+        const {count, error} = await this.client.from('xp_logs')
+          .select('*',{count:'exact',head:true})
+          .eq('user_id', this.user.id)
+          .in('amount',[25,50,100])
+          .gte('created_at', dayStart.toISOString());
+        if(error || count === null) return;
+        if(count > 0){ S.settings.lastDailyBonus = yd; save(); localStorage.setItem(key,'1'); return; }
         const bonus = idx===0?100:idx===1?50:25;
         S.settings.xp = (S.settings.xp||0) + bonus;
         S.settings.lastDailyBonus = yd;
@@ -973,6 +984,8 @@ function ans(g){
 function undoAnswer(){
   if(!undoStack.length){toast(t('sess.noUndo'));return}
   const st = undoStack.pop();
+  const delta=(S.settings.xp||0)-(st.xp||0);
+  if(delta>0) Sync.logXp(-delta);
   const c = S.cards.find(x=>x.id===st.card.id);
   if(c) Object.assign(c, st.card);
   sess.q=[...st.queue]; flip=st.flip;
