@@ -78,6 +78,7 @@ This is the immediate development focus.
    - Review the current home/study screen and ensure users can easily distinguish due reviews from new cards.
    - The app already has daily-goal and new-limit concepts; inspect and reuse them rather than creating duplicate settings.
    - Do not silently change existing defaults or scheduling semantics.
+   - Implemented in PR #113: the study home now shows the review and new cards that fit in the remaining daily session capacity, preserving the existing review-first order.
 
 ### P1 — Improve active recall without multiplying learning engines
 
@@ -142,13 +143,16 @@ Only after the non-AI capture and review experience is solid:
 | #101 | Optional typed-recall mode | Closed; PR #107 merged | Typed entry, explicit reveal and comparison with the existing card answer use the current review session. |
 | #104 | Edit/remove contextual sentences on existing cards | Closed; PR #109 merged | Existing contextual sentences can be edited or cleared without changing the card schema. |
 | #110 | Suggest an SRS rating from typed answers | Closed; PR #111 merged | Offline text similarity proposes Again / Hard / Good / Easy; the user can override it. |
-| #112 | Separate due-review and new-card counts | Open; PR pending | Study home now distinguishes the review and new cards that fit the remaining daily session capacity. |
+| #110 | Suggest an SRS rating from typed answers | Closed; PR #111 merged | Offline text similarity proposes Again / Hard / Good / Easy; the user can override it. |
+| #112 | Separate due-review and new-card counts | Closed; PR #113 merged | Study home shows the review and new cards that fit the remaining daily session capacity. |
 
 Issue links:
 - https://github.com/marekanto/alternative_flashcards/issues/99
 - https://github.com/marekanto/alternative_flashcards/issues/100
 - https://github.com/marekanto/alternative_flashcards/issues/101
 - https://github.com/marekanto/alternative_flashcards/issues/104
+- https://github.com/marekanto/alternative_flashcards/issues/110
+- https://github.com/marekanto/alternative_flashcards/issues/112
 
 ### Automation failures and fixes
 
