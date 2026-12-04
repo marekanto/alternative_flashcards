@@ -71,6 +71,7 @@ The migration includes a schema preflight and stops if key existing table/column
 | `ugc_list_blocked_users()` | Return the caller's blocked user IDs/nicknames | Signed-in user; only own list |
 | `ugc_get_moderation_queue()` | Return pending decks with card payload and report count | Moderator only |
 | `ugc_get_moderation_reports()` | Return open/in-review reports | Moderator only |
+| `ugc_mark_report_in_review(p_report_id, p_notes)` | Mark an open report as under review and write an audit event | Moderator only |
 | `ugc_get_moderation_actions(p_limit)` | Return recent audit history (capped at 500 actions) | Moderator only |
 | `ugc_moderate_shared_deck(p_deck_id, p_action, p_reason)` | Approve, reject or remove a deck | Moderator only; reject/remove require a reason |
 | `ugc_resolve_deck_report(p_report_id, p_resolution, p_notes)` | Resolve or dismiss a report | Moderator only |
