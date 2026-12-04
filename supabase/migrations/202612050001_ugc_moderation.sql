@@ -197,6 +197,7 @@ CREATE TABLE IF NOT EXISTS public.ugc_moderation_actions (
     'deck_approved',
     'deck_rejected',
     'deck_removed',
+    'report_review_started',
     'report_resolved',
     'report_dismissed',
     'author_suspended',
@@ -683,6 +684,46 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.ugc_mark_report_in_review(
+  p_report_id uuid,
+  p_notes text DEFAULT NULL
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, auth, pg_temp
+AS $function$
+DECLARE
+  v_deck_id text;
+  v_notes text := nullif(btrim(p_notes), '');
+BEGIN
+  IF NOT public.ugc_is_moderator() THEN
+    RAISE EXCEPTION 'Moderator access required.' USING ERRCODE = '42501';
+  END IF;
+  IF v_notes IS NOT NULL AND char_length(v_notes) > 2000 THEN
+    RAISE EXCEPTION 'Review notes are limited to 2000 characters.' USING ERRCODE = '22023';
+  END IF;
+
+  UPDATE public.ugc_deck_reports
+  SET status = 'in_review',
+      resolution_notes = v_notes,
+      reviewed_by = auth.uid(),
+      reviewed_at = now()
+  WHERE id = p_report_id
+    AND status = 'open'
+  RETURNING target_deck_id INTO v_deck_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Open report not found.' USING ERRCODE = 'P0002';
+  END IF;
+
+  INSERT INTO public.ugc_moderation_actions (
+    actor_id, action, target_deck_id, report_id, reason
+  )
+  VALUES (auth.uid(), 'report_review_started', v_deck_id, p_report_id, v_notes);
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.ugc_resolve_deck_report(
   p_report_id uuid,
   p_resolution text,
@@ -915,6 +956,7 @@ REVOKE ALL ON FUNCTION public.ugc_get_moderation_queue() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.ugc_get_moderation_reports() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.ugc_get_moderation_actions(integer) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.ugc_moderate_shared_deck(text, text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.ugc_mark_report_in_review(uuid, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.ugc_resolve_deck_report(uuid, text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.ugc_suspend_author(uuid, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.ugc_restore_author(uuid, text) FROM PUBLIC;
@@ -930,6 +972,7 @@ GRANT EXECUTE ON FUNCTION public.ugc_get_moderation_queue() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.ugc_get_moderation_reports() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.ugc_get_moderation_actions(integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.ugc_moderate_shared_deck(text, text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.ugc_mark_report_in_review(uuid, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.ugc_resolve_deck_report(uuid, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.ugc_suspend_author(uuid, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.ugc_restore_author(uuid, text) TO authenticated;
