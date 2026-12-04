@@ -258,7 +258,7 @@ def extract_document_event_listener(source: str, event_name: str) -> str | None:
     end = _match_braces(source, brace)
     if end is None:
         return None
-    while end < len(source) and source[end] in " \\t\\r\\n":
+    while end < len(source) and source[end] in " \t\r\n":
         end += 1
     if source[end:end + 2] == ");":
         end += 2
