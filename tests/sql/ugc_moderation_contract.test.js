@@ -55,6 +55,7 @@ test("all moderation operations are server-side SECURITY DEFINER RPCs", () => {
     "ugc_get_moderation_queue",
     "ugc_get_moderation_reports",
     "ugc_get_moderation_actions",
+    "ugc_mark_report_in_review",
     "ugc_moderate_shared_deck",
     "ugc_resolve_deck_report",
     "ugc_suspend_author",
