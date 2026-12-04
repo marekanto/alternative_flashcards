@@ -112,21 +112,22 @@ The detailed implementation work is tracked in #121–#124. This audit did not a
 - The app ID `com.marekanto.altcards` is provisional and must be owner-confirmed before store submission. Default Capacitor launcher/splash assets are build placeholders, not approved store artwork.
 - Fix only release-blocking issues; keep web behavior intact.
 
-### P1 — iOS implementation and verification (after #122)
+### P1 — iOS implementation and simulator verification (completed 2026-12-04; PR #128 merged)
 
-- Reuse the committed dependency lockfile and generate the iOS native project with Capacitor.
-- Build and install through Xcode on a real iPhone.
-- Verify the same critical flows as Android, with particular attention to iOS keyboard/safe areas, app lifecycle, storage persistence, authentication redirects and file handling.
-- Document certificates, bundle ID, signing and repeatable build steps.
-- Do not claim iOS readiness without a successful build and device test.
+- The Capacitor iOS native project is committed under `ios/`; the root `index.html` remains the only editable application source.
+- CI on macOS with Xcode 26.3 completed Capacitor sync, unsigned iOS Simulator build, install and launch.
+- The final PR head also passed the shared mobile bundle tests and all Android CI quality gates.
+- The temporary bundle identifier is `com.marekanto.altcards`; owner confirmation is still required before store submission.
+- Physical iPhone testing, signing/provisioning and store readiness are not claimed. Full app workflows remain in the release checklist.
 
-### P1 — Stable release candidate
+### P1 — Stable release candidate (active; Issue #124)
 
-- Complete regression testing for existing accounts and learning data.
-- Verify backup/export and restore behavior, upgrade behavior, offline operation and sync conflict/error handling.
-- Confirm privacy disclosures, support/contact details, app metadata, screenshots, icons and store policy requirements.
-- Create a release checklist and versioned release candidate.
-- No new learning features unless required to fix a release blocker.
+- The initial release-readiness evidence and data-flow inventory are recorded in `docs/RELEASE_READINESS.md`.
+- Android and iOS simulator builds/launch smoke tests pass, but neither proves complete app workflows or physical-device behavior.
+- Physical Android and iPhone tests, existing-account/data-preservation regression, offline/sync/authentication recovery, import/export, platform interactions and account deletion still require evidence.
+- Confirm the app identifiers, release version, privacy/support details, store artwork, metadata, signing and recovery plan.
+- Do not tag or submit an RC, and do not start promotion experiments, until release-blocking checks pass and the owner approves the RC.
+- No new learning features unless required to fix a verified release blocker.
 
 ### P2 — Publish and promote
 
@@ -157,8 +158,8 @@ Only after Android and iOS release criteria are met:
 | #120 | Audit mobile release readiness and Capacitor feasibility | Closed; completed | Source-level assessment recorded above; no production code changes. |
 | #121 | Add minimal Capacitor build foundation | Closed; PR #125 merged | Capacitor packaging uses the existing shared web application; root `index.html` remains unchanged. |
 | #122 | Build and verify Android app | Closed; completed in PR #127 | Lockfile and Android project committed; CI build + Android API 36 emulator install/launch passed. Physical-device and deeper workflow tests remain release-checklist items. |
-| #123 | Build and verify iOS app | Planned; after #122 | Reuse lockfile; requires macOS/Xcode and real-device validation. |
-| #124 | Release candidate and store readiness | Planned; after #122 and #123 | Privacy, metadata, assets, regression and release checklist. |
+| #123 | Build and verify iOS app | Closed; PR #128 merged | Xcode 26.3 build and iPhone Simulator install/launch passed; physical iPhone and signing remain pending. |
+| #124 | Release candidate and store readiness | Active | Initial release-readiness inventory documented in `docs/RELEASE_READINESS.md`; physical-device tests, functional regression, owner decisions and store/legal preparation remain open. |
 
 Issue links:
 - https://github.com/marekanto/alternative_flashcards/issues/99
