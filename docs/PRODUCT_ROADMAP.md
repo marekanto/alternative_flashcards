@@ -99,12 +99,12 @@ The detailed implementation work is tracked in #121–#124. This audit did not a
 - Generated `package-lock.json` and the Android native project are handled in PR #127 as part of #122. CI now uses locked installs with `npm ci`, syncs the shared web bundle into the committed native project, builds a debug APK and launches it in an Android API 36 emulator.
 - The iOS native project has not yet been generated. No physical Android/iOS device testing is claimed.
 
-### P1 — Android implementation and verification (in progress: PR #127 for #122)
+### P1 — Android build foundation and emulator smoke test (completed 2026-12-04; PR #127)
 
-- `package-lock.json` has been generated and committed; CI uses `npm ci`.
-- The Capacitor Android project is committed under `android/`. The project is generated from the existing Capacitor configuration; generated build output and copied web assets are not committed.
-- CI builds a debug APK using Java 21 / Gradle and launches it in an Android API 36 emulator. The complete CI quality suite passed on 2026-12-04.
-- The emulator test confirms install and process launch only. It does not validate all device capabilities or prove behavior on physical hardware.
+- `package-lock.json` is committed; CI uses `npm ci`.
+- The Capacitor Android project is committed under `android/`. Generated build output and copied web assets are excluded from Git.
+- CI builds a debug APK using Java 21 / Gradle and launches it in an Android API 36 emulator. The complete CI quality suite passed on 2026-12-04; PR #127 was merged.
+- The emulator smoke test confirms APK installation and app-process launch. It does not validate all app workflows or prove behavior on physical hardware.
 - A physical Android phone is not currently available. Real-device verification remains pending; before public release, arrange a smoke test with the owner's device or a tester's device.
 - Keep the shared-source contract: root `index.html` remains the single editable app source for GitHub Pages, Android and iOS. CI runs `npm run build:mobile`, tests the generated bundle and uses `npx cap sync android`; do not maintain a separate copy of the app.
 - For future shared app changes, preserve browser/GitHub Pages behavior and validate both the web smoke-test and Capacitor packaging paths.
@@ -156,7 +156,7 @@ Only after Android and iOS release criteria are met:
 | #119 | Validate typed recall with learners | Closed; not planned | Revisit after external users exist. |
 | #120 | Audit mobile release readiness and Capacitor feasibility | Closed; completed | Source-level assessment recorded above; no production code changes. |
 | #121 | Add minimal Capacitor build foundation | Closed; PR #125 merged | Capacitor packaging uses the existing shared web application; root `index.html` remains unchanged. |
-| #122 | Build and verify Android app | Open; implementation in PR #127 | Lockfile and Android project committed on PR branch; CI build + Android API 36 emulator launch passed; physical-device smoke test pending. |
+| #122 | Build and verify Android app | Closed; completed in PR #127 | Lockfile and Android project committed; CI build + Android API 36 emulator install/launch passed. Physical-device and deeper workflow tests remain release-checklist items. |
 | #123 | Build and verify iOS app | Planned; after #122 | Reuse lockfile; requires macOS/Xcode and real-device validation. |
 | #124 | Release candidate and store readiness | Planned; after #122 and #123 | Privacy, metadata, assets, regression and release checklist. |
 
