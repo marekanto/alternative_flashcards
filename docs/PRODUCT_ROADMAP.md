@@ -47,15 +47,43 @@ Do not reimplement existing capabilities just because they appear in a future ro
 
 ## 4. Roadmap and priorities
 
-### P0 — Release-readiness audit (active)
+### P0 — Release-readiness audit (completed 2026-12-04)
 
-Establish a factual baseline before changing architecture:
-1. Inspect the complete app, workflows, dependencies and current GitHub Pages deployment.
-2. Assess Capacitor as the preferred thin wrapper for Android and iOS; compare alternatives only if a concrete blocker appears.
-3. Identify native platform requirements and blockers: authentication redirects/deep links, external links, keyboard/safe areas, app lifecycle, storage, offline startup, network recovery, file import/export, image/search flows, permissions and app icons/splash screens.
-4. Define how the existing Supabase JS dependency will be bundled locally without changing auth/sync semantics.
-5. Define reproducible Android and iOS build/test steps, including the need for macOS/Xcode for iOS builds.
-6. Produce a small implementation sequence and release checklist. The audit must not make production code changes.
+Initial source-level assessment completed against current `main`. No production code was changed.
+
+**Recommendation: use Capacitor as a thin wrapper**, subject to confirming build compatibility during #121. The existing app is a self-contained HTML/CSS/JavaScript page with responsive layout and no framework/build pipeline; a rewrite would add risk without a demonstrated need.
+
+**Confirmed findings**
+- `index.html` already includes mobile viewport settings, `viewport-fit=cover`, safe-area padding, Apple web-app metadata and responsive layouts.
+- No `package.json`, Capacitor config, web app manifest, service worker, native Android/iOS project, or app-store workflow exists.
+- The app loads `@supabase/supabase-js@2` from jsDelivr at runtime. This is a startup/offline dependency and must be bundled locally and version-pinned before native release. Preserve the existing Supabase client API and auth/sync semantics.
+- Main learning state is stored in `localStorage` under `altcards-v1`; there is no IndexedDB use. Native WebView persistence must be tested across app restarts and upgrades.
+- Authentication currently uses Supabase email/password sign-up/sign-in, `auth.getSession()` and `onAuthStateChange`; no explicit `redirectTo` / `emailRedirectTo` configuration or OAuth flow was found. Confirm Supabase redirect/deep-link behavior for email confirmation and password recovery before store release.
+- The app uses browser capabilities that need device verification: file input for CSV/TSV import, Clipboard API for backup, Web Speech API for text-to-speech, and external links.
+- Network-dependent features include Supabase, Web3Forms feedback submission and Wikimedia Commons image search. Core study should remain available offline; these optional features need clear failure handling when offline.
+- Existing code has no explicit `visibilitychange`, `pagehide` or `beforeunload` lifecycle handlers. Verify pending sync and persistence when the OS suspends or terminates the app.
+- Current CI runs Python smoke tests and a typed-answer test, but does not build or test a mobile package.
+
+**Prioritized risks**
+1. **Release blocker:** runtime Supabase JS CDN dependency; package it locally and verify offline cold start.
+2. **Release blocker:** confirm Supabase email confirmation/password recovery redirect behavior inside Android/iOS WebViews.
+3. **Release blocker:** prove `localStorage` data survives force-close/restart and app upgrade; verify no data loss.
+4. **Should fix:** validate file import, clipboard backup/restore and external link behavior on both platforms.
+5. **Should fix:** validate speech synthesis, keyboard appearance, safe areas, Android back navigation and iOS app lifecycle.
+6. **Should fix:** provide production app identifiers, icons, splash screens, privacy disclosures, support details and signing/build documentation.
+7. **Later:** add a service worker/PWA enhancements only if they provide a concrete web-install or offline-caching benefit; they are not prerequisites for a Capacitor package.
+
+**Device test checklist**
+- Android: install/launch, force-close/relaunch, airplane-mode cold start and study, create/edit cards offline, reconnect and sync, sign in/out, email confirmation/recovery, CSV/TSV import, clipboard backup/restore, speech, keyboard/safe areas, back navigation, external links.
+- iOS: repeat the same flows on a real iPhone; additionally verify WebView storage persistence, app suspension/resume, keyboard safe areas, file picker and universal/deep-link behavior.
+- For both platforms, test with a pre-existing account and non-empty deck to verify data preservation.
+
+**Build prerequisites**
+- Android: Android Studio, Android SDK and Gradle toolchain.
+- iOS: macOS with a supported Xcode version, iOS SDK, signing identity and provisioning profile. A real iPhone is required for meaningful device verification.
+- Keep the existing GitHub Pages deployment working alongside the native packaging path.
+
+The detailed implementation work is tracked in #121–#124. This audit did not authorize changes to protected state, SRS, authentication, persistence or Sync code.
 
 ### P1 — Establish the mobile build foundation
 
@@ -114,7 +142,7 @@ Only after Android and iOS release criteria are met:
 | #110 | Suggest an SRS rating from typed answers | Closed; PR #111 merged | Implemented; further validation deferred. |
 | #112 | Separate due-review and new-card counts | Closed; PR #113 merged | Implemented. |
 | #119 | Validate typed recall with learners | Closed; not planned | Revisit after external users exist. |
-| #120 | Audit mobile release readiness and Capacitor feasibility | Open; next task | No production code changes; produce technical assessment and acceptance checklist. |
+| #120 | Audit mobile release readiness and Capacitor feasibility | Closed; completed | Source-level assessment recorded above; no production code changes. |
 | #121 | Add minimal Capacitor build foundation | Planned; blocked by #120 | Keep existing web app and GitHub Pages working. |
 | #122 | Build and verify Android app | Planned; after #121 | Requires real-device validation. |
 | #123 | Build and verify iOS app | Planned; after #121 | Requires macOS/Xcode and real-device validation. |
