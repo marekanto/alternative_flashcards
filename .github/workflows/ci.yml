@@ -28,6 +28,9 @@ jobs:
       - name: Run smoke tests
         run: python -B tests/smoke_test.py
 
+      - name: Test typed-answer scoring
+        run: node tests/typed_answer_scoring.test.js
+
       - name: Compile Python sources
         run: python -B -m py_compile agent/*.py tests/*.py
 

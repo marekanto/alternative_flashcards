@@ -313,7 +313,8 @@ const TR={
   'study.startStandard':{pl:'Fiszki klasyczne',en:'Standard flashcards',es:'Tarjetas clásicas'},'study.startTyped':{pl:'Odpowiedź pisemna',en:'Typed recall',es:'Respuesta escrita'},
   'study.typePrompt':{pl:'Wpisz swoją odpowiedź, a potem odkryj fiszkę, by ją porównać.',en:'Write your answer, then reveal the card to compare.',es:'Escribe tu respuesta y revela la tarjeta para comparar.'},
   'study.typePlaceholder':{pl:'Wpisz odpowiedź…',en:'Type your answer…',es:'Escribe tu respuesta…'},'study.typedReveal':{pl:'Odkryj odpowiedź',en:'Reveal answer',es:'Revelar respuesta'},
-  'study.typedYourAnswer':{pl:'Twoja odpowiedź',en:'Your answer',es:'Tu respuesta'},'study.typedCardAnswer':{pl:'Odpowiedź z fiszki',en:'Card answer',es:'Respuesta de la tarjeta'},'study.typedEmpty':{pl:'Nie wpisano odpowiedzi',en:'No answer entered',es:'No se escribió ninguna respuesta'},
+  'study.typedYourAnswer':{pl:'Twoja odpowiedź',en:'Your answer',es:'Tu respuesta'},'study.typedCardAnswer':{pl:'Odpowiedź z fiszki',en:'Card answer',es:'Respuesta de la tarjeta'},'study.typedEmpty':{pl:'Brak odpowiedzi',en:'No answer provided',es:'Sin respuesta'},
+  'study.autoRating':{pl:'Ocena automatyczna',en:'Automatic rating',es:'Evaluación automática'},'study.matchPercent':{pl:'Zgodność tekstu: {n}%',en:'Text match: {n}%',es:'Coincidencia de texto: {n}%'},'study.autoRatingHint':{pl:'Porównanie dotyczy zapisu, nie znaczenia. Synonimy i inne poprawne sformułowania mogą wymagać ręcznej korekty.',en:'This compares wording, not meaning. Synonyms and other valid phrasing may need a manual rating.',es:'Compara el texto, no el significado. Los sinónimos y otras formulaciones válidas pueden requerir una corrección manual.'},
   'study.streakDays':{pl:'dni z rzędu',en:'days in a row',es:'días seguidos'},'study.todayDone':{pl:'✅ Dzisiaj zrobione',en:'✅ Done today',es:'✅ Hecho hoy'},'study.todayPending':{pl:'⚠️ Do zrobienia: {n}',en:'⚠️ To do: {n}',es:'⚠️ Por hacer: {n}'},'study.todayNoCards':{pl:'⚠️ Brak kart do powtórki',en:'⚠️ No cards to review',es:'⚠️ Sin tarjetas para repasar'},
   'sess.remaining':{pl:'Pozostało:',en:'Remaining:',es:'Restantes:'},'sess.end':{pl:'Zakończ',en:'Finish',es:'Terminar'},'sess.discover':{pl:'Dotknij lub naciśnij spację, aby odkryć',en:'Tap or press space',es:'Toca o pulsa espacio'},'sess.image':{pl:'🖼 Pokaż obraz',en:'🖼 Show image',es:'🖼 Mostrar imagen'},'sess.say':{pl:'🔊 Wymowa',en:'🔊 Pronounce',es:'🔊 Pronunciar'},'sess.undo':{pl:'↶ Cofnij',en:'↶ Undo',es:'↶ Deshacer'},
   'sess.again':{pl:'Znowu (1)',en:'Again (1)',es:'Otra vez (1)'},'sess.hard':{pl:'Trudne (2)',en:'Hard (2)',es:'Difícil (2)'},'sess.good':{pl:'Dobrze (3)',en:'Good (3)',es:'Bien (3)'},'sess.easy':{pl:'Łatwe (4)',en:'Easy (4)',es:'Fácil (4)'},'sess.keysHint':{pl:'Klawisze: spacja · 1–4 · z · o · m',en:'Keys: space · 1–4 · z · o · m',es:'Teclas: espacio · 1–4 · z · o · m'},
@@ -863,6 +864,50 @@ document.body.classList.toggle('adding',tab==='add');
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
 
 // ============ STUDY ============
+// Normalize text locally so punctuation, letter case, accents and extra whitespace
+// do not create false mismatches. This is text matching, not semantic grading.
+function normalizeTypedAnswer(value){
+  return String(value??'').normalize('NFKD').toLocaleLowerCase()
+    .replace(/ł/g,'l').replace(/\p{M}/gu,'')
+    .replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+}
+function typedEditSimilarity(a,b){
+  const left=Array.from(a), right=Array.from(b);
+  if(!left.length||!right.length)return 0;
+  // Avoid quadratic work on unusually long notes; token overlap remains available.
+  if(Math.max(left.length,right.length)>512)return 0;
+  let previous=Array.from({length:right.length+1},(_,i)=>i);
+  for(let i=1;i<=left.length;i++){
+    const current=[i];
+    for(let j=1;j<=right.length;j++){
+      current[j]=Math.min(current[j-1]+1,previous[j]+1,previous[j-1]+(left[i-1]===right[j-1]?0:1));
+    }
+    previous=current;
+  }
+  return 1-previous[right.length]/Math.max(left.length,right.length);
+}
+function typedTokenSimilarity(a,b){
+  const left=a.match(/[\p{L}\p{N}]+/gu)||[];
+  const right=b.match(/[\p{L}\p{N}]+/gu)||[];
+  if(!left.length||!right.length)return 0;
+  const counts=new Map();
+  right.forEach(word=>counts.set(word,(counts.get(word)||0)+1));
+  let overlap=0;
+  left.forEach(word=>{
+    const count=counts.get(word)||0;
+    if(count>0){overlap++;counts.set(word,count-1);}
+  });
+  return 2*overlap/(left.length+right.length);
+}
+function compareTypedAnswer(answer,expected){
+  const a=normalizeTypedAnswer(answer), b=normalizeTypedAnswer(expected);
+  if(!a)return {score:0,rating:0,hasAnswer:false};
+  const similarity=a===b?1:Math.max(typedEditSimilarity(a,b),typedTokenSimilarity(a,b));
+  const score=Math.round(similarity*100);
+  // 95–100: Easy; 80–94: Good; 50–79: Hard; below 50: Again.
+  const rating=score>=95?3:score>=80?2:score>=50?1:0;
+  return {score,rating,hasAnswer:true};
+}
 function startStandardSession(){studyTypedRecall=false;studyTypedText='';start();}
 function startTypedRecallSession(){studyTypedRecall=true;studyTypedText='';start();}
 function revealStudyAnswer(){
@@ -888,6 +933,11 @@ function vStudy(v){
     const fStyle = `font-size:${fitSize(c.front,56)}`;
     const bStyle = `font-size:${fitSize(c.back,44)}`;
     const prompt = c.contextSentence ? `<div class="sentence">${esc(c.contextSentence).replace(/\{\{.*?\}\}/,'<span class="blank">_____</span>')}</div>` : `<div class="f" style="${fStyle}">${esc(c.front)}</div>`;
+    const typedAssessment = studyTypedRecall ? compareTypedAnswer(studyTypedText,c.back) : null;
+    const ratingLabels = [t('sess.again'),t('sess.hard'),t('sess.good'),t('sess.easy')];
+    const typedRatingInfo = studyTypedRecall
+      ? `<div role="status" aria-live="polite" class="mu" style="margin:12px 0;padding:12px;border:1px solid var(--bd);border-radius:12px;text-align:left"><b style="color:var(--tx)">${t('study.autoRating')}: ${ratingLabels[typedAssessment.rating]}</b><div style="margin-top:4px">${typedAssessment.hasAnswer?t('study.matchPercent').replace('{n}',typedAssessment.score):t('study.typedEmpty')}</div><div style="font-size:12px;margin-top:6px">${t('study.autoRatingHint')}</div></div>`
+      : '';
     const todayCount = S.daily[dk(new Date())]||0;
     const progress = Math.min(100, (todayCount/S.settings.newLimit)*100);
     const petEmoji = S.settings.pet||'🐕';
@@ -898,7 +948,7 @@ function vStudy(v){
           '<div style="min-width:0"><div class="mu" style="font-size:13px;margin-bottom:8px">' + t('study.typedYourAnswer') + '</div><div class="b" style="' + bStyle + ';overflow-wrap:anywhere">' + esc(studyTypedText.trim() || t('study.typedEmpty')) + '</div></div>' +
           '<div style="min-width:0"><div class="mu" style="font-size:13px;margin-bottom:8px">' + t('study.typedCardAnswer') + '</div><div class="b" style="' + bStyle + ';overflow-wrap:anywhere">' + esc(c.back) + '</div></div></div>'
         : `<div class="b" style="${bStyle}">${esc(c.back)}</div>`;
-      flipContent = `<button class="s" style="position:absolute;top:12px;right:12px;padding:10px 14px;font-size:22px;opacity:0.6;border:none;background:transparent;z-index:10" onclick="event.stopPropagation();editCard('${c.id}',true)">✎</button><hr>${typedComparison}${c.contextSentence?`<p class="mu" style="margin-top:16px">${esc(c.contextSentence).replace(/\{\{(.*?)\}\}/,'<b style="color:var(--ac)">$1</b>')}</p>`:''}${imgRev?'<div id="imghost" class="mu"></div>':`<button class="s" style="margin-top:24px" onclick="event.stopPropagation();revealImg('${c.id}')">${t('sess.image')}</button>`}`;
+      flipContent = `<button class="s" style="position:absolute;top:12px;right:12px;padding:10px 14px;font-size:22px;opacity:0.6;border:none;background:transparent;z-index:10" onclick="event.stopPropagation();editCard('${c.id}',true)">✎</button><hr>${typedComparison}${typedRatingInfo}${c.contextSentence?`<p class="mu" style="margin-top:16px">${esc(c.contextSentence).replace(/\{\{(.*?)\}\}/,'<b style="color:var(--ac)">$1</b>')}</p>`:''}${imgRev?'<div id="imghost" class="mu"></div>':`<button class="s" style="margin-top:24px" onclick="event.stopPropagation();revealImg('${c.id}')">${t('sess.image')}</button>`}`;
     }
     v.innerHTML = `<div class="progress-bar-container"><div class="track"><div class="pet" style="left:${progress}%">${petEmoji}</div></div><span class="house">🏠</span></div>
       <div class="prog" style="display:flex;justify-content:space-between;align-items:center">
@@ -909,7 +959,7 @@ function vStudy(v){
         ? '<div style="margin-top:22px;text-align:left" onclick="event.stopPropagation()"><label for="typed-recall-input" class="mu" style="display:block;margin-bottom:8px">' + t('study.typePrompt') + '</label><input id="typed-recall-input" type="text" autocomplete="off" aria-label="' + t('study.typePrompt') + '" placeholder="' + t('study.typePlaceholder') + '" value="' + esc(studyTypedText) + '" oninput="studyTypedText=this.value" style="width:100%"><button class="p" style="margin-top:10px" onclick="event.stopPropagation();revealStudyAnswer()">' + t('study.typedReveal') + '</button></div>'
         : '<div class="hint" style="margin-top:24px">' + t('sess.discover') + '</div>')}</div>
       <div class="row" style="margin-top:12px"><button class="s" onclick="say('${c.id}')">${t('sess.say')}</button><button class="s" onclick="undoStudyAnswer()">${t('sess.undo')}</button><button class="s" onclick="toggleExclude('${c.id}')">${c.excluded?t('cards.include'):t('cards.exclude')}</button></div>
-      ${flip?`<div class="g"><button style="background:#ef4444" onclick="rateStudyCard(0)">${t('sess.again')}</button><button style="background:#f59e0b" onclick="rateStudyCard(1)">${t('sess.hard')}</button><button style="background:#10b981" onclick="rateStudyCard(2)">${t('sess.good')}</button><button style="background:#3b82f6" onclick="rateStudyCard(3)">${t('sess.easy')}</button></div><p class="hint" style="text-align:center;margin-top:12px;opacity:0.7">${t('sess.keysHint')}</p>`:''}`;
+      ${flip?`<div class="g"><button style="background:#ef4444;${studyTypedRecall&&typedAssessment.rating===0?'outline:3px solid var(--tx);outline-offset:2px;':''}" onclick="rateStudyCard(0)">${studyTypedRecall&&typedAssessment.rating===0?'✓ ':''}${t('sess.again')}</button><button style="background:#f59e0b;${studyTypedRecall&&typedAssessment.rating===1?'outline:3px solid var(--tx);outline-offset:2px;':''}" onclick="rateStudyCard(1)">${studyTypedRecall&&typedAssessment.rating===1?'✓ ':''}${t('sess.hard')}</button><button style="background:#10b981;${studyTypedRecall&&typedAssessment.rating===2?'outline:3px solid var(--tx);outline-offset:2px;':''}" onclick="rateStudyCard(2)">${studyTypedRecall&&typedAssessment.rating===2?'✓ ':''}${t('sess.good')}</button><button style="background:#3b82f6;${studyTypedRecall&&typedAssessment.rating===3?'outline:3px solid var(--tx);outline-offset:2px;':''}" onclick="rateStudyCard(3)">${studyTypedRecall&&typedAssessment.rating===3?'✓ ':''}${t('sess.easy')}</button></div><p class="hint" style="text-align:center;margin-top:12px;opacity:0.7">${t('sess.keysHint')}</p>`:''}`;
     if(flip && imgRev) loadCardImage(c);
     return;
   }
