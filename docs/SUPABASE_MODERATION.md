@@ -57,7 +57,7 @@ The migration includes a schema preflight and stops if key existing table/column
    ```
 
    Replace the placeholder with the owner's own Auth user UUID. Do not use an email address, place a user UUID in a migration, or expose moderator assignment in the ordinary client.
-6. Create three disposable non-moderator Auth accounts (A, B and C), one moderator account (the owner), and one pending test deck owned by B. Run `tests/sql/ugc_moderation_verification.sql` after replacing the UUID/deck placeholders; the transaction rolls back its test changes. Then complete the end-to-end checklist below.
+6. Create three disposable non-moderator Auth accounts (A, B and C), one moderator account (the owner), and one fresh pending test deck owned by B. Ensure User A has no existing copy or open report for that test deck. Run `tests/sql/ugc_moderation_verification.sql` after replacing the UUID/deck placeholders; the transaction rolls back its test changes. Then complete the end-to-end checklist below.
 7. Only then proceed with the UI integration in Issue #132. Do not close #131 or claim moderation is active until the SQL has been applied and the checks pass.
 
 ## RPC contract for the shared app
