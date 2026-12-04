@@ -1,0 +1,6 @@
+{
+  "appId": "com.marekanto.altcards",
+  "appName": "AltCards",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
