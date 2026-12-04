@@ -220,7 +220,17 @@ DO $block_report_checks$
 DECLARE
   v_count bigint;
   v_report_id uuid;
+  v_deck_id_type regtype;
 BEGIN
+  SELECT a.atttypid::regtype INTO v_deck_id_type
+  FROM pg_attribute AS a
+  WHERE a.attrelid = 'public.deck_copies'::regclass
+    AND a.attname = 'deck_id'
+    AND NOT a.attisdropped;
+  IF v_deck_id_type IS NULL THEN
+    RAISE EXCEPTION 'deck_copies.deck_id column type not found.';
+  END IF;
+
   SELECT count(*) INTO v_count
   FROM public.shared_decks
   WHERE id::text = current_setting('altcards.test_deck_id');
@@ -251,11 +261,10 @@ BEGIN
   END IF;
 
   BEGIN
-    INSERT INTO public.deck_copies (user_id, deck_id)
-    VALUES (
-      auth.uid(),
-      current_setting('altcards.test_deck_id')::uuid
-    );
+    EXECUTE format(
+      'INSERT INTO public.deck_copies (user_id, deck_id) VALUES ($1, $2::%s)',
+      v_deck_id_type
+    ) USING auth.uid(), current_setting('altcards.test_deck_id');
     GET DIAGNOSTICS v_count = ROW_COUNT;
   EXCEPTION WHEN insufficient_privilege THEN
     v_count := 0;
@@ -272,11 +281,10 @@ BEGIN
     RAISE EXCEPTION 'Unblocking should restore visibility.';
   END IF;
 
-  INSERT INTO public.deck_copies (user_id, deck_id)
-  VALUES (
-    auth.uid(),
-    current_setting('altcards.test_deck_id')::uuid
-  );
+  EXECUTE format(
+    'INSERT INTO public.deck_copies (user_id, deck_id) VALUES ($1, $2::%s)',
+    v_deck_id_type
+  ) USING auth.uid(), current_setting('altcards.test_deck_id');
   GET DIAGNOSTICS v_count = ROW_COUNT;
   IF v_count <> 1 THEN
     RAISE EXCEPTION 'An unblocked approved deck should allow a copy relationship.';
