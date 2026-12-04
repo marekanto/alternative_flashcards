@@ -134,38 +134,25 @@ Only after the non-AI capture and review experience is solid:
 
 ## 5. Immediate GitHub backlog (state as of 2026-12-04)
 
-These Issues were created to represent the first implementation steps:
-
-| Issue | Scope | Observed state | Notes |
+| Issue | Scope | Current state | Notes |
 |---|---|---|---|
-| #99 | Bulk paste import | Closed; PR #102 merged | The Code Agent's hard-coded 5,000-token cap was fixed by using `MAX_OUTPUT_TOKENS`. The second run generated the paste-import UI/function/translations, passed 41/41 smoke tests and passed the PR quality gate. PR #102 was merged as `98db0c1`. The automation then failed only because it queried checks before GitHub had registered the first PR check run. A separate workflow fix is in PR for review. |
-| #100 | Add contextual sentences when creating cards | Closed; PR #105 merged | Add form and `addCard()` now save the existing `contextSentence` property with localized help. |
-| #101 | Optional typed-recall mode | Open, `ai-blocked` | Run #191 stopped before DeepSeek: context routing incorrectly selected full card-management context and exceeded 32,000 characters. A narrow study-mode context route is being added and tested in PR #106 before this Issue is re-queued. |
-| #104 | Edit/remove contextual sentences on existing cards | Open, `ai-queue` | Split from #100; depends on the `add.contextSentence` key now merged in PR #105. Planned after the typed-recall work. |
+| #99 | Bulk paste import | Closed; PR #102 merged | Paste-based CSV/TSV import is implemented. |
+| #100 | Add contextual sentences when creating cards | Closed; PR #105 merged | Add form and `addCard()` save the existing `contextSentence` property with localized help. |
+| #101 | Optional typed-recall mode | Open; re-queued as `ai-task` | Previous run #191 failed before the Code Agent because context routing exceeded 32,000 characters. PR #106 fixes the context route and passed CI. New run #194 is active. |
+| #104 | Edit/remove contextual sentences on existing cards | Open; `ai-queue` | Depends on the translation key added by #100 / PR #105. Planned after #101. |
 
 Issue links:
 - https://github.com/marekanto/alternative_flashcards/issues/99
 - https://github.com/marekanto/alternative_flashcards/issues/100
 - https://github.com/marekanto/alternative_flashcards/issues/101
+- https://github.com/marekanto/alternative_flashcards/issues/104
 
-The #99 automation failures had two distinct causes:
-1. **Generation failure (run #177):** the Code Agent used a hard-coded 5,000-token cap although `agent/settings.py` defined an 8,000-token project cap. Both generations were truncated. Fixed in commit `0616905` / `f18bbab`: the Code Agent now passes `MAX_OUTPUT_TOKENS`, and the smoke test asserts the configured budget is used.
-2. **PR finalization race (run #180):** the agent created PR #102 successfully, all 41 smoke tests passed, and the PR check `AltCards required quality gates` completed successfully. However, the workflow called `gh pr checks --watch` before GitHub had registered the first check run. The command exited with `no checks reported`; the check run appeared two seconds later and passed. PR #102 was subsequently merged after manual verification of the exact PR head and successful quality gate.
+### Automation failures and fixes
 
-The workflow race was fixed in PR #103 (merged as `914ef01`). The merge step now waits up to 7.5 minutes for the named quality check to be registered on the exact PR head SHA, then watches all reported checks and still requires the named quality gate to succeed. It does not bypass branch protection. The fix is covered by `tests/smoke_test.py`; PR CI passed. With this fix merged, #100 is now the next active task and #101 remains queued.
-
-
-
-The original #101 typed-recall run (#191) failed before the Code Agent was called. The smoke tests passed (41/41), but `build_context()` marked the generated context over budget at 32,000 characters. The Issue mentioned "typed recall", cards, XP and undo invariants; routing classified it as ordinary card management, which pulled in `vCards`, `vSettings`, deck handlers and unrelated translations. This was a context-selection bug, not a DeepSeek failure and not an application-code patch failure.
-
-PR #106 adds a dedicated study-mode context route. It includes only the protected state declaration as read-only context, `render()`, `vStudy()`, and translations already consumed by that renderer. It intentionally excludes card-management, settings, XP/Sync, SRS and answer-handler implementation blocks. The PR adds a smoke test with the same typed-recall/card/XP wording to prevent regression. Do not re-queue #101 until PR #106 passes CI and merges.
-
-The original #100 combined task also exceeded the output ceiling:
-- The Code Agent's first response reached the configured 8,000-token completion limit.
-- The concise truncation retry also reached 8,000 tokens.
-- The workflow's separate retry after truncation again reached 8,000 tokens.
-- No patch, working-tree change or PR was produced.
-- The issue combined two separable UI flows (new-card creation and existing-card editing), so it has been split into #100 (create) and #104 (edit/remove). #100 is active; #104 is queued and explicitly depends on #100's translation key.
+- **#99 generation failure (run #177):** the Code Agent hard-coded 5,000 output tokens while the project setting was 8,000. Fixed by using `MAX_OUTPUT_TOKENS` in commit `f18bbab`.
+- **#99 PR finalization race (run #180):** the workflow queried PR checks before GitHub registered the first check run. Fixed in PR #103 (merged as `914ef01`) by waiting for the named quality gate to register on the exact PR head SHA before watching checks.
+- **#100 oversized combined task:** the original add+edit task reached the 8,000-token completion ceiling. It was split: add flow #100 (PR #105, merged as `9fa0c29`) and edit/remove flow #104.
+- **#101 context overflow (run #191):** smoke tests passed, but the context builder routed typed-recall work to the broad card-management context because the Issue mentioned cards, XP and undo as invariants. This included unrelated deck/settings handlers and exceeded the 32,000-character ceiling before DeepSeek was called. Fixed in PR #106 (merged as `4c40682`): study-mode tasks now receive a focused, bounded context with the read-only state declaration, `render()`, `vStudy()`, the keyboard handler and only translations referenced by the study renderer. The hard context limit and fail-closed behavior remain unchanged.
 
 ## 6. Agent execution rules
 
