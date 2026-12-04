@@ -47,9 +47,9 @@ All human and AI agents must read that document before proposing or implementing
 
 Current strategic focus (2026-12-04): prepare a stable, installable Android and iOS release before investing in promotion. The project is currently pre-launch, with no active users beyond the owner.
 
-1. Mobile release-readiness audit and Capacitor foundation completed (Issue #121, PR #125). Android lockfile and native project have been generated and committed in the working PR for #122. CI has built the debug APK and successfully installed/launched it in an Android API 36 emulator. Physical-device testing remains pending because no Android phone is currently available.
-2. Preserve existing cards, accounts, SRS behavior, local persistence, offline study and Supabase synchronization. Root `index.html` remains the single editable application source; `www/` and `android/app/src/main/assets/public/` are generated copies and must not be edited independently.
-3. Finish Android verification in #122, including a real-device smoke test before public release; then generate/build and verify iOS in #123 on macOS/Xcode and a real iPhone; finally prepare stable release candidate #124.
+1. Mobile release-readiness audit and Capacitor foundation completed (Issue #121, PR #125). Android lockfile and native project are committed to `main` (Issue #122, PR #127). CI builds the debug APK and successfully installs/launches it in an Android API 36 emulator. Physical-device and deeper workflow verification remain pending for the release checklist.
+2. Preserve existing cards, accounts, SRS behavior, local persistence, offline study and Supabase synchronization. Root `index.html` remains the single editable application source; `www/` and native `assets/public/` folders are generated copies and must not be edited independently.
+3. Next mobile step is iOS implementation/verification in #123 using a macOS/Xcode runner and simulator first; physical iPhone verification and signing remain separate release requirements. Then prepare stable release candidate #124, which must include deeper Android/iOS workflow tests and at least one real-device check per platform.
 4. For shared-app changes, preserve both GitHub Pages/browser behavior and Capacitor packaging. CI must use `npm ci`, run mobile build tests, sync the shared source into native platforms, and run regression tests.
 5. Defer user-growth experiments, new learning formats, FSRS, AI features and analytics until the mobile release is stable.
 
