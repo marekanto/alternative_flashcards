@@ -43,11 +43,14 @@ The canonical product direction, phased roadmap, immediate backlog, known workfl
 
 All human and AI agents must read that document before proposing or implementing product work. It is the source of truth for product priorities; individual GitHub Issues remain the source of truth for the exact scope and acceptance criteria of each implementation task.
 
-Current strategic focus:
-1. Improve effective long-term retention.
-2. Make adding/importing knowledge effortless.
-3. Keep AltCards universal across subjects and audiences.
-4. Preserve the existing offline-first architecture and learning data.
+Current strategic focus (2026-12-04): prepare a stable, installable Android and iOS release before investing in promotion. The project is currently pre-launch, with no active users beyond the owner.
+
+1. Audit mobile release readiness and assess Capacitor as a thin native wrapper around the existing web app.
+2. Preserve existing cards, accounts, SRS behavior, local persistence, offline study and Supabase synchronization.
+3. Build and verify Android and iOS on real devices, then prepare a stable release candidate.
+4. Defer user-growth experiments, new learning formats, FSRS, AI features and analytics until the mobile release is stable.
+
+The canonical phased plan and current GitHub backlog are in `docs/PRODUCT_ROADMAP.md`. Issue #119 (typed-recall validation) is deferred because there are no external active users.
 
 Do not reimplement features already present in `index.html`. The roadmap records the 2026-12-04 implementation baseline and the status/root cause of the failed #99 automation attempt; agents must re-check current `main` and GitHub Issue state before acting.
 
