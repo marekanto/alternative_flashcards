@@ -601,6 +601,12 @@ Sync = {
   },
   async init(){
     if(!this.client){showLogin();return}
+    window.addEventListener('online',()=>{
+      if(!this.user)return;
+      Promise.resolve(this._starting).catch(()=>{}).then(()=>{
+        if(this.user)this.startSession().catch(e=>console.warn('Sync.reconnect failed:',e));
+      });
+    });
     try {
       const {data:{session}} = await this.client.auth.getSession();
       this.user = session?.user || null;
@@ -612,7 +618,6 @@ Sync = {
         if(this.user) await this.startSession();
         else showLogin();
       });
-      window.addEventListener('online',()=>{if(this.user)this.startSession();});
     } catch(e) {
       this.user = null;
       if(S && S.cards && S.cards.length) { hideLogin(); render(); }
