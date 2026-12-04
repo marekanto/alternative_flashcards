@@ -91,6 +91,9 @@ jobs:
       - name: Test typed-answer scoring
         run: node tests/typed_answer_scoring.test.js
 
+      - name: Test offline profile startup contract
+        run: node tests/offline-profile.test.js
+
       - name: Compile Python sources
         run: python -B -m py_compile agent/*.py tests/*.py
 
