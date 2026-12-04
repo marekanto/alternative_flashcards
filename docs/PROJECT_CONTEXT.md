@@ -51,7 +51,9 @@ Current strategic focus (2026-12-04): prepare a stable, installable Android and 
 2. Preserve existing cards, accounts, SRS behavior, local persistence, offline study and Supabase synchronization. Root `index.html` remains the single editable application source; `www/` and native `assets/public/` folders are generated copies and must not be edited independently.
 3. iOS simulator implementation/verification (#123, PR #128) is complete and merged: Xcode 26.3 built the app and an iPhone Simulator installed/launched it. Physical iPhone verification and signing remain pending. Release-readiness work is now active in #124; `docs/RELEASE_READINESS.md` records verified evidence, app data flows, and outstanding gates. At least one real-device check per platform and full functional regression are still required before an RC.
 4. For shared-app changes, preserve both GitHub Pages/browser behavior and Capacitor packaging. CI must use `npm ci`, run mobile build tests, sync the shared source into native platforms, and run regression tests.
-5. Defer user-growth experiments, new learning formats, FSRS, AI features and analytics until the mobile release is stable.
+5. Release compliance work is active in #130–#135. The owner selected full moderation rather than disabling the public library: new shared decks must remain pending until server-side moderator approval; existing rows are preserved for review; reporting, user blocking, moderation actions and audit history are enforced by Supabase RLS/RPCs.
+6. Offline profile startup, privacy policy/App Privacy inventory, community rules/contact, account recovery/deletion and Wikimedia per-file attribution are explicit release gates. Do not claim App Store readiness until the database migration is applied and real-device workflows pass.
+7. Defer user-growth experiments, new learning formats, FSRS, AI features and analytics until the mobile release is stable.
 
 The canonical phased plan and current GitHub backlog are in `docs/PRODUCT_ROADMAP.md`. Issue #119 (typed-recall validation) is deferred because there are no external active users.
 
