@@ -8,6 +8,7 @@ BEGIN;
 DO $preflight$
 DECLARE
   v_data_type text;
+  v_is_nullable text;
   v_table text;
   v_column text;
   v_expected_type text;
@@ -70,6 +71,22 @@ BEGIN
 
     IF v_expected_type IS NOT NULL AND v_data_type <> v_expected_type THEN
       RAISE EXCEPTION 'AltCards moderation migration stopped: public.%.% is %, expected %. Review the schema before continuing.', v_table, v_column, v_data_type, v_expected_type;
+    END IF;
+
+    IF (v_table, v_column) IN (
+      ('shared_decks', 'author_id'),
+      ('deck_copies', 'user_id'),
+      ('profiles', 'id')
+    ) THEN
+      SELECT c.is_nullable INTO v_is_nullable
+      FROM information_schema.columns AS c
+      WHERE c.table_schema = 'public'
+        AND c.table_name = v_table
+        AND c.column_name = v_column;
+
+      IF v_is_nullable <> 'NO' THEN
+        RAISE EXCEPTION 'AltCards moderation migration stopped: public.%.% must be NOT NULL for moderation authorization.', v_table, v_column;
+      END IF;
     END IF;
   END LOOP;
 
@@ -338,8 +355,9 @@ SET search_path = pg_catalog, public, auth, pg_temp
 AS $function$
   SELECT CASE
     WHEN auth.uid() IS NOT NULL AND public.ugc_is_moderator() THEN true
+    WHEN p_author_id IS NULL THEN false
     WHEN auth.uid() IS NOT NULL AND p_author_id = auth.uid() THEN true
-    WHEN p_moderation_status <> 'approved' THEN false
+    WHEN p_moderation_status IS DISTINCT FROM 'approved' THEN false
     WHEN EXISTS (
       SELECT 1
       FROM public.ugc_author_suspensions AS s
