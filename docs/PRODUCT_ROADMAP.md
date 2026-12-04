@@ -143,7 +143,6 @@ Only after the non-AI capture and review experience is solid:
 | #101 | Optional typed-recall mode | Closed; PR #107 merged | Typed entry, explicit reveal and comparison with the existing card answer use the current review session. |
 | #104 | Edit/remove contextual sentences on existing cards | Closed; PR #109 merged | Existing contextual sentences can be edited or cleared without changing the card schema. |
 | #110 | Suggest an SRS rating from typed answers | Closed; PR #111 merged | Offline text similarity proposes Again / Hard / Good / Easy; the user can override it. |
-| #110 | Suggest an SRS rating from typed answers | Closed; PR #111 merged | Offline text similarity proposes Again / Hard / Good / Easy; the user can override it. |
 | #112 | Separate due-review and new-card counts | Closed; PR #113 merged | Study home shows the review and new cards that fit the remaining daily session capacity. |
 
 Issue links:
