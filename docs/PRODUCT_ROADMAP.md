@@ -13,146 +13,112 @@ It is for self-learners, students and professionals. It must not be positioned a
 
 **Core promise:** Help people remember information they choose to learn, over the long term, with as little friction as possible.
 
-Product priorities, in order:
-
-1. **Effective retention** — help users recall information and retain it over time.
-2. **Ease of use** — make capturing information and starting a study session quick and straightforward.
-3. **Universal applicability** — do not impose subject, language or profession restrictions.
-
-The product is about remembering knowledge, not teaching complete subjects, solving complex problems or replacing courses, note-taking tools or general-purpose AI assistants.
+The current business/product stage is pre-launch: there are no active users beyond the owner. The immediate objective is not growth experiments or feature expansion. It is to prepare a stable, installable Android and iOS release that can later be promoted confidently.
 
 ## 2. Product principles
 
-- A user should be able to start learning without having to author every card manually.
-- Adding material should take less effort than studying it.
-- Active recall and spaced repetition are the core learning mechanisms.
-- Keep the learning flow focused: make it obvious what is due and what can be learned next.
-- Prefer small, reliable improvements over broad rewrites or feature accumulation.
-- AI is optional assistance for preparing content; core study and review must work without AI, external model APIs or recurring inference costs.
-- Measure meaningful learning activity and retention proxies, not vanity metrics such as total cards created.
+- Reliability and preservation of existing learning data take priority over adding features.
+- Keep the existing web application and its single-file architecture unless the mobile assessment demonstrates a concrete reason to change it.
+- Prefer a thin native shell around the existing web app over a rewrite.
+- Preserve offline-first study and local persistence.
+- Bundle runtime dependencies locally where required for reliable startup and offline behavior; do not introduce new runtime CDN dependencies.
+- AI is optional; core study and review must work without model APIs or recurring inference costs.
+- Do not add analytics, telemetry, external services or recurring costs without explicit approval.
 - Support Polish, English and Spanish UI translations for all new user-facing strings.
+- Do not treat promotion as the next step until the release candidate passes the agreed quality checklist.
 
 ## 3. Current product and technical baseline
 
 The checked-out `main` branch is authoritative; agents must inspect current source before editing.
 
 - Main application: single-file `index.html` with embedded HTML, CSS and JavaScript.
-- Hosting: GitHub Pages.
+- Current hosting: GitHub Pages.
 - Backend: Supabase Auth and PostgreSQL.
 - Local/offline-first state and synchronization through the existing `Sync` object.
 - UI translations: `TR` (Polish, English, Spanish).
 - Core state: `S`.
-- Existing features confirmed in the current code during the 2026-12-04 review:
-  - user-created decks and cards;
-  - public/shared deck library and deck copying;
-  - CSV/TSV file import, including existing parser;
-  - daily goal and new-card limit settings;
-  - study queue and spaced-repetition scheduling;
-  - card exclusion;
-  - contextual sentence/cloze rendering for cards that already contain `contextSentence`;
-  - statistics and progress views;
-  - offline-first persistence and Supabase synchronization.
+- Existing features include user-created decks/cards, public/shared deck library and deck copying, CSV/TSV import, daily goal and new-card limits, study queue and spaced repetition, card exclusion, contextual sentence/cloze rendering, statistics, offline-first persistence and Supabase synchronization.
+- The current page includes mobile viewport and Apple web-app metadata, but it does **not** currently include a web app manifest, service worker, or Capacitor configuration/package.
+- The current page loads `@supabase/supabase-js` from jsDelivr at runtime. This is a mobile/offline release risk to assess and resolve by bundling/pinning the dependency locally as part of the approved mobile build work; do not silently change authentication or sync behavior.
+- The app uses browser `localStorage` for its main state and does not currently use IndexedDB.
+- No native Android/iOS project or app-store release pipeline was found in the repository during the initial 2026-12-04 inspection.
 
 Do not reimplement existing capabilities just because they appear in a future roadmap phase. Extend the current implementation where appropriate.
 
 ## 4. Roadmap and priorities
 
-### P0 — Make the existing capture-and-review loop reliable and frictionless
+### P0 — Release-readiness audit (active)
 
-This is the immediate development focus.
+Establish a factual baseline before changing architecture:
+1. Inspect the complete app, workflows, dependencies and current GitHub Pages deployment.
+2. Assess Capacitor as the preferred thin wrapper for Android and iOS; compare alternatives only if a concrete blocker appears.
+3. Identify native platform requirements and blockers: authentication redirects/deep links, external links, keyboard/safe areas, app lifecycle, storage, offline startup, network recovery, file import/export, image/search flows, permissions and app icons/splash screens.
+4. Define how the existing Supabase JS dependency will be bundled locally without changing auth/sync semantics.
+5. Define reproducible Android and iOS build/test steps, including the need for macOS/Xcode for iOS builds.
+6. Produce a small implementation sequence and release checklist. The audit must not make production code changes.
 
-1. **Bulk paste import**
-   - Allow users to paste multiple tab-, semicolon- or comma-separated card rows directly into the existing import flow.
-   - Reuse the current CSV/TSV parser and card creation defaults.
-   - Preserve file-based import behavior.
-   - Handle headers, blank/incomplete rows, duplicates and localized feedback safely.
-   - Keep this change isolated from SRS scheduling, persistence and sync.
+### P1 — Establish the mobile build foundation
 
-2. **Make contextual sentence cards authorable**
-   - The study UI already renders optional `contextSentence` with a `{{target phrase}}` placeholder.
-   - Expose this existing capability in add/edit forms.
-   - Reuse the existing property; do not introduce a new schema or database field.
-   - Allow clearing the optional context sentence.
+- Add Capacitor with a minimal, maintainable configuration.
+- Keep the existing web application as the source of truth; do not rewrite it in a frontend framework.
+- Make the application assets and required runtime dependencies available locally in the native package.
+- Keep GitHub Pages/web usage working.
+- Add only the native project files and scripts required to build and run the app.
+- Do not modify protected state, SRS, authentication, persistence or Sync code without exact, separately approved scope.
 
-3. **Make the daily learning action clear**
-   - Review the current home/study screen and ensure users can easily distinguish due reviews from new cards.
-   - The app already has daily-goal and new-limit concepts; inspect and reuse them rather than creating duplicate settings.
-   - Do not silently change existing defaults or scheduling semantics.
-   - Implemented in PR #113: the study home now shows the review and new cards that fit in the remaining daily session capacity, preserving the existing review-first order.
+### P1 — Android implementation and verification
 
-### P1 — Improve active recall without multiplying learning engines
+- Build and install a debug version on a real Android device.
+- Verify first launch, relaunch, offline startup, local study, Supabase sign-in/sync, network recovery, keyboard behavior, safe areas, navigation/back behavior, file import and external links.
+- Verify app identity, icon, splash screen, package ID and signing/build instructions.
+- Fix only release-blocking issues; keep web behavior intact.
 
-1. **Typed recall mode**
-   - Optional presentation mode: show the prompt, let the user type an answer, then reveal the existing answer.
-   - After reveal, compare the entered text locally and propose one of the four existing ratings using transparent similarity thresholds.
-   - Show the proposed rating and match percentage, but retain the four existing controls so the learner can override it.
-   - Clearly explain that text similarity is not semantic understanding; valid synonyms and paraphrases may need manual rating.
-   - Reuse the existing study queue and rating flow.
-   - Do not persist temporary typed text or add a new card schema field.
+### P1 — iOS implementation and verification
 
-2. **Additional recall formats, only after validating typed recall**
-   - Consider cloze completion and multiple choice as presentation modes over existing card content.
-   - Do not create separate decks, independent scheduling engines or duplicated progress models for each mode.
-   - Prioritize modes that improve retrieval practice without adding excessive UI complexity.
-   - Validate the existing typed-recall mode with real learners before committing to another recall format; see [Issue #119](https://github.com/marekanto/alternative_flashcards/issues/119).
+- Build and install through Xcode on a real iPhone.
+- Verify the same critical flows as Android, with particular attention to iOS keyboard/safe areas, app lifecycle, storage persistence, authentication redirects and file handling.
+- Document certificates, bundle ID, signing and repeatable build steps.
+- Do not claim iOS readiness without a successful build and device test.
 
-### P1/P2 — Improve content discovery and reuse
+### P1 — Stable release candidate
 
-1. Build on the existing public/shared deck library rather than starting a second library.
-2. Improve search, categorization and quality signals only when real user behavior demonstrates a need.
-3. Encourage sharing/reuse of high-quality decks.
-4. Do not make a large, centrally authored content catalogue a prerequisite for the product to be useful.
+- Complete regression testing for existing accounts and learning data.
+- Verify backup/export and restore behavior, upgrade behavior, offline operation and sync conflict/error handling.
+- Confirm privacy disclosures, support/contact details, app metadata, screenshots, icons and store policy requirements.
+- Create a release checklist and versioned release candidate.
+- No new learning features unless required to fix a release blocker.
 
-### P2 — Better visibility into learning and retention
+### P2 — Publish and promote
 
-- Show due reviews, new cards and learning activity clearly.
-- Track useful measures such as active study days, recall ratings, review completion and time spent where reliable.
-- Explain that card mastery and predicted retention are estimates, not direct measurements of human memory.
-- Avoid vanity dashboards and gamification that distract from remembering.
+Only after Android and iOS release criteria are met:
+- Publish to Google Play and Apple App Store, subject to account and review requirements.
+- Prepare a simple landing page and clear product positioning.
+- Start with small, low-cost promotion experiments and learn from actual installs and repeat usage.
+- Add analytics only after a separate privacy-conscious decision and explicit approval.
+- Revisit onboarding, ready-made decks and product discovery based on actual user feedback.
 
-### P2 — Future candidate: evaluate FSRS (deferred; not in active backlog)
+### Deferred product/technical work
 
-The current implementation uses a custom SM-2-like scheduler in `grade()` with per-card `ease`, `int` (whole days), `reps`, `lapses` and absolute `due` timestamp. `start()` builds a review-first queue from due cards. `ans()` records daily aggregate ratings and activity, but there is no per-card review history.
-
-**Audit completed 2026-12-04 — migration is not ready.**
-
-Findings:
-- Per-card scheduling state is stored in the `S.cards` records in `localStorage` key `altcards-v1`; the whole state object is uploaded to and downloaded from Supabase `app_states`.
-- `S.ratings` stores only daily counts for Again / Hard / Good / Easy. `S.log` and `S.daily` are also aggregates. They do not identify which card received a rating or when an individual review happened.
-- Existing cards therefore do not have enough data to replay their review history, optimize FSRS parameters or reconstruct a truthful FSRS memory state. Copying `int` into an FSRS stability field or deriving history from daily totals would be an approximation, not a valid migration.
-- The current `undoAnswer()` restores a card snapshot and aggregate counters, but there is no per-card event to reverse.
-- The scheduler and its callers (`start`, `grade`, `ans`, `undoAnswer`) are protected by the deterministic patch guard. The state/save/Sync paths are protected too; changes require exact owner approval under `agent/PROTECTED_CHANGE_POLICY.md`.
-- The app is a static, offline-first single-file application. A runtime CDN dependency would compromise offline use; any FSRS library must be pinned and bundled or otherwise available offline.
-
-**Decision (2026-12-04): deferred.** FSRS is not an active product priority and no implementation work is authorized or scheduled. Keep this audit as technical reference only. If FSRS is reconsidered later, first revisit the value against actual product needs, then decide separately whether per-card review events and a shadow evaluation justify their complexity. Do not replace the current scheduler or fabricate historical events/states for legacy cards.
-
-Reference material reviewed:
-- [ts-fsrs quick start](https://open-spaced-repetition.github.io/ts-fsrs/guide/quick-start)
-- [ts-fsrs migration guide](https://open-spaced-repetition.github.io/ts-fsrs/guide/migration)
-- [ts-fsrs scheduler overview](https://open-spaced-repetition.github.io/ts-fsrs/guide/scheduler/)
-
-Do not modify the production scheduler, review queue, card scheduling fields or protected functions as part of unrelated UI/content tasks. A production FSRS migration requires a separate decision and explicit owner approval.
-
-### P2 — AI-assisted content preparation
-
-Only after the non-AI capture and review experience is solid:
-- optionally generate draft cards from pasted notes or text;
-- let the user review, edit and approve generated cards before import;
-- keep model calls optional and cost-controlled;
-- retain manual creation and CSV/paste import as reliable fallbacks;
-- do not make study/review dependent on an AI API.
+- Typed-recall user validation and additional recall formats: deferred until there are external users. Issue #119 was closed as not planned for the pre-launch phase.
+- FSRS: deferred; not in the active backlog. Keep the existing scheduler unchanged.
+- AI-assisted content preparation, catalogue expansion and advanced analytics: deferred until after a stable release and evidence of user demand.
 
 ## 5. Immediate GitHub backlog (state as of 2026-12-04)
 
 | Issue | Scope | Current state | Notes |
 |---|---|---|---|
-| #99 | Bulk paste import | Closed; PR #102 merged | Paste-based CSV/TSV import is implemented. |
-| #100 | Add contextual sentences when creating cards | Closed; PR #105 merged | Add form and `addCard()` save the existing `contextSentence` property with localized help. |
-| #101 | Optional typed-recall mode | Closed; PR #107 merged | Typed entry, explicit reveal and comparison with the existing card answer use the current review session. |
-| #104 | Edit/remove contextual sentences on existing cards | Closed; PR #109 merged | Existing contextual sentences can be edited or cleared without changing the card schema. |
-| #110 | Suggest an SRS rating from typed answers | Closed; PR #111 merged | Offline text similarity proposes Again / Hard / Good / Easy; the user can override it. |
-| #112 | Separate due-review and new-card counts | Closed; PR #113 merged | Study home shows the review and new cards that fit the remaining daily session capacity. |
-| #119 | Validate typed recall with learners | Open; not started | Gather real-user feedback before deciding whether to improve typed recall or add cloze/multiple-choice formats. No code changes in this validation task. |
+| #99 | Bulk paste import | Closed; PR #102 merged | Implemented. |
+| #100 | Add contextual sentences when creating cards | Closed; PR #105 merged | Implemented. |
+| #101 | Optional typed-recall mode | Closed; PR #107 merged | Implemented; further validation deferred. |
+| #104 | Edit/remove contextual sentences on existing cards | Closed; PR #109 merged | Implemented. |
+| #110 | Suggest an SRS rating from typed answers | Closed; PR #111 merged | Implemented; further validation deferred. |
+| #112 | Separate due-review and new-card counts | Closed; PR #113 merged | Implemented. |
+| #119 | Validate typed recall with learners | Closed; not planned | Revisit after external users exist. |
+| #120 | Audit mobile release readiness and Capacitor feasibility | Open; next task | No production code changes; produce technical assessment and acceptance checklist. |
+| #121 | Add minimal Capacitor build foundation | Planned; blocked by #120 | Keep existing web app and GitHub Pages working. |
+| #122 | Build and verify Android app | Planned; after #121 | Requires real-device validation. |
+| #123 | Build and verify iOS app | Planned; after #121 | Requires macOS/Xcode and real-device validation. |
+| #124 | Release candidate and store readiness | Planned; after #122 and #123 | Privacy, metadata, assets, regression and release checklist. |
 
 Issue links:
 - https://github.com/marekanto/alternative_flashcards/issues/99
@@ -162,6 +128,7 @@ Issue links:
 - https://github.com/marekanto/alternative_flashcards/issues/110
 - https://github.com/marekanto/alternative_flashcards/issues/112
 - https://github.com/marekanto/alternative_flashcards/issues/119
+- https://github.com/marekanto/alternative_flashcards/issues/120
 
 ### Automation failures and fixes
 
