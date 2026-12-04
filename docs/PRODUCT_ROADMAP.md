@@ -139,7 +139,7 @@ These Issues were created to represent the first implementation steps:
 | Issue | Scope | Observed state | Notes |
 |---|---|---|---|
 | #99 | Bulk paste import | Closed; PR #102 merged | The Code Agent's hard-coded 5,000-token cap was fixed by using `MAX_OUTPUT_TOKENS`. The second run generated the paste-import UI/function/translations, passed 41/41 smoke tests and passed the PR quality gate. PR #102 was merged as `98db0c1`. The automation then failed only because it queried checks before GitHub had registered the first PR check run. A separate workflow fix is in PR for review. |
-| #100 | Expose contextual sentence editing | Open, `ai-queue` | Queued; no implementation run completed. |
+| #100 | Expose contextual sentence editing | Open, `ai-task` | Next active task. Start only after the CI check-registration fix in PR #103 is merged (now done). |
 | #101 | Optional typed-recall mode | Open, `ai-queue` | Queued; no implementation run completed. |
 
 Issue links:
@@ -151,7 +151,7 @@ The #99 automation failures had two distinct causes:
 1. **Generation failure (run #177):** the Code Agent used a hard-coded 5,000-token cap although `agent/settings.py` defined an 8,000-token project cap. Both generations were truncated. Fixed in commit `0616905` / `f18bbab`: the Code Agent now passes `MAX_OUTPUT_TOKENS`, and the smoke test asserts the configured budget is used.
 2. **PR finalization race (run #180):** the agent created PR #102 successfully, all 41 smoke tests passed, and the PR check `AltCards required quality gates` completed successfully. However, the workflow called `gh pr checks --watch` before GitHub had registered the first check run. The command exited with `no checks reported`; the check run appeared two seconds later and passed. PR #102 was subsequently merged after manual verification of the exact PR head and successful quality gate.
 
-The workflow race is being fixed on branch `fix/ci-check-registration-race`: the merge step waits up to 7.5 minutes for the named quality check to be registered on the exact PR head SHA, then watches all reported checks and still requires the named quality gate to succeed. It does not bypass branch protection. The fix is covered by `tests/smoke_test.py` and must pass PR CI before merging. Keep #100 and #101 queued until this workflow fix is merged.
+The workflow race was fixed in PR #103 (merged as `914ef01`). The merge step now waits up to 7.5 minutes for the named quality check to be registered on the exact PR head SHA, then watches all reported checks and still requires the named quality gate to succeed. It does not bypass branch protection. The fix is covered by `tests/smoke_test.py`; PR CI passed. With this fix merged, #100 is now the next active task and #101 remains queued.
 
 ## 6. Agent execution rules
 
