@@ -32,6 +32,10 @@ The iOS bootstrap selects the first available iPhone Simulator. Run #47431639238
 | Import and export | Pending | Test CSV and TSV file import, pasted import, duplicates, quoted fields, clipboard backup and restore |
 | Platform interactions | Pending | Keyboard/safe areas, Android Back, iOS suspend/resume, file picker, clipboard, speech synthesis and external links |
 | Shared library and account deletion | Pending | Test sharing/copy/unshare with test accounts; test deletion only with a disposable account and verify backend cleanup |
+| User-generated content moderation (Apple 1.2) | Release blocker | Complete #131–#132: pre-publication moderation, report handling, user blocking, moderator-only review queue, server-enforced RLS/RPCs, community rules and support contact |
+| Privacy policy and App Privacy | Release blocker | Complete #133 only after confirming publisher/contact, Supabase region and RLS/Auth settings, Web3Forms configuration/retention, Wikimedia/PONS flows and any shipped AI bridge |
+| Authentication recovery and deletion | Release blocker | Complete #134: email confirmation, password reset/deep links, and end-to-end deletion with a disposable account |
+| Wikimedia file attribution | Release blocker for Commons images | Complete #135: show and retain per-file author, source, credit and license details; legacy images must remain readable |
 | Physical Android test | Blocked by device availability | Owner or tester needs to complete the Android device checklist |
 | Physical iPhone test | Pending | Owner or tester needs to complete the iPhone device checklist |
 | App identifiers | Owner confirmation required | Confirm `com.marekanto.altcards` for both stores before signing or submission |
@@ -71,7 +75,20 @@ This is a source-code inventory, not a legal policy. Confirm actual Supabase pro
 - Identify the legal publisher/controller, support contact, privacy-policy URL and the exact store disclosures required for each platform.
 - Do not publish a privacy policy based on assumptions about provider retention, location, legal basis or deletion guarantees.
 
-## 4. Manual regression checklist
+## 4. UGC moderation model and implementation plan
+
+The release plan retains the public shared-deck library and implements full moderation; it does not disable sharing. All new public-deck submissions remain pending until an explicitly authorized server-side moderator approves them. Existing shared-deck rows and card data are preserved and moved into a review queue; they are not silently deleted or automatically republished.
+
+- #130: recover an existing signed-in profile from account-scoped local cache during offline startup; do not confuse network errors with a missing profile.
+- #131: implement server-side moderation status, RLS, reports, blocks, moderator roles, moderation queue/actions and audit history in a versioned Supabase migration.
+- #132: implement report/block/unblock, author status and moderator-only review UI in the shared application.
+- #133: prepare policy, community rules, contact route and App Store privacy inventory; do not invent missing legal/provider facts.
+- #134: verify password recovery, email confirmation/deep links and full account deletion.
+- #135: persist and display per-file Wikimedia Commons attribution and license metadata.
+
+No AI moderation provider, analytics, advertisements or new recurring service is introduced. The moderation database migration must be reviewed and applied to Supabase separately; repository code alone does not activate RLS or RPCs on the production project.
+
+## 5. Manual regression checklist
 
 Run on both platforms with a pre-existing account containing a non-empty deck. Record OS version, device model, app version/build, account type (test account only; never record passwords), steps, expected result, actual result and evidence.
 
@@ -87,6 +104,10 @@ Run on both platforms with a pre-existing account containing a non-empty deck. R
 10. Test shared-deck publish/copy/unshare using disposable accounts.
 11. Test account deletion using a disposable account and verify the backend result; never use the owner's only account as the deletion test.
 12. Verify email confirmation and recovery links open a usable app/browser flow and return the user to the correct account state.
+13. With two disposable accounts, verify that a newly shared deck remains pending and invisible until moderator approval; do not lose any pre-existing deck data.
+14. Report a deck, review it as moderator, and verify decisions/audit history; verify a normal user cannot read the queue or approve via direct RPC.
+15. Block/unblock another creator and verify their content is hidden/restored and cannot be copied while blocked.
+16. For a Wikimedia image, verify file-specific author/credit/license links are shown and survive app restart/offline review.
 
 ## 5. Release decision
 
