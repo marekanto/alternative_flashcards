@@ -2,7 +2,7 @@
 
 **Status:** Active product direction  
 **Audience:** All human contributors, GitHub Actions coding agents, Open WebUI agents and future maintainers  
-**Last reviewed:** 2026-12-04  
+**Last reviewed:** 2026-12-05  
 **Source of truth:** This document defines product direction and implementation priorities. GitHub Issues define the exact scope and acceptance criteria of individual changes.
 
 ## 1. Product vision
@@ -139,7 +139,7 @@ The owner selected **full moderation**, not disabling the public library. Public
 - **Existing content:** preserve all current shared-deck rows and card data. The migration places existing public decks into the review queue; the owner reviews and approves/rejects each before it becomes visible under the new model. No existing row is silently deleted.
 - **Content filtering:** the moderation gate is the primary filter: no unreviewed user-submitted deck is posted publicly. New or edited submissions must pass this gate. Do not rely on a client-only word filter or UI flag as a security boundary.
 - **Reporting:** signed-in users can report a public deck with a structured reason and optional details. Reports are persisted server-side, visible to moderators only, and tracked through a review outcome.
-- **User blocking:** users can block/unblock another creator. Blocked creators' public content is excluded from that user's library and cannot be copied by them. This is enforced by server-side policies/functions, not only by hiding a button.
+- **User blocking:** blocking is reciprocal within the public library: if A blocks B, neither A nor B can see or copy the other's public decks, while unrelated users remain unaffected. The behavior is enforced by server-side policies/functions, not only by hiding a button.
 - **Moderator operations:** moderator identity is stored server-side. A moderator-only queue provides pending submissions and reports, and supports approve, reject, remove, and a recorded reason/audit event. Non-moderators must be denied by the database even if they call RPCs directly.
 - **Community rules and contact:** publish clear rules for public decks, intellectual property, harassment, reporting and moderation. Provide a real support contact once the owner supplies and verifies it; never invent an email, address or legal publisher identity.
 - **Privacy:** disclose the actual data processed by Supabase, Web3Forms, Wikimedia Commons and user-opened PONS links. Confirm provider settings, regions, retention and deletion behavior before stating them as facts.
@@ -147,8 +147,8 @@ The owner selected **full moderation**, not disabling the public library. Public
 
 #### Execution sequence
 
-1. **#130 — Offline profile recovery.** Cache the signed-in user's nickname per account and distinguish a network failure from a missing profile. Existing users with local state must be able to cold-start and study offline; an unregistered account must not be falsely marked as having a server profile.
-2. **#131 — Moderation database foundation.** Add a versioned Supabase migration for moderation states, reports, user blocks, moderator roles and action history. Enforce access through RLS and narrowly scoped SECURITY DEFINER RPCs with fixed search paths. Include safe owner moderator-bootstrap instructions and database verification. Validate existing schema/policies before applying; do not drop learning data.
+1. **#130 — Offline profile recovery (code merged in PR #130).** Cache the signed-in user's nickname per account, distinguish network failure from a missing profile, use an existing local workspace without remote downloads while offline, and retry after connectivity returns. The full Android CI gate passed, including Capacitor build/APK emulator smoke test and the offline-profile contract test. Physical iPhone airplane-mode/reconnect verification remains pending.
+2. **#131 — Moderation database foundation (implementation in PR #131; production apply pending).** The PR adds a versioned migration, read-only schema/policy preflight, moderation RPCs, manual SQL verification and deployment/rollback instructions. It preserves all existing deck rows and queues them as pending. The live preflight must be reviewed and the migration applied in Supabase before the database gate can be considered complete.
 3. **#132 — Moderation UI.** Add report, block/unblock, author status and moderator queue workflows in the shared `index.html`. Use the #131 server RPCs; a client-side moderator flag is never authorization.
 4. **#133 — Privacy and community documents.** Prepare the privacy-policy page/draft, community rules, in-app links and App Store privacy-label inventory. Unknown controller/contact/provider facts remain marked as owner inputs until verified.
 5. **#134 — Account lifecycle.** Implement and verify password recovery, email confirmation/deep links and complete account deletion using disposable test accounts. Preserve the owner's existing account and its data.
@@ -196,8 +196,8 @@ Only after Android and iOS release criteria are met:
 | #122 | Build and verify Android app | Closed; completed in PR #127 | Lockfile and Android project committed; CI build + Android API 36 emulator install/launch passed. Physical-device and deeper workflow tests remain release-checklist items. |
 | #123 | Build and verify iOS app | Closed; PR #128 merged | Xcode 26.3 build and iPhone Simulator install/launch passed; physical iPhone and signing remain pending. |
 | #124 | Release candidate and store readiness | Active | Umbrella release gate; includes the six compliance and reliability tasks below. No RC until all release blockers are closed. |
-| #130 | Offline profile recovery | Planned; first in queue | Fixes the observed iPhone airplane-mode nickname prompt; protected Auth/Sync change. |
-| #131 | Server-side UGC moderation schema/RLS/RPCs | Queued after #130 | Adds pre-publication approval, reports, blocks, moderator roles and audit history without deleting existing rows. |
+| #130 | Offline profile recovery | Code merged; PR #130 | Account-scoped nickname cache, offline local workspace path and online retry; CI passed. Physical iPhone retest remains pending. |
+| #131 | Server-side UGC moderation schema/RLS/RPCs | Implementation in PR #131; Supabase apply pending | Adds guarded migration, preflight, report/block/moderation RPCs and audit history. Must be applied and verified against live schema before closure. |
 | #132 | In-app report/block/moderator workflows | Depends on #131 | Implements user-facing UGC moderation UI against server-enforced RPCs. |
 | #133 | Privacy policy, community rules and App Store data disclosures | Queued | Draft based on verified source inventory; legal/contact/provider unknowns remain owner inputs. |
 | #134 | Authentication recovery and account deletion | Queued | Supabase email/deep-link flow and disposable-account deletion verification. |
