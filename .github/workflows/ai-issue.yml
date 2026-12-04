@@ -441,13 +441,29 @@ jobs:
             exit 1
           fi
 
-          # Wait for checks (including optional/non-required checks), then require
-          # this repository's named CI quality gate explicitly. Some repositories
-          # have a configured ruleset in enforcement=disabled; gh pr checks
-          # --required then reports no required checks even when CI is green.
+          # GitHub can create the PR before the pull_request workflow has registered
+          # its first check run. gh pr checks --watch exits immediately when there
+          # are no checks yet, so wait for our exact quality gate to appear first.
+          # This is only a registration wait: all reported checks are still watched
+          # below and the named AltCards quality gate must explicitly succeed.
           # The normal merge below still obeys any ACTIVE branch protection.
-          timeout 900s gh pr checks "$PR_URL" --watch --fail-fast
           HEAD_SHA=$(gh pr view "$PR_URL" --json headRefOid --jq .headRefOid)
+          CHECK_RUN_COUNT=0
+          for i in $(seq 1 90); do
+            CHECK_RUN_COUNT=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/check-runs" \
+              --jq '[.check_runs[] | select(.name == "AltCards required quality gates")] | length')
+            if [ "$CHECK_RUN_COUNT" -gt 0 ]; then
+              break
+            fi
+            echo "Waiting for AltCards required quality gates to be registered (attempt $i/90)..."
+            sleep 5
+          done
+          if [ "$CHECK_RUN_COUNT" -lt 1 ]; then
+            echo "::error::AltCards required quality gates was not registered within 7.5 minutes. Queue will remain blocked."
+            exit 1
+          fi
+
+          timeout 900s gh pr checks "$PR_URL" --watch --fail-fast
           QUALITY_GATE_COUNT=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/check-runs" \
             --jq '[.check_runs[] | select(.name == "AltCards required quality gates" and .conclusion == "success")] | length')
           if [ "$QUALITY_GATE_COUNT" -lt 1 ]; then
