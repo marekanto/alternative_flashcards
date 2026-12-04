@@ -15,7 +15,18 @@ WHERE c.table_schema = 'public'
   AND c.table_name IN ('shared_decks', 'deck_copies', 'profiles')
 ORDER BY c.table_name, c.ordinal_position;
 
--- 2) Current RLS enablement (the migration adds restrictive guards and keeps
+-- 2) Check whether migration-owned moderation objects already exist.
+-- The migration fails closed if any are present so unknown prior state cannot
+-- leave existing shared decks silently approved.
+SELECT
+  to_regclass('public.shared_decks') AS shared_decks,
+  to_regclass('public.ugc_moderators') AS ugc_moderators,
+  to_regclass('public.ugc_user_blocks') AS ugc_user_blocks,
+  to_regclass('public.ugc_deck_reports') AS ugc_deck_reports,
+  to_regclass('public.ugc_author_suspensions') AS ugc_author_suspensions,
+  to_regclass('public.ugc_moderation_actions') AS ugc_moderation_actions;
+
+-- 3) Current RLS enablement (the migration adds restrictive guards and keeps
 -- existing policies; review those policies before applying).
 SELECT
   n.nspname AS schema_name,
@@ -28,7 +39,7 @@ WHERE n.nspname = 'public'
   AND c.relname IN ('shared_decks', 'deck_copies', 'profiles')
 ORDER BY c.relname;
 
--- 3) Existing policies on the affected tables. Keep a copy of this output
+-- 4) Existing policies on the affected tables. Keep a copy of this output
 -- with the deployment record so the migration can be rolled back safely.
 SELECT
   schemaname,
@@ -44,7 +55,7 @@ WHERE schemaname = 'public'
   AND tablename IN ('shared_decks', 'deck_copies', 'profiles')
 ORDER BY tablename, policyname;
 
--- 4) Foreign keys involving shared_decks and deck_copies.
+-- 5) Foreign keys involving shared_decks and deck_copies.
 SELECT
   child_ns.nspname AS child_schema,
   child.relname AS child_table,
@@ -72,7 +83,7 @@ WHERE con.contype = 'f'
        OR parent.relname IN ('shared_decks', 'deck_copies'))
 ORDER BY child.relname, con.conname;
 
--- 5) Row counts only: the migration keeps these rows and their card payloads.
+-- 6) Row counts only: the migration keeps these rows and their card payloads.
 SELECT 'shared_decks' AS table_name, count(*)::bigint AS row_count
 FROM public.shared_decks
 UNION ALL
