@@ -83,8 +83,9 @@ This is the immediate development focus.
 
 1. **Typed recall mode**
    - Optional presentation mode: show the prompt, let the user type an answer, then reveal the existing answer.
-   - The learner continues to self-rate recall using the existing rating controls.
-   - Do not auto-grade arbitrary free-text answers as correct/incorrect.
+   - After reveal, compare the entered text locally and propose one of the four existing ratings using transparent similarity thresholds.
+   - Show the proposed rating and match percentage, but retain the four existing controls so the learner can override it.
+   - Clearly explain that text similarity is not semantic understanding; valid synonyms and paraphrases may need manual rating.
    - Reuse the existing study queue and rating flow.
    - Do not persist temporary typed text or add a new card schema field.
 
@@ -138,8 +139,10 @@ Only after the non-AI capture and review experience is solid:
 |---|---|---|---|
 | #99 | Bulk paste import | Closed; PR #102 merged | Paste-based CSV/TSV import is implemented. |
 | #100 | Add contextual sentences when creating cards | Closed; PR #105 merged | Add form and `addCard()` save the existing `contextSentence` property with localized help. |
-| #101 | Optional typed-recall mode | Open; re-queued as `ai-task` | Previous run #191 failed before the Code Agent because context routing exceeded 32,000 characters. PR #106 fixes the context route and passed CI. New run #194 is active. |
-| #104 | Edit/remove contextual sentences on existing cards | Open; `ai-queue` | Depends on the translation key added by #100 / PR #105. Planned after #101. |
+| #101 | Optional typed-recall mode | Closed; PR #107 merged | Typed entry, explicit reveal and comparison with the existing card answer use the current review session. |
+| #104 | Edit/remove contextual sentences on existing cards | Closed; PR #109 merged | Existing contextual sentences can be edited or cleared without changing the card schema. |
+| #110 | Suggest an SRS rating from typed answers | Closed; PR #111 merged | Offline text similarity proposes Again / Hard / Good / Easy; the user can override it. |
+| #112 | Separate due-review and new-card counts | Open; PR pending | Study home now distinguishes the review and new cards that fit the remaining daily session capacity. |
 
 Issue links:
 - https://github.com/marekanto/alternative_flashcards/issues/99
@@ -152,7 +155,7 @@ Issue links:
 - **#99 generation failure (run #177):** the Code Agent hard-coded 5,000 output tokens while the project setting was 8,000. Fixed by using `MAX_OUTPUT_TOKENS` in commit `f18bbab`.
 - **#99 PR finalization race (run #180):** the workflow queried PR checks before GitHub registered the first check run. Fixed in PR #103 (merged as `914ef01`) by waiting for the named quality gate to register on the exact PR head SHA before watching checks.
 - **#100 oversized combined task:** the original add+edit task reached the 8,000-token completion ceiling. It was split: add flow #100 (PR #105, merged as `9fa0c29`) and edit/remove flow #104.
-- **#101 context overflow (run #191):** smoke tests passed, but the context builder routed typed-recall work to the broad card-management context because the Issue mentioned cards, XP and undo as invariants. This included unrelated deck/settings handlers and exceeded the 32,000-character ceiling before DeepSeek was called. Fixed in PR #106 (merged as `4c40682`): study-mode tasks now receive a focused, bounded context with the read-only state declaration, `render()`, `vStudy()`, the keyboard handler and only translations referenced by the study renderer. The hard context limit and fail-closed behavior remain unchanged.
+- **#101 context overflow (run #191):** smoke tests passed, but the context builder routed typed-recall work to the broad card-management context because the Issue mentioned cards, XP and undo as invariants. This included unrelated deck/settings handlers and exceeded the 32,000-character ceiling before DeepSeek was called. Fixed in PR #106 (merged as `4c40682`): study-mode tasks now receive a focused, bounded context with the read-only state declaration, `render()`, `vStudy()`, the keyboard handler and only translations referenced by the study renderer. The hard context limit and fail-closed behavior remain unchanged. The typed-recall feature itself was subsequently completed in PR #107.
 
 ## 6. Agent execution rules
 
