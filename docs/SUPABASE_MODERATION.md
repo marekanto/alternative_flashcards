@@ -55,7 +55,7 @@ The migration includes a schema preflight and stops if key existing table/column
    ```
 
    Replace the placeholder with the owner's own Auth user UUID. Do not use an email address, place a user UUID in a migration, or expose moderator assignment in the ordinary client.
-6. Verify access with two disposable non-moderator accounts and the owner moderator account using `tests/sql/ugc_moderation_verification.sql` plus the end-to-end checklist below.
+6. Create three disposable non-moderator Auth accounts (A, B and C), one moderator account (the owner), and one pending test deck owned by B. Run `tests/sql/ugc_moderation_verification.sql` after replacing the UUID/deck placeholders; the transaction rolls back its test changes. Then complete the end-to-end checklist below.
 7. Only then proceed with the UI integration in Issue #132. Do not close #131 or claim moderation is active until the SQL has been applied and the checks pass.
 
 ## RPC contract for the shared app
@@ -79,7 +79,7 @@ All moderation/private tables are denied direct access to `anon` and `authentica
 
 ## Verification checklist
 
-Use only disposable test accounts and test decks. Do not use the owner's only account to test account deletion.
+Use only disposable test decks and three disposable non-moderator accounts (A/B/C); use the owner account only as the temporary moderator fixture. Do not use the owner's only account to test account deletion.
 
 1. With no moderator role, `ugc_is_moderator()` is false and calls to `ugc_get_moderation_queue()`, `ugc_get_moderation_reports()` and moderation-action RPCs fail with authorization error.
 2. A signed-in author inserts a deck without a status. It receives `pending`; another non-moderator cannot read it through `shared_decks`.
