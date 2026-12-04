@@ -116,19 +116,26 @@ BEGIN
     RAISE EXCEPTION 'A new shared deck must default to pending, got %.', v_status;
   END IF;
 
-  -- A client must not promote its own deck, even if an old permissive policy
-  -- would otherwise allow an update.
-  BEGIN
-    UPDATE public.shared_decks
-    SET moderation_status = 'approved'
-    WHERE id::text = v_new_deck_id;
-  EXCEPTION WHEN insufficient_privilege THEN
-    NULL;
-  END;
+  -- A client must not promote its own deck or forge moderator metadata.
+  UPDATE public.shared_decks
+  SET moderation_status = 'approved',
+      moderated_at = now(),
+      moderated_by = auth.uid(),
+      moderation_reason = 'forged'
+  WHERE id::text = v_new_deck_id;
+
   SELECT moderation_status INTO v_status
   FROM public.shared_decks WHERE id::text = v_new_deck_id;
   IF v_status <> 'pending' THEN
     RAISE EXCEPTION 'A normal user changed their own deck to approved.';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.shared_decks
+    WHERE id::text = v_new_deck_id
+      AND (moderated_at IS NOT NULL OR moderated_by IS NOT NULL
+           OR moderation_reason IS NOT NULL)
+  ) THEN
+    RAISE EXCEPTION 'A normal user forged moderator metadata.';
   END IF;
 END;
 $author_checks$;
@@ -162,6 +169,43 @@ BEGIN
   END IF;
 END;
 $moderator_approval$;
+
+-- Editing an approved deck by its author must return it to pending so changed
+-- material receives a fresh review before public visibility.
+SELECT set_config('request.jwt.claim.sub', '<TEST_USER_B_UUID>', true);
+SELECT set_config(
+  'request.jwt.claims',
+  jsonb_build_object('sub', '<TEST_USER_B_UUID>', 'role', 'authenticated')::text,
+  true
+);
+
+DO $edited_deck_requeue$
+DECLARE
+  v_status text;
+BEGIN
+  UPDATE public.shared_decks
+  SET name = name || ' (edited)'
+  WHERE id::text = current_setting('altcards.test_deck_id');
+
+  SELECT moderation_status INTO v_status
+  FROM public.shared_decks
+  WHERE id::text = current_setting('altcards.test_deck_id');
+
+  IF v_status <> 'pending' THEN
+    RAISE EXCEPTION 'An author edit must send previously approved content back to pending.';
+  END IF;
+END;
+$edited_deck_requeue$;
+
+SELECT set_config('request.jwt.claim.sub', '<TEST_MODERATOR_UUID>', true);
+SELECT set_config(
+  'request.jwt.claims',
+  jsonb_build_object('sub', '<TEST_MODERATOR_UUID>', 'role', 'authenticated')::text,
+  true
+);
+SELECT public.ugc_moderate_shared_deck(
+  current_setting('altcards.test_deck_id'), 'approved', NULL
+);
 
 -- Approved content is visible to an unblocked user; a personal block hides it
 -- only from the blocker and stops that user's server-side copy relationship.
