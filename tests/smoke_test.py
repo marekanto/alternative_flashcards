@@ -64,6 +64,39 @@ def test_ranking_bonus_task() -> None:
     _assert(res["chars"] <= MAX_CONTEXT_CHARS, "przekroczony limit znaków")
 
 
+def test_typed_recall_study_task_uses_narrow_study_context() -> None:
+    from agent.context_builder import _classification_text_for_context, _is_study_mode_task
+
+    task = """Add an optional typed-recall study mode.
+The learner sees the same card prompt, types an answer, then explicitly reveals
+the back to compare. Keep the existing review queue, ratings, XP and undo
+behavior unchanged. It must work with reverse decks and contextual sentences.
+
+## Do not change
+- start, grade, ans, undoAnswer, SRS scheduling, XP accounting or Sync.
+- Card persistence, account state or Supabase behavior.
+"""
+    classification = _classification_text_for_context(task).lower()
+    _assert(_is_study_mode_task(classification),
+            "typed-recall tasks must use the dedicated study-mode context route")
+
+    result = build_context(task, SOURCE)
+    _assert(result["ok"],
+            f"study-mode context overflowed: missing={result['missing']} over={result['over_limit']}")
+    for required in ("state_declaration", "render", "vStudy", "keydown_handler", "TR[sess.discover]", "TR[sess.again]"):
+        _assert(required in result["included"], f"study-mode context missing {required}")
+    for excluded in (
+        "init_block", "defaults", "save", "vCards", "vSettings", "renderCards",
+        "dlist", "editCard", "delCard", "Sync.download", "Sync.upload",
+        "ans", "undoAnswer", "grade", "start", "vStats",
+    ):
+        _assert(excluded not in result["included"],
+                f"study-mode context unnecessarily included {excluded}")
+    _assert(result["over_limit"] == [], f"unexpected over-limit snippets: {result['over_limit']}")
+    _assert(result["chars"] <= MAX_CONTEXT_CHARS,
+            "typed-recall context exceeded the configured character budget")
+
+
 def test_polish_scope_heading_excludes_restrictions_from_context_classification() -> None:
     from agent.context_builder import (
         _positive_scope_for_classification,
@@ -1376,6 +1409,7 @@ def main() -> int:
         test_validation_failure_refines_next_instruction,
         test_generic_xp_task_is_complete,
         test_ranking_bonus_task,
+        test_typed_recall_study_task_uses_narrow_study_context,
         test_polish_scope_heading_excludes_restrictions_from_context_classification,
         test_issue63_translation_literals_do_not_activate_card_context,
         test_login_task,
