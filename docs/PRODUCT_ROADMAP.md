@@ -85,24 +85,28 @@ Initial source-level assessment completed against current `main`. No production 
 
 The detailed implementation work is tracked in #121–#124. This audit did not authorize changes to protected state, SRS, authentication, persistence or Sync code.
 
-### P1 — Establish the mobile build foundation
+### P1 — Establish the mobile build foundation (completed 2026-12-04; PR #125)
 
-- Add Capacitor with a minimal, maintainable configuration.
-- Keep the existing web application as the source of truth; do not rewrite it in a frontend framework.
-- Make the application assets and required runtime dependencies available locally in the native package.
-- Keep GitHub Pages/web usage working.
-- Add only the native project files and scripts required to build and run the app.
-- Do not modify protected state, SRS, authentication, persistence or Sync code without exact, separately approved scope.
+- Added Capacitor 8.6.3 configuration and exact-pinned Node dependencies.
+- Kept the existing web application as the source of truth; no frontend framework or rewrite.
+- Added a build script that creates generated `www/` assets and bundles Supabase JS locally for native packaging. The original root `index.html` remains unchanged for GitHub Pages.
+- Added CI build/test coverage and setup instructions in README.
+- No changes to protected state, SRS, authentication, persistence or Sync code.
+- **Remaining bootstrap item:** generate and commit `package-lock.json` after the first dependency install, then change CI from `npm install` to `npm ci`. This is included in Android setup #122 before platform build work proceeds.
+- Native Android/iOS projects are not yet generated or device-tested.
 
-### P1 — Android implementation and verification
+### P1 — Android implementation and verification (next: #122)
 
+- First generate and commit `package-lock.json`, then use `npm ci` in CI for deterministic dependency installs.
+- Generate the Android native project with Capacitor.
 - Build and install a debug version on a real Android device.
 - Verify first launch, relaunch, offline startup, local study, Supabase sign-in/sync, network recovery, keyboard behavior, safe areas, navigation/back behavior, file import and external links.
 - Verify app identity, icon, splash screen, package ID and signing/build instructions.
 - Fix only release-blocking issues; keep web behavior intact.
 
-### P1 — iOS implementation and verification
+### P1 — iOS implementation and verification (after #122)
 
+- Reuse the committed dependency lockfile and generate the iOS native project with Capacitor.
 - Build and install through Xcode on a real iPhone.
 - Verify the same critical flows as Android, with particular attention to iOS keyboard/safe areas, app lifecycle, storage persistence, authentication redirects and file handling.
 - Document certificates, bundle ID, signing and repeatable build steps.
@@ -144,8 +148,8 @@ Only after Android and iOS release criteria are met:
 | #119 | Validate typed recall with learners | Closed; not planned | Revisit after external users exist. |
 | #120 | Audit mobile release readiness and Capacitor feasibility | Closed; completed | Source-level assessment recorded above; no production code changes. |
 | #121 | Add minimal Capacitor build foundation | Planned; blocked by #120 | Keep existing web app and GitHub Pages working. |
-| #122 | Build and verify Android app | Planned; after #121 | Requires real-device validation. |
-| #123 | Build and verify iOS app | Planned; after #121 | Requires macOS/Xcode and real-device validation. |
+| #122 | Build and verify Android app | Open; next task | Generate/commit package-lock.json, switch CI to npm ci, create Android project and test on a real device. |
+| #123 | Build and verify iOS app | Planned; after #122 | Reuse lockfile; requires macOS/Xcode and real-device validation. |
 | #124 | Release candidate and store readiness | Planned; after #122 and #123 | Privacy, metadata, assets, regression and release checklist. |
 
 Issue links:
@@ -157,6 +161,10 @@ Issue links:
 - https://github.com/marekanto/alternative_flashcards/issues/112
 - https://github.com/marekanto/alternative_flashcards/issues/119
 - https://github.com/marekanto/alternative_flashcards/issues/120
+- https://github.com/marekanto/alternative_flashcards/issues/121
+- https://github.com/marekanto/alternative_flashcards/issues/122
+- https://github.com/marekanto/alternative_flashcards/issues/123
+- https://github.com/marekanto/alternative_flashcards/issues/124
 
 ### Automation failures and fixes
 
