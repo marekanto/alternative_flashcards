@@ -310,6 +310,10 @@ const TR={
   'study.title':{pl:'Nauka',en:'Study',es:'Estudio'},'study.allDecks':{pl:'Wszystkie talie',en:'All decks',es:'Todos los mazos'},'study.settings':{pl:'⚙️ Ustawienia',en:'⚙️ Settings',es:'⚙️ Ajustes'},'study.shuffle':{pl:'🔀 Losuj',en:'🔀 Shuffle',es:'🔀 Mezclar'},
   'study.due':{pl:'do powtórki',en:'to review',es:'para repasar'},'study.newLimit':{pl:'dziś (limit: {n})',en:'today (limit: {n})',es:'hoy (límite: {n})'},'study.today':{pl:'fiszek dziś',en:'cards today',es:'tarjetas hoy'},
   'study.start':{pl:'Zacznij naukę',en:'Start studying',es:'Empezar a estudiar'},'study.noCards':{pl:'Brak fiszek.',en:'No cards.',es:'No hay tarjetas.'},'study.tooFewNew':{pl:'Za mało nowych.',en:'Not enough new.',es:'Muy pocas nuevas.'},'study.shuffled':{pl:'Wylosowano {n}.',en:'Shuffled {n}.',es:'Mezcladas {n}.'},'study.noLimit':{pl:'Limit osiągnięty!',en:'Limit reached!',es:'¡Límite alcanzado!'},
+  'study.startStandard':{pl:'Fiszki klasyczne',en:'Standard flashcards',es:'Tarjetas clásicas'},'study.startTyped':{pl:'Odpowiedź pisemna',en:'Typed recall',es:'Respuesta escrita'},
+  'study.typePrompt':{pl:'Wpisz swoją odpowiedź, a potem odkryj fiszkę, by ją porównać.',en:'Write your answer, then reveal the card to compare.',es:'Escribe tu respuesta y revela la tarjeta para comparar.'},
+  'study.typePlaceholder':{pl:'Wpisz odpowiedź…',en:'Type your answer…',es:'Escribe tu respuesta…'},'study.typedReveal':{pl:'Odkryj odpowiedź',en:'Reveal answer',es:'Revelar respuesta'},
+  'study.typedYourAnswer':{pl:'Twoja odpowiedź',en:'Your answer',es:'Tu respuesta'},'study.typedCardAnswer':{pl:'Odpowiedź z fiszki',en:'Card answer',es:'Respuesta de la tarjeta'},'study.typedEmpty':{pl:'Nie wpisano odpowiedzi',en:'No answer entered',es:'No se escribió ninguna respuesta'},
   'study.streakDays':{pl:'dni z rzędu',en:'days in a row',es:'días seguidos'},'study.todayDone':{pl:'✅ Dzisiaj zrobione',en:'✅ Done today',es:'✅ Hecho hoy'},'study.todayPending':{pl:'⚠️ Do zrobienia: {n}',en:'⚠️ To do: {n}',es:'⚠️ Por hacer: {n}'},'study.todayNoCards':{pl:'⚠️ Brak kart do powtórki',en:'⚠️ No cards to review',es:'⚠️ Sin tarjetas para repasar'},
   'sess.remaining':{pl:'Pozostało:',en:'Remaining:',es:'Restantes:'},'sess.end':{pl:'Zakończ',en:'Finish',es:'Terminar'},'sess.discover':{pl:'Dotknij lub naciśnij spację, aby odkryć',en:'Tap or press space',es:'Toca o pulsa espacio'},'sess.image':{pl:'🖼 Pokaż obraz',en:'🖼 Show image',es:'🖼 Mostrar imagen'},'sess.say':{pl:'🔊 Wymowa',en:'🔊 Pronounce',es:'🔊 Pronunciar'},'sess.undo':{pl:'↶ Cofnij',en:'↶ Undo',es:'↶ Deshacer'},
   'sess.again':{pl:'Znowu (1)',en:'Again (1)',es:'Otra vez (1)'},'sess.hard':{pl:'Trudne (2)',en:'Hard (2)',es:'Difícil (2)'},'sess.good':{pl:'Dobrze (3)',en:'Good (3)',es:'Bien (3)'},'sess.easy':{pl:'Łatwe (4)',en:'Easy (4)',es:'Fácil (4)'},'sess.keysHint':{pl:'Klawisze: spacja · 1–4 · z · o · m',en:'Keys: space · 1–4 · z · o · m',es:'Teclas: espacio · 1–4 · z · o · m'},
@@ -401,6 +405,7 @@ const SUPABASE_ANON_KEY='sb_publishable_saVIwdtGphXww4eraJIr-w_0qy5ShrO';
 const createSupabaseClient=()=>{try{return window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY)}catch(e){return null}};
 
 let Sync=null, S=null, undoStack=[], tab='study', sess=null, flip=false, imgRev=false, sd='', lastDeck='', lbTab='day';
+let studyTypedRecall = false, studyTypedText = '';
 
 try{S=JSON.parse(localStorage.getItem('altcards-v1'))}catch(e){}
 if(!S){ S={decks:[{id:'d1',name:'Deck 1',lang:'es'}],cards:[],log:{}}; }
@@ -858,10 +863,23 @@ document.body.classList.toggle('adding',tab==='add');
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
 
 // ============ STUDY ============
+function startStandardSession(){studyTypedRecall=false;studyTypedText='';start();}
+function startTypedRecallSession(){studyTypedRecall=true;studyTypedText='';start();}
+function revealStudyAnswer(){
+  if(!sess||!sess.q.length)return;
+  const field=$('#typed-recall-input');
+  if(field)studyTypedText=field.value;
+  flip=true;
+  render();
+}
+function rateStudyCard(g){studyTypedText='';ans(g);}
+function undoStudyAnswer(){studyTypedText='';undoAnswer();}
+function endStudySession(){studyTypedText='';studyTypedRecall=false;sess=null;render();}
+
 function vStudy(v){
   if(sess){
     if(!sess.q.length){
-      v.innerHTML=`<div class="c" style="text-align:center"><h2>${t('sess.done')}</h2><p class="mu">${t('sess.doneSub')}</p><button class="p" onclick="sess=null;render()">${t('sess.back')}</button></div>`;
+      v.innerHTML=`<div class="c" style="text-align:center"><h2>${t('sess.done')}</h2><p class="mu">${t('sess.doneSub')}</p><button class="p" onclick="endStudySession()">${t('sess.back')}</button></div>`;
       return;
     }
     const _c0 = S.cards.find(x=>x.id==sess.q[0]);
@@ -875,16 +893,23 @@ function vStudy(v){
     const petEmoji = S.settings.pet||'🐕';
     let flipContent='';
     if(flip){
-      flipContent = `<button class="s" style="position:absolute;top:12px;right:12px;padding:10px 14px;font-size:22px;opacity:0.6;border:none;background:transparent;z-index:10" onclick="event.stopPropagation();editCard('${c.id}',true)">✎</button><hr><div class="b" style="${bStyle}">${esc(c.back)}</div>${c.contextSentence?`<p class="mu" style="margin-top:16px">${esc(c.contextSentence).replace(/\{\{(.*?)\}\}/,'<b style="color:var(--ac)">$1</b>')}</p>`:''}${imgRev?'<div id="imghost" class="mu"></div>':`<button class="s" style="margin-top:24px" onclick="event.stopPropagation();revealImg('${c.id}')">${t('sess.image')}</button>`}`;
+      const typedComparison = studyTypedRecall
+        ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:12px 0;text-align:left">' +
+          '<div style="min-width:0"><div class="mu" style="font-size:13px;margin-bottom:8px">' + t('study.typedYourAnswer') + '</div><div class="b" style="' + bStyle + ';overflow-wrap:anywhere">' + esc(studyTypedText.trim() || t('study.typedEmpty')) + '</div></div>' +
+          '<div style="min-width:0"><div class="mu" style="font-size:13px;margin-bottom:8px">' + t('study.typedCardAnswer') + '</div><div class="b" style="' + bStyle + ';overflow-wrap:anywhere">' + esc(c.back) + '</div></div></div>'
+        : `<div class="b" style="${bStyle}">${esc(c.back)}</div>`;
+      flipContent = `<button class="s" style="position:absolute;top:12px;right:12px;padding:10px 14px;font-size:22px;opacity:0.6;border:none;background:transparent;z-index:10" onclick="event.stopPropagation();editCard('${c.id}',true)">✎</button><hr>${typedComparison}${c.contextSentence?`<p class="mu" style="margin-top:16px">${esc(c.contextSentence).replace(/\{\{(.*?)\}\}/,'<b style="color:var(--ac)">$1</b>')}</p>`:''}${imgRev?'<div id="imghost" class="mu"></div>':`<button class="s" style="margin-top:24px" onclick="event.stopPropagation();revealImg('${c.id}')">${t('sess.image')}</button>`}`;
     }
     v.innerHTML = `<div class="progress-bar-container"><div class="track"><div class="pet" style="left:${progress}%">${petEmoji}</div></div><span class="house">🏠</span></div>
       <div class="prog" style="display:flex;justify-content:space-between;align-items:center">
         <span>${t('sess.remaining')} ${sess.q.length}</span>
-        <button class="s" style="padding:6px 12px;font-size:13px" onclick="sess=null;render()">${t('sess.end')}</button>
+        <button class="s" style="padding:6px 12px;font-size:13px" onclick="endStudySession()">${t('sess.end')}</button>
       </div>
-      <div class="card" style="margin-top:12px;position:relative" onclick="if(!flip){flip=true;render()}">${prompt}${flip?flipContent:`<div class="hint" style="margin-top:24px">${t('sess.discover')}</div>`}</div>
-      <div class="row" style="margin-top:12px"><button class="s" onclick="say('${c.id}')">${t('sess.say')}</button><button class="s" onclick="undoAnswer()">${t('sess.undo')}</button><button class="s" onclick="toggleExclude('${c.id}')">${c.excluded?t('cards.include'):t('cards.exclude')}</button></div>
-      ${flip?`<div class="g"><button style="background:#ef4444" onclick="ans(0)">${t('sess.again')}</button><button style="background:#f59e0b" onclick="ans(1)">${t('sess.hard')}</button><button style="background:#10b981" onclick="ans(2)">${t('sess.good')}</button><button style="background:#3b82f6" onclick="ans(3)">${t('sess.easy')}</button></div><p class="hint" style="text-align:center;margin-top:12px;opacity:0.7">${t('sess.keysHint')}</p>`:''}`;
+      <div class="card" style="margin-top:12px;position:relative" onclick="if(!flip&&!studyTypedRecall){flip=true;render()}">${prompt}${flip?flipContent:(studyTypedRecall
+        ? '<div style="margin-top:22px;text-align:left" onclick="event.stopPropagation()"><label for="typed-recall-input" class="mu" style="display:block;margin-bottom:8px">' + t('study.typePrompt') + '</label><input id="typed-recall-input" type="text" autocomplete="off" aria-label="' + t('study.typePrompt') + '" placeholder="' + t('study.typePlaceholder') + '" value="' + esc(studyTypedText) + '" oninput="studyTypedText=this.value" style="width:100%"><button class="p" style="margin-top:10px" onclick="event.stopPropagation();revealStudyAnswer()">' + t('study.typedReveal') + '</button></div>'
+        : '<div class="hint" style="margin-top:24px">' + t('sess.discover') + '</div>')}</div>
+      <div class="row" style="margin-top:12px"><button class="s" onclick="say('${c.id}')">${t('sess.say')}</button><button class="s" onclick="undoStudyAnswer()">${t('sess.undo')}</button><button class="s" onclick="toggleExclude('${c.id}')">${c.excluded?t('cards.include'):t('cards.exclude')}</button></div>
+      ${flip?`<div class="g"><button style="background:#ef4444" onclick="rateStudyCard(0)">${t('sess.again')}</button><button style="background:#f59e0b" onclick="rateStudyCard(1)">${t('sess.hard')}</button><button style="background:#10b981" onclick="rateStudyCard(2)">${t('sess.good')}</button><button style="background:#3b82f6" onclick="rateStudyCard(3)">${t('sess.easy')}</button></div><p class="hint" style="text-align:center;margin-top:12px;opacity:0.7">${t('sess.keysHint')}</p>`:''}`;
     if(flip && imgRev) loadCardImage(c);
     return;
   }
@@ -916,7 +941,10 @@ function vStudy(v){
       <div><div class="n">${todayCount}</div><span class="mu">${t('study.today')} <span class="info-icon" onclick="showInfo('${t('study.today')}', t('info.today'))">i</span></span></div>
     </div>
     ${remaining===0?`<p class="mu" style="text-align:center;color:var(--ac);font-weight:600;margin:10px 0">${t('study.noLimit')}</p>`:''}
-    <button class="p" ${sessionSize>0?'':'disabled style="opacity:.4"'} onclick="start()">${t('study.start')}</button>
+    <div style="margin-top:12px">
+      <button class="p" ${sessionSize>0?'':'disabled style="opacity:.4"'} onclick="startStandardSession()">${t('study.startStandard')}</button>
+      <button class="s" style="width:100%;margin-top:8px" ${sessionSize>0?'':'disabled style="opacity:.4"'} onclick="startTypedRecallSession()">${t('study.startTyped')}</button>
+    </div>
     ${S.cards.length?'':`<p class="mu" style="text-align:center">${t('study.noCards')}</p>`}</div>`;
   const sel=v.querySelector('select'); sel.value=sd;
 }
@@ -1425,16 +1453,16 @@ document.addEventListener('keydown',e=>{
   if(!c) return;
   if(key==='m'){say(c.id);e.preventDefault();return}
   if(!flip){
-    if(key===' '||e.code==='Space'){e.preventDefault();flip=true;render();return}
-    if(key==='o'){e.preventDefault();flip=true;revealImg(c.id);return}
-    if(key==='z'){e.preventDefault();undoAnswer();return}
+    if(key===' '||e.code==='Space'){e.preventDefault();revealStudyAnswer();return}
+    if(key==='o'&&!studyTypedRecall){e.preventDefault();flip=true;revealImg(c.id);return}
+    if(key==='z'){e.preventDefault();undoStudyAnswer();return}
     return;
   }
-  if(key==='1'){e.preventDefault();ans(0)}
-  else if(key==='2'){e.preventDefault();ans(1)}
-  else if(key==='3'){e.preventDefault();ans(2)}
-  else if(key==='4'){e.preventDefault();ans(3)}
-  else if(key==='z'){e.preventDefault();undoAnswer()}
+  if(key==='1'){e.preventDefault();rateStudyCard(0)}
+  else if(key==='2'){e.preventDefault();rateStudyCard(1)}
+  else if(key==='3'){e.preventDefault();rateStudyCard(2)}
+  else if(key==='4'){e.preventDefault();rateStudyCard(3)}
+  else if(key==='z'){e.preventDefault();undoStudyAnswer()}
   else if(key==='o'){e.preventDefault();revealImg(c.id)}
 });
 
