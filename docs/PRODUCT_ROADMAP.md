@@ -18,6 +18,10 @@ The current business/product stage is pre-launch: there are no active users beyo
 ## 2. Product principles
 
 - Reliability and preservation of existing learning data take priority over adding features.
+- **One shared application source across platforms:** root `index.html` remains the single source of truth for UI and product behavior on GitHub Pages, Android and iOS.
+- Never maintain separate Android/iOS copies or platform-specific forks of application UI/feature logic. Capacitor's generated `www/` directory is build output, not a source to edit.
+- Platform-specific capabilities must be isolated behind small adapters with browser-safe fallbacks. Ordinary UI and learning-feature changes belong in the shared app.
+- Every change to `index.html` must preserve the browser/GitHub Pages path and the Capacitor packaging path; test both where applicable.
 - Keep the existing web application and its single-file architecture unless the mobile assessment demonstrates a concrete reason to change it.
 - Prefer a thin native shell around the existing web app over a rewrite.
 - Preserve offline-first study and local persistence.
@@ -99,7 +103,9 @@ The detailed implementation work is tracked in #121–#124. This audit did not a
 
 - First generate and commit `package-lock.json`, then use `npm ci` in CI for deterministic dependency installs.
 - Generate the Android native project with Capacitor.
-- Build and install a debug version on a real Android device.
+- Build a repeatable debug APK and verify build/launch/runtime flows in an Android emulator. A physical Android phone is not currently available, so real-device verification must remain explicitly pending.
+- Before public release, arrange a real-device smoke test using the owner's device or a tester's device; do not misrepresent emulator checks as physical-device tests.
+- Keep the shared-source contract: root `index.html` is used by GitHub Pages and copied/packaged for Capacitor; generated `www/` is never edited independently. Test both browser and mobile packaging paths after relevant shared-app changes.
 - Verify first launch, relaunch, offline startup, local study, Supabase sign-in/sync, network recovery, keyboard behavior, safe areas, navigation/back behavior, file import and external links.
 - Verify app identity, icon, splash screen, package ID and signing/build instructions.
 - Fix only release-blocking issues; keep web behavior intact.
@@ -148,7 +154,7 @@ Only after Android and iOS release criteria are met:
 | #119 | Validate typed recall with learners | Closed; not planned | Revisit after external users exist. |
 | #120 | Audit mobile release readiness and Capacitor feasibility | Closed; completed | Source-level assessment recorded above; no production code changes. |
 | #121 | Add minimal Capacitor build foundation | Planned; blocked by #120 | Keep existing web app and GitHub Pages working. |
-| #122 | Build and verify Android app | Open; next task | Generate/commit package-lock.json, switch CI to npm ci, create Android project and test on a real device. |
+| #122 | Build and verify Android app | Open; next task | Generate/commit package-lock.json, switch CI to npm ci, create Android project and test in emulator; physical-device smoke test pending. |
 | #123 | Build and verify iOS app | Planned; after #122 | Reuse lockfile; requires macOS/Xcode and real-device validation. |
 | #124 | Release candidate and store readiness | Planned; after #122 and #123 | Privacy, metadata, assets, regression and release checklist. |
 
@@ -187,6 +193,7 @@ Issue links:
 10. Preserve current users' data, offline behavior, authentication, synchronization, shared decks, XP, daily limits and review history.
 11. Do not add dependencies, telemetry, external services or API costs unless the Issue explicitly authorizes them.
 12. Update this roadmap or the project context when product direction, implementation baseline or backlog priorities materially change.
+13. **Cross-platform source rule:** keep `index.html` as the one editable app source. Do not edit generated `www/` as a separate implementation. For shared-app changes, validate both browser/GitHub Pages and Capacitor build paths; isolate platform-specific APIs behind adapters with browser fallbacks.
 
 ## 7. Non-goals for the current phase
 
