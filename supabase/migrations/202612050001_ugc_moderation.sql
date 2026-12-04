@@ -274,7 +274,7 @@ BEGIN
   -- review. Moderator metadata is always controlled by the server.
   IF NEW.name IS DISTINCT FROM OLD.name
      OR NEW.lang IS DISTINCT FROM OLD.lang
-     OR NEW.cards IS DISTINCT FROM OLD.cards THEN
+     OR NEW.cards::text IS DISTINCT FROM OLD.cards::text THEN
     NEW.moderation_status := 'pending';
     NEW.moderation_submitted_at := now();
     NEW.moderated_at := NULL;
