@@ -5,7 +5,9 @@ AltCards is a universal flashcard learning web app. Motto: **An alternative way 
 It supports learning beyond languages through user-created decks, shared library decks and spaced repetition.
 
 ## Current implementation baseline
-- Main application: single-file `index.html` (HTML/CSS/JavaScript).
+- Main application: single-file `index.html` (HTML/CSS/JavaScript), the single editable source of truth for web, Android and iOS.
+- Capacitor packages a generated copy under `www/`; never maintain or edit a separate platform-specific copy of app UI or feature logic. Platform-specific capabilities must be isolated behind adapters with browser-safe fallbacks.
+- Every shared-app change must preserve both GitHub Pages/browser behavior and the Capacitor packaging path; test both where applicable.
 - Hosting: GitHub Pages.
 - Backend: Supabase Auth and PostgreSQL.
 - Local/offline state is held in browser storage; sync is handled by the `Sync` object.
@@ -45,7 +47,7 @@ All human and AI agents must read that document before proposing or implementing
 
 Current strategic focus (2026-12-04): prepare a stable, installable Android and iOS release before investing in promotion. The project is currently pre-launch, with no active users beyond the owner.
 
-1. Mobile release-readiness audit completed and Capacitor foundation merged in PR #125 (Issue #121). Next task is Android setup and real-device verification in #122.
+1. Mobile release-readiness audit completed and Capacitor foundation merged in PR #125 (Issue #121). Next task is Android setup and emulator verification in #122; no physical Android phone is currently available, so real-device testing remains pending until an owner or tester device is available.
 2. Preserve existing cards, accounts, SRS behavior, local persistence, offline study and Supabase synchronization.
 3. Build and verify Android and iOS on real devices, then prepare a stable release candidate.
 4. Defer user-growth experiments, new learning formats, FSRS, AI features and analytics until the mobile release is stable.
