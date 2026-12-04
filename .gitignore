@@ -8,3 +8,12 @@ clarification.json
 venv/
 *.log
 .DS_Store
+
+# Capacitor / mobile build output
+node_modules/
+www/
+android/.gradle/
+android/**/build/
+ios/Pods/
+ios/build/
+ios/DerivedData/
