@@ -308,7 +308,7 @@ const langName=code=>code==='other'?t('lang.other'):((L[code]?.name?.[UI])||code
 const TR={
   'nav.study':{pl:'Nauka',en:'Study',es:'Estudio'},'nav.cards':{pl:'Talie',en:'Decks',es:'Mazos'},'nav.library':{pl:'Biblioteka',en:'Library',es:'Biblioteca'},'nav.stats':{pl:'Postępy',en:'Progress',es:'Progreso'},'nav.feedback':{pl:'Opinia',en:'Feedback',es:'Comentario'},
   'study.title':{pl:'Nauka',en:'Study',es:'Estudio'},'study.allDecks':{pl:'Wszystkie talie',en:'All decks',es:'Todos los mazos'},'study.settings':{pl:'⚙️ Ustawienia',en:'⚙️ Settings',es:'⚙️ Ajustes'},'study.shuffle':{pl:'🔀 Losuj',en:'🔀 Shuffle',es:'🔀 Mezclar'},
-  'study.due':{pl:'do powtórki',en:'to review',es:'para repasar'},'study.newLimit':{pl:'dziś (limit: {n})',en:'today (limit: {n})',es:'hoy (límite: {n})'},'study.today':{pl:'fiszek dziś',en:'cards today',es:'tarjetas hoy'},
+  'study.due':{pl:'do powtórki',en:'to review',es:'para repasar'},'study.newCards':{pl:'nowe fiszki',en:'new cards',es:'tarjetas nuevas'},'study.newLimit':{pl:'dziś (limit: {n})',en:'today (limit: {n})',es:'hoy (límite: {n})'},'study.today':{pl:'fiszek dziś',en:'cards today',es:'tarjetas hoy'},
   'study.start':{pl:'Zacznij naukę',en:'Start studying',es:'Empezar a estudiar'},'study.noCards':{pl:'Brak fiszek.',en:'No cards.',es:'No hay tarjetas.'},'study.tooFewNew':{pl:'Za mało nowych.',en:'Not enough new.',es:'Muy pocas nuevas.'},'study.shuffled':{pl:'Wylosowano {n}.',en:'Shuffled {n}.',es:'Mezcladas {n}.'},'study.noLimit':{pl:'Limit osiągnięty!',en:'Limit reached!',es:'¡Límite alcanzado!'},
   'study.startStandard':{pl:'Fiszki klasyczne',en:'Standard flashcards',es:'Tarjetas clásicas'},'study.startTyped':{pl:'Odpowiedź pisemna',en:'Typed recall',es:'Respuesta escrita'},
   'study.typePrompt':{pl:'Wpisz swoją odpowiedź, a potem odkryj fiszkę, by ją porównać.',en:'Write your answer, then reveal the card to compare.',es:'Escribe tu respuesta y revela la tarjeta para comparar.'},
@@ -968,6 +968,9 @@ function vStudy(v){
   const allDue = due(sd);
   const rv = allDue.filter(c=>!isNew(c)).length;
   const sessionSize = Math.min(allDue.length, remaining);
+  // Match the existing review-first queue: available review slots are filled before new cards.
+  const reviewSessionSize = Math.min(rv, sessionSize);
+  const newSessionSize = Math.max(0, sessionSize - reviewSessionSize);
   const lvlInfo = getLevelInfo(S.settings.xp||0);
   const streak = computeStreak();
   const goal = Math.min(S.settings.dailyGoal||20, S.settings.newLimit);
@@ -986,8 +989,8 @@ function vStudy(v){
     <select onchange="sd=this.value;render()"><option value="">${t('study.allDecks')}</option>${S.decks.map(d=>`<option value="${d.id}"${d.id===sd?' selected':''}>${esc(d.name)}</option>`).join('')}</select>
     <div class="row"><button class="s" onclick="tab='settings';render()">${t('study.settings')}</button><button class="s" onclick="shuffleNewInDeck()">${t('study.shuffle')}</button></div>
     <div class="c" style="margin-top:20px"><div class="st">
-      <div><div class="n">${rv}</div><span class="mu">${t('study.due')} <span class="info-icon" onclick="showInfo('${t('study.due')}', t('info.due'))">i</span></span></div>
-      <div><div class="n">${sessionSize}</div><span class="mu">${t('study.newLimit').replace('{n}',S.settings.newLimit)} <span class="info-icon" onclick="showInfo('Limit', t('info.limit'))">i</span></span></div>
+      <div><div class="n">${reviewSessionSize}</div><span class="mu">${t('study.due')} <span class="info-icon" onclick="showInfo('${t('study.due')}', t('info.due'))">i</span></span></div>
+      <div><div class="n">${newSessionSize}</div><span class="mu">${t('study.newCards')} <span class="info-icon" onclick="showInfo(t('study.newCards'), t('info.new'))">i</span></span></div>
       <div><div class="n">${todayCount}</div><span class="mu">${t('study.today')} <span class="info-icon" onclick="showInfo('${t('study.today')}', t('info.today'))">i</span></span></div>
     </div>
     ${remaining===0?`<p class="mu" style="text-align:center;color:var(--ac);font-weight:600;margin:10px 0">${t('study.noLimit')}</p>`:''}

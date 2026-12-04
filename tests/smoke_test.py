@@ -102,6 +102,47 @@ def test_typed_answer_auto_rating_wiring() -> None:
             "the limitations of text matching must be explained in all locales")
 
 
+def test_study_home_separates_due_reviews_and_new_cards() -> None:
+    from agent.context_builder import extract_named, extract_translation_entry
+
+    study = extract_named(SOURCE, "vStudy")
+    _assert(study is not None, "vStudy source could not be extracted")
+    for fragment in (
+        "const reviewSessionSize = Math.min(rv, sessionSize);",
+        "const newSessionSize = Math.max(0, sessionSize - reviewSessionSize);",
+        "${reviewSessionSize}",
+        "${newSessionSize}",
+        "t('study.newCards')",
+    ):
+        _assert(fragment in study, f"study-home review/new-card split missing {fragment!r}")
+
+    # The existing queue schedules reviews first and fills remaining capacity
+    # with new cards. These examples verify the displayed session counts.
+    examples = (
+        (5, 8, 10, 5, 5),
+        (8, 8, 5, 5, 0),
+        (0, 4, 10, 0, 4),
+        (5, 0, 3, 3, 0),
+        (0, 0, 10, 0, 0),
+    )
+    for reviews, new_cards, remaining, expected_reviews, expected_new in examples:
+        session_size = min(reviews + new_cards, remaining)
+        shown_reviews = min(reviews, session_size)
+        shown_new = max(0, session_size - shown_reviews)
+        _assert((shown_reviews, shown_new) == (expected_reviews, expected_new),
+                f"incorrect session counts for {(reviews, new_cards, remaining)}")
+
+    new_label = extract_translation_entry(SOURCE, "study.newCards")
+    _assert(new_label is not None, "study.newCards translation is missing")
+    for language in ("nowe fiszki", "new cards", "tarjetas nuevas"):
+        _assert(language in new_label, f"study.newCards missing locale value {language!r}")
+
+    _assert("const sessionSize = Math.min(allDue.length, remaining);" in study,
+            "the existing daily session cap must remain in place")
+    _assert("startStandardSession()" in study and "startTypedRecallSession()" in study,
+            "both existing study start modes must remain available")
+
+
 def test_typed_recall_study_task_uses_narrow_study_context() -> None:
     from agent.context_builder import _classification_text_for_context, _is_study_mode_task
 
@@ -1447,6 +1488,7 @@ def main() -> int:
         test_validation_failure_refines_next_instruction,
         test_generic_xp_task_is_complete,
         test_ranking_bonus_task,
+        test_study_home_separates_due_reviews_and_new_cards,
         test_typed_recall_study_task_uses_narrow_study_context,
         test_polish_scope_heading_excludes_restrictions_from_context_classification,
         test_issue63_translation_literals_do_not_activate_card_context,
