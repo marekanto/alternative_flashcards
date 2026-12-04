@@ -366,7 +366,8 @@ BEGIN
   SELECT sd.author_id INTO v_author_id
   FROM public.shared_decks AS sd
   WHERE sd.id::text = p_deck_id
-    AND sd.moderation_status = 'approved';
+    AND sd.moderation_status = 'approved'
+    AND public.ugc_can_read_shared_deck(sd.author_id, sd.moderation_status);
 
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Deck not found or not publicly available.' USING ERRCODE = 'P0002';
