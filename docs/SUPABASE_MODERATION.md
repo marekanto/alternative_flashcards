@@ -38,7 +38,7 @@ The repository cannot supply the actual publisher identity or support email. Tho
 - A server-side copy guard allows copy relationships only for approved content owned by another user and visible to the current viewer; authors cannot copy their own pending submissions.
 - Prevents direct API clients from setting a new shared deck to `approved`.
 
-The migration includes a schema preflight and stops if key existing table/column assumptions do not hold. The preflight query is read-only. Review its output first.
+The migration includes a schema preflight and stops if key existing table/column assumptions do not hold or any moderation columns/tables already exist. This ensures old shared-deck rows receive a first-time `pending` default instead of retaining unknown historical approval. The standalone preflight query is read-only. Review its output first.
 
 ## Deployment sequence
 
