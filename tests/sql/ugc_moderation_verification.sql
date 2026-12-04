@@ -246,6 +246,23 @@ BEGIN
   END IF;
   PERFORM public.ugc_block_user('<TEST_USER_B_UUID>'::uuid);
 
+  -- The block is reciprocal: B must also stop seeing A's public decks.
+  PERFORM set_config('request.jwt.claim.sub', '<TEST_USER_B_UUID>', true);
+  PERFORM set_config(
+    'request.jwt.claims',
+    jsonb_build_object('sub', '<TEST_USER_B_UUID>', 'role', 'authenticated')::text,
+    true
+  );
+  IF public.ugc_can_read_shared_deck('<TEST_USER_A_UUID>'::uuid, 'approved') THEN
+    RAISE EXCEPTION 'A blocked user must not see the blocker's public decks.';
+  END IF;
+  PERFORM set_config('request.jwt.claim.sub', '<TEST_USER_A_UUID>', true);
+  PERFORM set_config(
+    'request.jwt.claims',
+    jsonb_build_object('sub', '<TEST_USER_A_UUID>', 'role', 'authenticated')::text,
+    true
+  );
+
   SELECT count(*) INTO v_count
   FROM public.shared_decks
   WHERE id::text = current_setting('altcards.test_deck_id');
