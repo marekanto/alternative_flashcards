@@ -246,6 +246,25 @@ def extract_sync_method(source: str, method: str) -> str | None:
     return body[line_start:k]
 
 
+def extract_document_event_listener(source: str, event_name: str) -> str | None:
+    """Extract one supported document-level arrow-function event listener."""
+    if event_name not in {"keydown"}:
+        return None
+    pattern = rf"document\\.addEventListener\\(\\s*['\\\"]{re.escape(event_name)}['\\\"]\\s*,\\s*e\\s*=>\\s*\\{{"
+    match = re.search(pattern, source)
+    if not match:
+        return None
+    brace = source.find("{", match.start(), match.end())
+    end = _match_braces(source, brace)
+    if end is None:
+        return None
+    while end < len(source) and source[end] in " \\t\\r\\n":
+        end += 1
+    if source[end:end + 2] == ");":
+        end += 2
+    return source[match.start():end]
+
+
 def extract_app_state_declaration(source: str) -> str | None:
     """Extract the single top-level declaration containing session/UI state.
 
@@ -500,6 +519,10 @@ def build_context(task: str, source: str, extra_names: list[str] | None = None) 
         push("state_declaration", state_declaration)
         push("render", extract_named(source, "render"))
         push("vStudy", study_renderer)
+        keydown_handler = extract_document_event_listener(source, "keydown")
+        push("keydown_handler", keydown_handler)
+        if keydown_handler is None:
+            missing.append("document:keydown")
         if state_declaration is None:
             missing.append("state_declaration")
         if study_renderer is None:
