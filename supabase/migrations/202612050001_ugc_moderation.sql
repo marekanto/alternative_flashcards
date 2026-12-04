@@ -804,6 +804,16 @@ CREATE POLICY ugc_shared_decks_select_guard
   TO anon, authenticated
   USING (public.ugc_can_read_shared_deck(author_id, moderation_status));
 
+-- This narrow permissive policy guarantees authors can read their own
+-- pending/rejected status even if the existing public SELECT policy only
+-- permits approved rows. The restrictive guard above still applies.
+DROP POLICY IF EXISTS ugc_shared_decks_owner_select ON public.shared_decks;
+CREATE POLICY ugc_shared_decks_owner_select
+  ON public.shared_decks
+  FOR SELECT
+  TO authenticated
+  USING (author_id = auth.uid() OR public.ugc_is_moderator());
+
 DROP POLICY IF EXISTS ugc_shared_decks_insert_guard ON public.shared_decks;
 CREATE POLICY ugc_shared_decks_insert_guard
   ON public.shared_decks
