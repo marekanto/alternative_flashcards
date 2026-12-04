@@ -17,3 +17,7 @@ android/**/build/
 ios/Pods/
 ios/build/
 ios/DerivedData/
+
+# Capacitor-copied web assets (generated from the shared root index.html)
+android/app/src/main/assets/public/
+ios/App/App/public/

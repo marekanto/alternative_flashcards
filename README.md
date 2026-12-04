@@ -73,26 +73,28 @@ The existing `index.html` remains the source of truth and GitHub Pages continues
 
 ### First-time setup
 
+Install the exact dependency graph recorded in the committed lockfile, then build and test the shared mobile web bundle:
+
 ```bash
-npm install
+npm ci
 npm run build:mobile
 npm run test:mobile-build
 ```
 
-Add the native projects once:
-
-```bash
-npx cap add android
-# On macOS with Xcode:
-npx cap add ios
-```
-
-Then sync web assets and native dependencies after web changes:
+The Android native project is already committed. Do not run `npx cap add android` again. After changing `index.html` or the Supabase bundle entry point, rebuild and sync the shared source into the Android project:
 
 ```bash
 npm run cap:sync
-npm run cap:open:android
-# On macOS:
+./android/gradlew --no-daemon -p android assembleDebug
+```
+
+The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+For iOS, create the native project once on macOS with Xcode, then sync it in the same way:
+
+```bash
+npx cap add ios
+npm run cap:sync
 npm run cap:open:ios
 ```
 
@@ -104,11 +106,11 @@ npm run cap:run:android
 npm run cap:run:ios
 ```
 
-The `www/` folder is generated and must not be edited manually. Run `npm run cap:sync` after changing `index.html` or the Supabase bundle entry point. Commit generated `android/` and `ios/` native project folders after creating them; do not commit signing keys, provisioning profiles, local SDK files or build output.
+The `www/` folder and the copied `android/app/src/main/assets/public/` assets are generated and must not be edited manually. Root `index.html` is the only editable application source for web, Android and iOS. Run `npm run cap:sync` after changing `index.html` or the Supabase bundle entry point. The Android native project is committed; the iOS project will be added once created on macOS. Do not commit signing keys, provisioning profiles, local SDK files or build output.
 
-The package versions are intentionally pinned to exact versions. Commit the generated `package-lock.json` after the first dependency installation so subsequent local and CI installs can use `npm ci`. Do not upgrade Capacitor or Supabase versions without a dedicated compatibility check.
+The package versions are intentionally pinned to exact versions and the generated `package-lock.json` is committed. Use `npm ci` for reproducible installs; do not upgrade Capacitor or Supabase versions without a dedicated compatibility check.
 
-**Important:** this foundation does not claim that Android/iOS builds or real-device behavior have been verified. Those checks are tracked separately in Issues #122 and #123.
+The Android project has been built and launched successfully in the Android API 36 emulator by CI. This does not constitute a physical-device test. Real Android-device verification remains pending, as do the iOS project, real iPhone verification and store release readiness; see Issues #122–#124.
 
 ## Product direction and roadmap
 

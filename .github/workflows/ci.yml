@@ -12,28 +12,77 @@ jobs:
   quality:
     name: AltCards required quality gates
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
-      - name: Checkout pull request
+      - name: Checkout pull request branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Install mobile build dependencies
-        run: npm install --no-audit --no-fund
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+
+      - name: Install locked Node.js dependencies
+        run: npm ci --no-audit --no-fund
 
       - name: Build and test Capacitor web assets
         run: npm run build:mobile && npm run test:mobile-build
+
+      - name: Sync shared web app into committed Android project
+        run: npx cap sync android
+
+      - name: Setup Gradle dependency cache
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-provider: basic
+          cache-read-only: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
+
+      - name: Build Android debug APK
+        run: |
+          chmod +x android/gradlew
+          ./android/gradlew --no-daemon --max-workers=2 -p android assembleDebug
+
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Smoke-test APK in Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am force-stop com.marekanto.altcards
+            adb shell monkey -p com.marekanto.altcards 1
+            sleep 5
+            adb shell pidof com.marekanto.altcards
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install dependencies
+      - name: Install Python dependencies
         run: pip install --disable-pip-version-check --retries 3 --timeout 30 -r requirements.txt
 
       - name: Run smoke tests
@@ -74,3 +123,4 @@ jobs:
                           )
           print("All workflow YAML and run-step shell syntax checks passed.")
           PY
+

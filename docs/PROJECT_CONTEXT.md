@@ -47,10 +47,11 @@ All human and AI agents must read that document before proposing or implementing
 
 Current strategic focus (2026-12-04): prepare a stable, installable Android and iOS release before investing in promotion. The project is currently pre-launch, with no active users beyond the owner.
 
-1. Mobile release-readiness audit completed and Capacitor foundation merged in PR #125 (Issue #121). Next task is Android setup and emulator verification in #122; no physical Android phone is currently available, so real-device testing remains pending until an owner or tester device is available.
-2. Preserve existing cards, accounts, SRS behavior, local persistence, offline study and Supabase synchronization.
-3. Build and verify Android and iOS on real devices, then prepare a stable release candidate.
-4. Defer user-growth experiments, new learning formats, FSRS, AI features and analytics until the mobile release is stable.
+1. Mobile release-readiness audit and Capacitor foundation completed (Issue #121, PR #125). Android lockfile and native project have been generated and committed in the working PR for #122. CI has built the debug APK and successfully installed/launched it in an Android API 36 emulator. Physical-device testing remains pending because no Android phone is currently available.
+2. Preserve existing cards, accounts, SRS behavior, local persistence, offline study and Supabase synchronization. Root `index.html` remains the single editable application source; `www/` and `android/app/src/main/assets/public/` are generated copies and must not be edited independently.
+3. Finish Android verification in #122, including a real-device smoke test before public release; then generate/build and verify iOS in #123 on macOS/Xcode and a real iPhone; finally prepare stable release candidate #124.
+4. For shared-app changes, preserve both GitHub Pages/browser behavior and Capacitor packaging. CI must use `npm ci`, run mobile build tests, sync the shared source into native platforms, and run regression tests.
+5. Defer user-growth experiments, new learning formats, FSRS, AI features and analytics until the mobile release is stable.
 
 The canonical phased plan and current GitHub backlog are in `docs/PRODUCT_ROADMAP.md`. Issue #119 (typed-recall validation) is deferred because there are no external active users.
 

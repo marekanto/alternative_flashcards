@@ -43,7 +43,7 @@ The checked-out `main` branch is authoritative; agents must inspect current sour
 - Core state: `S`.
 - Existing features include user-created decks/cards, public/shared deck library and deck copying, CSV/TSV import, daily goal and new-card limits, study queue and spaced repetition, card exclusion, contextual sentence/cloze rendering, statistics, offline-first persistence and Supabase synchronization.
 - The current page includes mobile viewport and Apple web-app metadata, but it does **not** currently include a web app manifest, service worker, or Capacitor configuration/package.
-- The current page loads `@supabase/supabase-js` from jsDelivr at runtime. This is a mobile/offline release risk to assess and resolve by bundling/pinning the dependency locally as part of the approved mobile build work; do not silently change authentication or sync behavior.
+- The GitHub Pages root `index.html` still loads `@supabase/supabase-js` from jsDelivr. The Capacitor build copies the shared file into generated `www/` and replaces that script tag in the packaged copy with the locally bundled, pinned Supabase client; do not silently change authentication or sync behavior.
 - The app uses browser `localStorage` for its main state and does not currently use IndexedDB.
 - No native Android/iOS project or app-store release pipeline was found in the repository during the initial 2026-12-04 inspection.
 
@@ -96,18 +96,20 @@ The detailed implementation work is tracked in #121–#124. This audit did not a
 - Added a build script that creates generated `www/` assets and bundles Supabase JS locally for native packaging. The original root `index.html` remains unchanged for GitHub Pages.
 - Added CI build/test coverage and setup instructions in README.
 - No changes to protected state, SRS, authentication, persistence or Sync code.
-- **Remaining bootstrap item:** generate and commit `package-lock.json` after the first dependency install, then change CI from `npm install` to `npm ci`. This is included in Android setup #122 before platform build work proceeds.
-- Native Android/iOS projects are not yet generated or device-tested.
+- Generated `package-lock.json` and the Android native project are handled in PR #127 as part of #122. CI now uses locked installs with `npm ci`, syncs the shared web bundle into the committed native project, builds a debug APK and launches it in an Android API 36 emulator.
+- The iOS native project has not yet been generated. No physical Android/iOS device testing is claimed.
 
-### P1 — Android implementation and verification (next: #122)
+### P1 — Android implementation and verification (in progress: PR #127 for #122)
 
-- First generate and commit `package-lock.json`, then use `npm ci` in CI for deterministic dependency installs.
-- Generate the Android native project with Capacitor.
-- Build a repeatable debug APK and verify build/launch/runtime flows in an Android emulator. A physical Android phone is not currently available, so real-device verification must remain explicitly pending.
-- Before public release, arrange a real-device smoke test using the owner's device or a tester's device; do not misrepresent emulator checks as physical-device tests.
-- Keep the shared-source contract: root `index.html` is used by GitHub Pages and copied/packaged for Capacitor; generated `www/` is never edited independently. Test both browser and mobile packaging paths after relevant shared-app changes.
-- Verify first launch, relaunch, offline startup, local study, Supabase sign-in/sync, network recovery, keyboard behavior, safe areas, navigation/back behavior, file import and external links.
-- Verify app identity, icon, splash screen, package ID and signing/build instructions.
+- `package-lock.json` has been generated and committed; CI uses `npm ci`.
+- The Capacitor Android project is committed under `android/`. The project is generated from the existing Capacitor configuration; generated build output and copied web assets are not committed.
+- CI builds a debug APK using Java 21 / Gradle and launches it in an Android API 36 emulator. The complete CI quality suite passed on 2026-12-04.
+- The emulator test confirms install and process launch only. It does not validate all device capabilities or prove behavior on physical hardware.
+- A physical Android phone is not currently available. Real-device verification remains pending; before public release, arrange a smoke test with the owner's device or a tester's device.
+- Keep the shared-source contract: root `index.html` remains the single editable app source for GitHub Pages, Android and iOS. CI runs `npm run build:mobile`, tests the generated bundle and uses `npx cap sync android`; do not maintain a separate copy of the app.
+- For future shared app changes, preserve browser/GitHub Pages behavior and validate both the web smoke-test and Capacitor packaging paths.
+- Remaining Android release work includes device-level flows: data persistence across force-close/restart, offline study, Supabase sign-in/sync and recovery, keyboard/safe areas, Android back navigation, CSV/TSV import, clipboard backup/restore, speech and external links.
+- The app ID `com.marekanto.altcards` is provisional and must be owner-confirmed before store submission. Default Capacitor launcher/splash assets are build placeholders, not approved store artwork.
 - Fix only release-blocking issues; keep web behavior intact.
 
 ### P1 — iOS implementation and verification (after #122)
@@ -153,8 +155,8 @@ Only after Android and iOS release criteria are met:
 | #112 | Separate due-review and new-card counts | Closed; PR #113 merged | Implemented. |
 | #119 | Validate typed recall with learners | Closed; not planned | Revisit after external users exist. |
 | #120 | Audit mobile release readiness and Capacitor feasibility | Closed; completed | Source-level assessment recorded above; no production code changes. |
-| #121 | Add minimal Capacitor build foundation | Planned; blocked by #120 | Keep existing web app and GitHub Pages working. |
-| #122 | Build and verify Android app | Open; next task | Generate/commit package-lock.json, switch CI to npm ci, create Android project and test in emulator; physical-device smoke test pending. |
+| #121 | Add minimal Capacitor build foundation | Closed; PR #125 merged | Capacitor packaging uses the existing shared web application; root `index.html` remains unchanged. |
+| #122 | Build and verify Android app | Open; implementation in PR #127 | Lockfile and Android project committed on PR branch; CI build + Android API 36 emulator launch passed; physical-device smoke test pending. |
 | #123 | Build and verify iOS app | Planned; after #122 | Reuse lockfile; requires macOS/Xcode and real-device validation. |
 | #124 | Release candidate and store readiness | Planned; after #122 and #123 | Privacy, metadata, assets, regression and release checklist. |
 
