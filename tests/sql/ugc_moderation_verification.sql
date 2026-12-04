@@ -362,6 +362,13 @@ BEGIN
     RAISE EXCEPTION 'Moderator audit history did not record deck approval.';
   END IF;
 
+  PERFORM public.ugc_mark_report_in_review(v_report_id, 'Moderator started review');
+  IF NOT EXISTS (
+    SELECT 1 FROM public.ugc_get_moderation_reports()
+    WHERE report_id = v_report_id AND report_status = 'in_review'
+  ) THEN
+    RAISE EXCEPTION 'Report did not transition to in_review.';
+  END IF;
   PERFORM public.ugc_resolve_deck_report(v_report_id, 'resolved', 'Smoke test complete');
   PERFORM public.ugc_suspend_author('<TEST_USER_B_UUID>'::uuid, 'Automated moderation smoke test');
 END;
