@@ -306,6 +306,17 @@ BEGIN
   IF public.ugc_can_publish() THEN
     RAISE EXCEPTION 'Suspended author must not be allowed to publish.';
   END IF;
+
+  BEGIN
+    INSERT INTO public.shared_decks (author_id, name, lang, cards)
+    SELECT auth.uid(), sd.name || ' (suspension test)', sd.lang, sd.cards
+    FROM public.shared_decks AS sd
+    WHERE sd.id::text = current_setting('altcards.test_deck_id');
+    RAISE EXCEPTION 'A suspended author unexpectedly published a new deck.';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
   SELECT count(*) INTO v_count
   FROM public.shared_decks
   WHERE id::text = current_setting('altcards.test_deck_id');
