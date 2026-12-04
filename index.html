@@ -873,7 +873,7 @@ function revealStudyAnswer(){
   render();
 }
 function rateStudyCard(g){studyTypedText='';ans(g);}
-function undoStudyAnswer(){studyTypedText='';undoAnswer();}
+function undoStudyAnswer(){studyTypedText='';const field=$('#typed-recall-input');if(field)field.value='';undoAnswer();}
 function endStudySession(){studyTypedText='';studyTypedRecall=false;sess=null;render();}
 
 function vStudy(v){
