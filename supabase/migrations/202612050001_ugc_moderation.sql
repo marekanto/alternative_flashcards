@@ -474,6 +474,46 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.ugc_get_moderation_actions(
+  p_limit integer DEFAULT 100
+)
+RETURNS TABLE (
+  action_id uuid,
+  actor_id uuid,
+  action text,
+  target_deck_id text,
+  target_user_id uuid,
+  report_id uuid,
+  reason text,
+  metadata jsonb,
+  created_at timestamptz
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, auth, pg_temp
+AS $function$
+BEGIN
+  IF NOT public.ugc_is_moderator() THEN
+    RAISE EXCEPTION 'Moderator access required.' USING ERRCODE = '42501';
+  END IF;
+
+  RETURN QUERY
+  SELECT
+    a.id,
+    a.actor_id,
+    a.action,
+    a.target_deck_id,
+    a.target_user_id,
+    a.report_id,
+    a.reason,
+    a.metadata,
+    a.created_at
+  FROM public.ugc_moderation_actions AS a
+  ORDER BY a.created_at DESC
+  LIMIT greatest(1, least(coalesce(p_limit, 100), 500));
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.ugc_moderate_shared_deck(
   p_deck_id text,
   p_action text,
@@ -759,6 +799,7 @@ REVOKE ALL ON FUNCTION public.ugc_unblock_user(uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.ugc_list_blocked_users() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.ugc_get_moderation_queue() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.ugc_get_moderation_reports() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.ugc_get_moderation_actions(integer) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.ugc_moderate_shared_deck(text, text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.ugc_resolve_deck_report(uuid, text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.ugc_suspend_author(uuid, text) FROM PUBLIC;
@@ -773,6 +814,7 @@ GRANT EXECUTE ON FUNCTION public.ugc_unblock_user(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.ugc_list_blocked_users() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.ugc_get_moderation_queue() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.ugc_get_moderation_reports() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.ugc_get_moderation_actions(integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.ugc_moderate_shared_deck(text, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.ugc_resolve_deck_report(uuid, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.ugc_suspend_author(uuid, text) TO authenticated;
