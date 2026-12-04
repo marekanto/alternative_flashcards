@@ -32,7 +32,7 @@ The iOS bootstrap selects the first available iPhone Simulator. Run #47431639238
 | Import and export | Pending | Test CSV and TSV file import, pasted import, duplicates, quoted fields, clipboard backup and restore |
 | Platform interactions | Pending | Keyboard/safe areas, Android Back, iOS suspend/resume, file picker, clipboard, speech synthesis and external links |
 | Shared library and account deletion | Pending | Test sharing/copy/unshare with test accounts; test deletion only with a disposable account and verify backend cleanup |
-| User-generated content moderation (Apple 1.2) | Release blocker | PR #131 contains the proposed migration/preflight/RPCs; it is not applied to production. Review the live preflight, apply the migration, grant moderator access, then complete #132 and the two-account verification. |
+| User-generated content moderation (Apple 1.2) | Release blocker | PR #131 is merged to main, but the migration is not applied to production. Review the live preflight, apply it, grant moderator access, then complete #132 and the two-account verification. |
 | Privacy policy and App Privacy | Release blocker | Complete #133 only after confirming publisher/contact, Supabase region and RLS/Auth settings, Web3Forms configuration/retention, Wikimedia/PONS flows and any shipped AI bridge |
 | Authentication recovery and deletion | Release blocker | Complete #134: email confirmation, password reset/deep links, and end-to-end deletion with a disposable account |
 | Wikimedia file attribution | Release blocker for Commons images | Complete #135: show and retain per-file author, source, credit and license details; legacy images must remain readable |
@@ -80,7 +80,7 @@ This is a source-code inventory, not a legal policy. Confirm actual Supabase pro
 The release plan retains the public shared-deck library and implements full moderation; it does not disable sharing. All new public-deck submissions remain pending until an explicitly authorized server-side moderator approves them. Existing shared-deck rows and card data are preserved and moved into a review queue; they are not silently deleted or automatically republished.
 
 - #130: code merged in PR #130; account-scoped nickname cache, offline local workspace use and reconnect retry are covered by CI contract tests. Physical iPhone regression is still required.
-- #131: implementation prepared in PR #131: migration, preflight, server-side RLS/RPCs and SQL verification. The live Supabase migration and moderator bootstrap are not yet applied or verified.
+- #131: code merged to main in PR #131: migration, preflight, server-side RLS/RPCs and SQL verification. The live Supabase migration and moderator bootstrap are not yet applied or verified.
 - #132: implement report/block/unblock, author status and moderator-only review UI in the shared application.
 - #133: prepare policy, community rules, contact route and App Store privacy inventory; do not invent missing legal/provider facts.
 - #134: verify password recovery, email confirmation/deep links and full account deletion.
