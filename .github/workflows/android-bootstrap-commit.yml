@@ -40,6 +40,7 @@ jobs:
           cp bootstrap/package-lock.json package-lock.json
           cp -R bootstrap/android android
           sed -i 's/\r$//' android/gradlew.bat
+          sed -i 's/[[:space:]]*$//' android/app/src/main/res/xml/config.xml android/build.gradle
           git add package-lock.json android/
           git diff --cached --check
           git diff --cached --stat
