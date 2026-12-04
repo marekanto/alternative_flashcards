@@ -106,7 +106,7 @@ Run on both platforms with a pre-existing account containing a non-empty deck. R
 12. Verify email confirmation and recovery links open a usable app/browser flow and return the user to the correct account state.
 13. With two disposable accounts, verify that a newly shared deck remains pending and invisible until moderator approval; do not lose any pre-existing deck data.
 14. Report a deck, review it as moderator, and verify decisions/audit history; verify a normal user cannot read the queue or approve via direct RPC.
-15. Block/unblock another creator and verify their content is hidden/restored and cannot be copied while blocked.
+15. Block/unblock another creator and verify blocking is reciprocal (neither account can see/copy the other's public decks), unrelated users remain unaffected, and unblock restores visibility.
 16. For a Wikimedia image, verify file-specific author/credit/license links are shown and survive app restart/offline review.
 
 ## 5. Release decision
