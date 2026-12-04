@@ -250,7 +250,7 @@ def extract_document_event_listener(source: str, event_name: str) -> str | None:
     """Extract one supported document-level arrow-function event listener."""
     if event_name not in {"keydown"}:
         return None
-    pattern = rf"document\\.addEventListener\\(\\s*['\\\"]{re.escape(event_name)}['\\\"]\\s*,\\s*e\\s*=>\\s*\\{{"
+    pattern = rf"document\.addEventListener\(\s*['\"]{re.escape(event_name)}['\"]\s*,\s*e\s*=>\s*\{{"
     match = re.search(pattern, source)
     if not match:
         return None
