@@ -138,7 +138,7 @@ These Issues were created to represent the first implementation steps:
 
 | Issue | Scope | Observed state | Notes |
 |---|---|---|---|
-| #99 | Bulk paste import | Open, `ai-blocked` | First attempt failed because DeepSeek output was truncated at the 5,000-token completion limit, including on the configured retry. No product patch was completed. Split/narrow the implementation before retrying. |
+| #99 | Bulk paste import | Re-queued as `ai-task` after automation fix | First attempt failed because the Code Agent hard-coded 5,000 output tokens even though project settings define 8,000. `agent/code_agent.py` now uses `MAX_OUTPUT_TOKENS`, and `tests/smoke_test.py` checks this contract. A new run has been triggered; confirm its result before moving to #100. |
 | #100 | Expose contextual sentence editing | Open, `ai-queue` | Queued; no implementation run completed. |
 | #101 | Optional typed-recall mode | Open, `ai-queue` | Queued; no implementation run completed. |
 
@@ -147,15 +147,14 @@ Issue links:
 - https://github.com/marekanto/alternative_flashcards/issues/100
 - https://github.com/marekanto/alternative_flashcards/issues/101
 
-The #99 workflow log showed:
+The initial #99 workflow showed:
 - pre-change smoke test passed;
 - context was expanded to include `parseCSV` and `importCSV`;
-- the agent's output was truncated at 5,000 tokens;
-- the one configured truncation retry was also truncated;
-- the workflow marked the issue `ai-blocked` and paused the queue;
-- no PR or product-code change was produced.
+- the Code Agent was hard-coded to 5,000 output tokens, despite `agent/settings.py` defining an 8,000-token project cap;
+- both the initial generation and its concise retry reached the 5,000-token ceiling;
+- no product patch or PR was produced.
 
-Do not simply re-add `ai-task` to #99 without narrowing the task. Prefer a smaller implementation plan or split the UI and import behavior only if each part can be independently tested and safely merged.
+The automation mismatch was corrected: `agent/code_agent.py` now passes `MAX_OUTPUT_TOKENS` to the DeepSeek client, and the smoke test asserts that the configured budget is used. Issue #99 was re-queued. Verify the new run before activating #100.
 
 ## 6. Agent execution rules
 
