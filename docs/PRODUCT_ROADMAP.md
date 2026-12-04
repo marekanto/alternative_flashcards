@@ -148,8 +148,9 @@ The owner selected **full moderation**, not disabling the public library. Public
 #### Execution sequence
 
 1. **#130 — Offline profile recovery (code merged in PR #130).** Cache the signed-in user's nickname per account, distinguish network failure from a missing profile, use an existing local workspace without remote downloads while offline, and retry after connectivity returns. The full Android CI gate passed, including Capacitor build/APK emulator smoke test and the offline-profile contract test. Physical iPhone airplane-mode/reconnect verification remains pending.
-2. **#131 — Moderation database foundation (code merged to main via PR #131; production apply pending).** The migration adds the moderation state, RLS/RPCs, preflight, SQL verification and deployment/rollback instructions. It preserves all existing deck rows and queues them as pending. The live preflight must be reviewed and the migration applied in Supabase before the database gate can be considered complete.
-3. **#132 — Moderation UI.** Add report, block/unblock, author status and moderator queue workflows in the shared `index.html`. Use the #131 server RPCs; a client-side moderator flag is never authorization.
+2. **#131 — Moderation database foundation (code merged to main via PR #131; production apply pending).** The migration adds the moderation state, RLS/RPCs, preflight, SQL verification and deployment/rollback instructions. It preserves all existing deck rows and queues them as pending. Production deployment and disposable-account verification are tracked separately in #136; that gate must pass before #132 can start.
+3. **#136 — Apply and verify moderation in Supabase.** Run the live preflight, apply the merged #131 migration, grant the owner moderator role and complete SQL verification with disposable accounts. #132 remains queued until this deployment gate passes.
+4. **#132 — Moderation UI.** Add report, block/unblock, author status and moderator queue workflows in the shared `index.html`. Use the #131 server RPCs; a client-side moderator flag is never authorization.
 4. **#133 — Privacy and community documents.** Prepare the privacy-policy page/draft, community rules, in-app links and App Store privacy-label inventory. Unknown controller/contact/provider facts remain marked as owner inputs until verified.
 5. **#134 — Account lifecycle.** Implement and verify password recovery, email confirmation/deep links and complete account deletion using disposable test accounts. Preserve the owner's existing account and its data.
 6. **#135 — Wikimedia attribution.** Store and display file-specific author/credit, source and license metadata from Commons extmetadata. Preserve compatibility with cards containing only the legacy `imageUrl`.
@@ -198,7 +199,8 @@ Only after Android and iOS release criteria are met:
 | #124 | Release candidate and store readiness | Active | Umbrella release gate; includes the six compliance and reliability tasks below. No RC until all release blockers are closed. |
 | #130 | Offline profile recovery | Code merged; PR #130 | Account-scoped nickname cache, offline local workspace path and online retry; CI passed. Physical iPhone retest remains pending. |
 | #131 | Server-side UGC moderation schema/RLS/RPCs | Code merged to main; Supabase apply pending | Migration, preflight, report/block/moderation RPCs and audit history are in main. Must be applied and verified against live schema before closure. |
-| #132 | In-app report/block/moderator workflows | Depends on #131 | Implements user-facing UGC moderation UI against server-enforced RPCs. |
+| #132 | In-app report/block/moderator workflows | Depends on #136 | Implements user-facing UGC moderation UI against server-enforced RPCs. |
+| #136 | Apply and verify UGC moderation migration in Supabase | Owner action pending | Preflight, apply merged #131 migration, grant moderator role and run disposable-account verification; must pass before #132. |
 | #133 | Privacy policy, community rules and App Store data disclosures | Queued | Draft based on verified source inventory; legal/contact/provider unknowns remain owner inputs. |
 | #134 | Authentication recovery and account deletion | Queued | Supabase email/deep-link flow and disposable-account deletion verification. |
 | #135 | Wikimedia Commons attribution metadata | Queued | File-level author/source/license information, preserved offline with each card. |
@@ -222,6 +224,7 @@ Issue links:
 - https://github.com/marekanto/alternative_flashcards/issues/133
 - https://github.com/marekanto/alternative_flashcards/issues/134
 - https://github.com/marekanto/alternative_flashcards/issues/135
+- https://github.com/marekanto/alternative_flashcards/issues/136
 
 ### Automation failures and fixes
 
