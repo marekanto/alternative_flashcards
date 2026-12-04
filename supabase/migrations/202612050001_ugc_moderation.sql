@@ -47,6 +47,16 @@ BEGIN
       RAISE EXCEPTION 'AltCards moderation migration stopped: public.%.% is %, expected %. Review the schema before continuing.', v_table, v_column, v_data_type, v_expected_type;
     END IF;
   END LOOP;
+
+  SELECT c.data_type INTO v_data_type
+  FROM information_schema.columns AS c
+  WHERE c.table_schema = 'public'
+    AND c.table_name = 'shared_decks'
+    AND c.column_name = 'cards';
+
+  IF v_data_type NOT IN ('json', 'jsonb') THEN
+    RAISE EXCEPTION 'AltCards moderation migration stopped: public.shared_decks.cards must be json or jsonb because the moderator queue returns card payloads as JSON. Found: %.', coalesce(v_data_type, 'missing');
+  END IF;
 END;
 $preflight$;
 
