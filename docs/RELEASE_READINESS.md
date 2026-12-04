@@ -16,7 +16,7 @@ This document separates what CI has actually demonstrated from behavior that sti
 | iOS | Xcode 26.3 on macOS runner; Capacitor sync; unsigned Simulator build; installed and launched with `simctl`; run [47431639238](https://github.com/marekanto/alternative_flashcards/actions/runs/47431639238) | Pass — simulator smoke test | Full UI flows, physical iPhone behavior, signing or distribution build |
 | Repository quality gates | Python smoke tests, typed-answer scoring, Python compilation and workflow YAML/shell validation in Android CI | Pass | Functional regression of all app workflows |
 
-The iOS bootstrap currently selects the first available iPhone simulator and logs its UDID, but not the simulator model name. Record the device name in a future run before treating the model as part of formal test evidence.
+The iOS bootstrap selects the first available iPhone Simulator. Run #47431639238 recorded the selected device as **iPhone 16 Pro** in the `simctl bootstatus` output (UDID `47076EB9-5427-4D3A-85CA-454592ACB077`).
 
 ## 2. Release gates
 
