@@ -333,7 +333,8 @@ const TR={
   'stats.leaderboard':{pl:'Ranking',en:'Leaderboard',es:'Clasificación'},'stats.day':{pl:'Dziś',en:'Today',es:'Hoy'},'stats.month':{pl:'Miesiąc',en:'Month',es:'Mes'},'stats.noLbData':{pl:'Brak danych.',en:'No data.',es:'Sin datos.'},
   'settings.title':{pl:'Ustawienia',en:'Settings',es:'Ajustes'},'settings.sync':{pl:'Synchronizacja',en:'Sync',es:'Sincronización'},'settings.loggedIn':{pl:'Zalogowano: {email}',en:'Signed in: {email}',es:'Sesión iniciada: {email}'},'settings.notLoggedIn':{pl:'Nie zalogowano.',en:'Not signed in.',es:'No has iniciado sesión.'},'settings.logout':{pl:'Wyloguj',en:'Sign out',es:'Cerrar sesión'},
   'settings.deleteAccount':{pl:'Usuń konto',en:'Delete account',es:'Eliminar cuenta'},'settings.deleteAccountTitle':{pl:'Usunąć konto?',en:'Delete account?',es:'¿Eliminar cuenta?'},'settings.deleteAccountConfirm':{pl:'Czy na pewno chcesz bezpowrotnie usunąć konto?',en:'Are you sure you want to permanently delete your account?',es:'¿Seguro que quieres eliminar tu cuenta permanentemente?'},'settings.deleteConfirmBtn':{pl:'Tak, usuń',en:'Yes, delete',es:'Sí, eliminar'},'settings.deleted':{pl:'Konto usunięte.',en:'Account deleted.',es:'Cuenta eliminada.'},
-  'settings.newLimit':{pl:'Dzienny limit powtórek',en:'Daily review limit',es:'Límite diario de repaso'},'settings.newLimitInfo':{pl:'Maksymalna liczba kart (nowych + powtórek) na dzień.',en:'Max cards per day.',es:'Máximo de tarjetas por día.'},'settings.save':{pl:'Zapisz',en:'Save',es:'Guardar'},'settings.back':{pl:'← Wróć',en:'← Back',es:'← Volver'},'settings.saved':{pl:'Zapisano',en:'Saved',es:'Guardado'},'settings.loggedOut':{pl:'Wylogowano',en:'Signed out',es:'Sesión cerrada'},'settings.showTut':{pl:'📖 Pokaż instrukcję',en:'📖 Show tutorial',es:'📖 Mostrar tutorial'},
+  'settings.newLimit':{pl:'Dzienny limit powtórek',en:'Daily review limit',es:'Límite diario de repaso'},'settings.newLimitInfo':{pl:'Maksymalna liczba kart (nowych + powtórek) na dzień.',en:'Max cards per day.',es:'Máximo de tarjetas por día.'},'settings.save':{pl:'Zapisz',en:'Save',es:'Guardar'},'add.contextHint':{pl:'Opcjonalne zdanie kontekstowe. Ukryj frazę w podwójnych nawiasach klamrowych, np. {{photosynthesis}}.',en:'Optional context sentence. Hide the phrase in double braces, e.g. {{photosynthesis}}.',es:'Frase de contexto opcional. Oculta la frase entre dobles llaves, p. ej. {{photosynthesis}}.'},
+'settings.back':{pl:'← Wróć',en:'← Back',es:'← Volver'},'settings.saved':{pl:'Zapisano',en:'Saved',es:'Guardado'},'settings.loggedOut':{pl:'Wylogowano',en:'Signed out',es:'Sesión cerrada'},'settings.showTut':{pl:'📖 Pokaż instrukcję',en:'📖 Show tutorial',es:'📖 Mostrar tutorial'},
   'ui.lang':{pl:'Język interfejsu',en:'Interface language',es:'Idioma de la interfaz'},'ui.pet':{pl:'Wybierz zwierzaka',en:'Choose pet',es:'Elige mascota'},'ui.pet.dog':{pl:'🐕 Piesek',en:'🐕 Dog',es:'🐕 Perro'},'ui.pet.cat':{pl:'🐈 Kotek',en:'🐈 Cat',es:'🐈 Gato'},'ui.nick':{pl:'Pseudonim',en:'Nickname',es:'Apodo'},'ui.nick.change':{pl:'Zmień nick',en:'Change nickname',es:'Cambiar apodo'},
   'lang.other':{pl:'Inne (język systemowy)',en:'Other (system language)',es:'Otro (idioma del sistema)'},
   'library.title':{pl:'Biblioteka publiczna',en:'Public Library',es:'Biblioteca pública'},'library.desc':{pl:'Kopiuj talie od innych. Autorzy dostają +50 XP za każdą kopię!',en:'Copy decks from others. Authors get +50 XP for each copy!',es:'¡Copia mazos de otros! Los autores reciben +50 XP por cada copia.'},
@@ -1208,6 +1209,7 @@ function vAdd(v){
       <textarea id="fr" placeholder="${t('add.front')}" onchange="suggest()" oninput="plink()"></textarea>
       <textarea id="bk" placeholder="${t('add.back')}"></textarea>
     </div>
+    <textarea id="cs" rows="2" placeholder="${t('add.contextHint')}"></textarea>
     <div class="row" style="margin-bottom:12px"><button class="s" onclick="suggest()">${t('add.suggest')}</button><a class="s" id="pl" target="_blank" style="text-decoration:none;padding:12px">${t('add.pons')}</a></div>
     <div id="sg" class="chips"></div>
     <button class="p" onclick="addCard()">${t('add.add')}</button>
@@ -1242,10 +1244,12 @@ async function suggest(){
   }catch(e){box.innerHTML = `<span class="mu">${t('add.sg.error')}</span>`}
 }
 function addCard(){
-  const f = $('#fr').value.trim(), b = $('#bk').value.trim();
+  const f = $('#fr').value.trim(), b = $('#bk').value.trim(), cs = $('#cs').value.trim();
   if(!f||!b){toast(t('add.bothSides'));return}
-  S.cards.push({id:uid(),deck:$('#dk').value,front:f,back:b,imageEnabled:false,ease:2.5,int:0,reps:0,lapses:0,due:0});
-  save(); $('#fr').value=''; $('#bk').value=''; $('#sg').innerHTML=''; plink(); $('#fr').focus();
+  const card={id:uid(),deck:$('#dk').value,front:f,back:b,imageEnabled:false,ease:2.5,int:0,reps:0,lapses:0,due:0};
+  if(cs) card.contextSentence=cs;
+  S.cards.push(card);
+  save(); $('#fr').value=''; $('#bk').value=''; $('#cs').value=''; $('#sg').innerHTML=''; plink(); $('#fr').focus();
   toast(t('add.added'));
 }
 
