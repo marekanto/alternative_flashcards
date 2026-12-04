@@ -32,7 +32,7 @@ The repository cannot supply the actual publisher identity or support email. Tho
 - Adds `moderation_status`, `moderation_submitted_at`, `moderated_at`, `moderated_by` and `moderation_reason` to `public.shared_decks`.
 - Creates private tables for moderator roles, user blocks, deck reports, author suspensions and moderation-action history.
 - Uses SECURITY DEFINER RPCs with a fixed search path for user and moderator actions.
-- Adds **restrictive** RLS policies to narrow existing shared-deck reads/inserts/updates/deletes and deck-copy reads/inserts. It does not drop or replace the project's existing permissive policies.
+- Adds **restrictive** RLS guards to narrow existing shared-deck reads/inserts/updates/deletes and deck-copy reads/inserts. It also adds one narrowly scoped permissive SELECT policy for authenticated authors/moderators so authors can see their own pending/rejected status even if the existing public read policy only exposes approved decks. It does not drop or replace the project's existing policies.
 - Restricts public reads to approved, non-suspended creators; applies per-viewer blocks; lets authors see their own submissions and moderators see the moderation queue.
 - A database trigger prevents authors from forging moderator fields or self-approving. Editing the name, language or card payload of an approved deck automatically returns it to `pending` for another review.
 - A server-side copy guard allows copy relationships only for approved content owned by another user and visible to the current viewer; authors cannot copy their own pending submissions.
