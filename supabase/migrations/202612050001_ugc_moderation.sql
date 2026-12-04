@@ -203,7 +203,7 @@ CREATE TABLE IF NOT EXISTS public.ugc_moderation_actions (
     'author_restored'
   )),
   target_deck_id text,
-  target_user_id uuid,
+  target_user_id uuid REFERENCES auth.users(id) ON DELETE SET NULL,
   report_id uuid REFERENCES public.ugc_deck_reports(id) ON DELETE SET NULL,
   reason text,
   metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
