@@ -85,7 +85,7 @@ test("new policies are restrictive and existing policies are not dropped", () =>
     const end = migration.indexOf(";", start);
     assert.match(migration.slice(start, end), /AS RESTRICTIVE/);
   }
-  assert.match(migration, /We never\s+remove or rewrite the project's existing permissive policies/);
+  assert.match(migration, /Restrictive policies narrow any pre-existing permissive policies/);
 });
 
 test("private moderation tables deny direct client access", () => {
