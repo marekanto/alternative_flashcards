@@ -111,19 +111,28 @@ This is the immediate development focus.
 
 ### P2 — Evaluate scheduling improvements (FSRS candidate)
 
-The current implementation uses a simpler, SM-2-like scheduling model with card fields such as `ease`, `int`, `reps`, `lapses` and `due`.
+The current implementation uses a custom SM-2-like scheduler in `grade()` with per-card `ease`, `int` (whole days), `reps`, `lapses` and absolute `due` timestamp. `start()` builds a review-first queue from due cards. `ans()` records daily aggregate ratings and activity, but there is no per-card review history.
 
-FSRS may improve scheduling quality, but it is **an evaluation item, not an approved immediate migration**.
+**Audit completed 2026-12-04 — migration is not ready.**
 
-Before proposing implementation:
-- audit the current scheduler and all callers;
-- document how current card scheduling fields are persisted and synced;
-- assess migration/backward compatibility and rollback;
-- define a test corpus and compare scheduling behavior;
-- identify any protected functions or state changes;
-- create a dedicated Issue with explicit migration scope and acceptance criteria.
+Findings:
+- Per-card scheduling state is stored in the `S.cards` records in `localStorage` key `altcards-v1`; the whole state object is uploaded to and downloaded from Supabase `app_states`.
+- `S.ratings` stores only daily counts for Again / Hard / Good / Easy. `S.log` and `S.daily` are also aggregates. They do not identify which card received a rating or when an individual review happened.
+- Existing cards therefore do not have enough data to replay their review history, optimize FSRS parameters or reconstruct a truthful FSRS memory state. Copying `int` into an FSRS stability field or deriving history from daily totals would be an approximation, not a valid migration.
+- The current `undoAnswer()` restores a card snapshot and aggregate counters, but there is no per-card event to reverse.
+- The scheduler and its callers (`start`, `grade`, `ans`, `undoAnswer`) are protected by the deterministic patch guard. The state/save/Sync paths are protected too; changes require exact owner approval under `agent/PROTECTED_CHANGE_POLICY.md`.
+- The app is a static, offline-first single-file application. A runtime CDN dependency would compromise offline use; any FSRS library must be pinned and bundled or otherwise available offline.
 
-Do not modify the scheduler, review queue, card data model or protected functions as part of unrelated UI/content tasks.
+**Recommendation:** do not replace the current scheduler yet. First add versioned per-card review events and an isolated shadow evaluation for cards created after the instrumentation cutover, with the existing scheduler remaining authoritative. Do not fabricate historical events or FSRS states for legacy cards. Compare synthetic histories and then real, complete post-cutover histories before making a separate migration decision.
+
+Implementation tracking: [Issue #116 — per-card review history and shadow FSRS evaluation](https://github.com/marekanto/alternative_flashcards/issues/116).
+
+Reference material reviewed:
+- [ts-fsrs quick start](https://open-spaced-repetition.github.io/ts-fsrs/guide/quick-start)
+- [ts-fsrs migration guide](https://open-spaced-repetition.github.io/ts-fsrs/guide/migration)
+- [ts-fsrs scheduler overview](https://open-spaced-repetition.github.io/ts-fsrs/guide/scheduler/)
+
+Do not modify the production scheduler, review queue, card scheduling fields or protected functions as part of unrelated UI/content tasks. A production FSRS migration requires a separate decision and explicit owner approval.
 
 ### P2 — AI-assisted content preparation
 
@@ -144,6 +153,7 @@ Only after the non-AI capture and review experience is solid:
 | #104 | Edit/remove contextual sentences on existing cards | Closed; PR #109 merged | Existing contextual sentences can be edited or cleared without changing the card schema. |
 | #110 | Suggest an SRS rating from typed answers | Closed; PR #111 merged | Offline text similarity proposes Again / Hard / Good / Easy; the user can override it. |
 | #112 | Separate due-review and new-card counts | Closed; PR #113 merged | Study home shows the review and new cards that fit the remaining daily session capacity. |
+| #116 | Per-card review history and shadow FSRS evaluation | Open; audit complete | Add a versioned offline-first review log and evaluate FSRS only in shadow mode for cards with complete post-cutover history; no production migration. |
 
 Issue links:
 - https://github.com/marekanto/alternative_flashcards/issues/99
@@ -152,6 +162,7 @@ Issue links:
 - https://github.com/marekanto/alternative_flashcards/issues/104
 - https://github.com/marekanto/alternative_flashcards/issues/110
 - https://github.com/marekanto/alternative_flashcards/issues/112
+- https://github.com/marekanto/alternative_flashcards/issues/116
 
 ### Automation failures and fixes
 
