@@ -35,17 +35,14 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
 
-      - name: Generate the dependency lockfile
-        run: npm install --no-audit --no-fund
-
-      - name: Verify clean reproducible dependency installation
+      - name: Install locked Node.js dependencies
         run: npm ci --no-audit --no-fund
 
       - name: Build and test Capacitor web assets
         run: npm run build:mobile && npm run test:mobile-build
 
-      - name: Generate Android native project
-        run: npm run cap:add:android
+      - name: Sync shared web app into committed Android project
+        run: npx cap sync android
 
       - name: Setup Gradle dependency cache
         uses: gradle/actions/setup-gradle@v5
@@ -127,13 +124,3 @@ jobs:
           print("All workflow YAML and run-step shell syntax checks passed.")
           PY
 
-      - name: Upload generated mobile bootstrap files
-        if: github.event.pull_request.head.ref == 'build/android-bootstrap-122-jdk21' && github.event.pull_request.head.repo.full_name == github.repository
-        uses: actions/upload-artifact@v4
-        with:
-          name: altcards-android-bootstrap
-          path: |
-            package-lock.json
-            android/
-          if-no-files-found: error
-          retention-days: 1
