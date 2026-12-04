@@ -110,6 +110,6 @@ test("verification SQL rolls back its disposable-account changes", () => {
 
 test("deployment docs do not claim that the production database is already migrated", () => {
   assert.match(docs, /not applied to the production Supabase project/i);
-  assert.match(docs, /review the live preflight/i);
-  assert.match(docs, /Published contact information/i);
+  assert.match(docs, /review its output first/i);
+  assert.match(docs, /published developer contact information/i);
 });
