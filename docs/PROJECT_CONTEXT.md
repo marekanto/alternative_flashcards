@@ -36,3 +36,18 @@ It supports learning beyond languages through user-created decks, shared library
 - Preserve local persistence and Supabase synchronization.
 - Preserve authentication, shared-deck behavior and account deletion.
 - Do not change data structures or database interactions unless the task explicitly requests it and the sensitive-change workflow option is enabled.
+
+## Product roadmap and agent handoff
+
+The canonical product direction, phased roadmap, immediate backlog, known workflow failure and agent execution rules are maintained in **[`docs/PRODUCT_ROADMAP.md`](PRODUCT_ROADMAP.md)**.
+
+All human and AI agents must read that document before proposing or implementing product work. It is the source of truth for product priorities; individual GitHub Issues remain the source of truth for the exact scope and acceptance criteria of each implementation task.
+
+Current strategic focus:
+1. Improve effective long-term retention.
+2. Make adding/importing knowledge effortless.
+3. Keep AltCards universal across subjects and audiences.
+4. Preserve the existing offline-first architecture and learning data.
+
+Do not reimplement features already present in `index.html`. The roadmap records the 2026-12-04 implementation baseline and the status/root cause of the failed #99 automation attempt; agents must re-check current `main` and GitHub Issue state before acting.
+
