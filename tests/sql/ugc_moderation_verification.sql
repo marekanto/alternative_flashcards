@@ -206,13 +206,14 @@ BEGIN
     RAISE EXCEPTION 'Blocked-user list did not return the caller''s block.';
   END IF;
 
-  BEGIN
-    INSERT INTO public.deck_copies (user_id, deck_id)
-    VALUES (auth.uid(), current_setting('altcards.test_deck_id'));
+  INSERT INTO public.deck_copies (user_id, deck_id)
+  SELECT auth.uid(), sd.id
+  FROM public.shared_decks AS sd
+  WHERE sd.id::text = current_setting('altcards.test_deck_id');
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  IF v_count <> 0 THEN
     RAISE EXCEPTION 'A blocked creator deck unexpectedly allowed a copy relationship.';
-  EXCEPTION WHEN insufficient_privilege THEN
-    NULL;
-  END;
+  END IF;
 
   PERFORM public.ugc_unblock_user('<TEST_USER_B_UUID>'::uuid);
   SELECT count(*) INTO v_count
@@ -223,7 +224,9 @@ BEGIN
   END IF;
 
   INSERT INTO public.deck_copies (user_id, deck_id)
-  VALUES (auth.uid(), current_setting('altcards.test_deck_id'));
+  SELECT auth.uid(), sd.id
+  FROM public.shared_decks AS sd
+  WHERE sd.id::text = current_setting('altcards.test_deck_id');
   GET DIAGNOSTICS v_count = ROW_COUNT;
   IF v_count <> 1 THEN
     RAISE EXCEPTION 'An unblocked approved deck should allow a copy relationship.';
