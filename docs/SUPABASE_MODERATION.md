@@ -97,6 +97,14 @@ Use only disposable test decks and three disposable non-moderator accounts (A/B/
 12. The moderator can read the audit history; ordinary users cannot read moderation tables or call moderator-only RPCs.
 13. RLS and RPC tests are repeated after any Supabase policy changes. Retain the preflight output and test result with the deployment record.
 
+## Account deletion and moderation records
+
+- User blocks cascade when either account is deleted.
+- Author suspensions cascade when the target account is deleted.
+- Report rows retain the deck/category/details but set `reporter_id` to null when the reporting account is deleted.
+- Moderation action history is retained; `actor_id` and `target_user_id` are set to null when the associated Auth user is deleted.
+- The exact retention period and whether report details need additional redaction are owner/legal decisions tracked in #133; do not claim indefinite retention as a settled policy.
+
 ## Rollback and recovery
 
 Do not run a blanket `DROP POLICY`, `DROP TABLE` or `DROP COLUMN` rollback. That could remove unrelated policies or moderation/audit evidence.
