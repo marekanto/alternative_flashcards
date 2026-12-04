@@ -148,6 +148,8 @@ $status_constraint$;
 
 CREATE INDEX IF NOT EXISTS shared_decks_moderation_queue_idx
   ON public.shared_decks (moderation_status, moderation_submitted_at DESC);
+CREATE INDEX IF NOT EXISTS shared_decks_author_moderation_idx
+  ON public.shared_decks (author_id, moderation_status, moderation_submitted_at DESC);
 
 CREATE TABLE IF NOT EXISTS public.ugc_moderators (
   user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -196,6 +198,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS ugc_deck_reports_one_open_per_reporter_idx
 
 CREATE INDEX IF NOT EXISTS ugc_deck_reports_queue_idx
   ON public.ugc_deck_reports (status, created_at DESC);
+CREATE INDEX IF NOT EXISTS ugc_deck_reports_target_status_idx
+  ON public.ugc_deck_reports (target_deck_id, status);
 
 CREATE TABLE IF NOT EXISTS public.ugc_author_suspensions (
   user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
