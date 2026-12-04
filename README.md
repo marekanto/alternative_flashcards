@@ -61,6 +61,55 @@ repository. Invalid workflow YAML, GitHub-hosted runner startup failures, checko
 failures, missing secrets, and permission failures cannot be repaired from inside
 that same run; they require manual or out-of-band intervention.
 
+## Android and iOS app (Capacitor)
+
+The existing `index.html` remains the source of truth and GitHub Pages continues to use it directly. The native build creates a generated `www/` copy and replaces only the Supabase CDN script tag in that copy with a locally bundled, version-pinned Supabase client. The root `index.html` and its current web behavior are not rewritten.
+
+### Prerequisites
+
+- Node.js 22 or newer and npm.
+- Android builds: Android Studio and the Android SDK.
+- iOS builds: macOS, Xcode and the iOS SDK. iOS native projects cannot be built on Windows or Linux.
+
+### First-time setup
+
+```bash
+npm install
+npm run build:mobile
+npm run test:mobile-build
+```
+
+Add the native projects once:
+
+```bash
+npx cap add android
+# On macOS with Xcode:
+npx cap add ios
+```
+
+Then sync web assets and native dependencies after web changes:
+
+```bash
+npm run cap:sync
+npm run cap:open:android
+# On macOS:
+npm run cap:open:ios
+```
+
+Or run on a connected device/emulator:
+
+```bash
+npm run cap:run:android
+# On macOS with a configured iOS simulator/device:
+npm run cap:run:ios
+```
+
+The `www/` folder is generated and must not be edited manually. Run `npm run cap:sync` after changing `index.html` or the Supabase bundle entry point. Commit generated `android/` and `ios/` native project folders after creating them; do not commit signing keys, provisioning profiles, local SDK files or build output.
+
+The package versions are intentionally pinned to exact versions. Commit the generated `package-lock.json` after the first dependency installation so subsequent local and CI installs can use `npm ci`. Do not upgrade Capacitor or Supabase versions without a dedicated compatibility check.
+
+**Important:** this foundation does not claim that Android/iOS builds or real-device behavior have been verified. Those checks are tracked separately in Issues #122 and #123.
+
 ## Product direction and roadmap
 
 The canonical product vision, priorities, implementation phases, current GitHub backlog and instructions for AI/human contributors are documented in [`docs/PRODUCT_ROADMAP.md`](docs/PRODUCT_ROADMAP.md). Read it together with [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md) before planning or implementing product changes.

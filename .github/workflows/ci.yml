@@ -12,10 +12,21 @@ jobs:
   quality:
     name: AltCards required quality gates
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Checkout pull request
         uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install mobile build dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build and test Capacitor web assets
+        run: npm run build:mobile && npm run test:mobile-build
 
       - name: Setup Python
         uses: actions/setup-python@v5
