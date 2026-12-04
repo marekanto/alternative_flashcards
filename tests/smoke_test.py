@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "agent"))
 
 from agent.patch_validator import SensitiveChangeNotApproved, changed_protected_areas, enforce_sensitive_guard  # noqa: E402
 from agent.context_builder import build_context, MAX_CONTEXT_CHARS, TARGET_FILE  # noqa: E402
+from agent.settings import MAX_OUTPUT_TOKENS  # noqa: E402
 
 SOURCE = (ROOT / TARGET_FILE).read_text(encoding="utf-8")
 
@@ -375,8 +376,8 @@ def test_agent_prompts_receive_complete_task() -> None:
     with patch.object(code_agent, "chat", return_value={"status": "need_context", "summary": "test"}) as code_chat:
         code_agent.propose(task, "source context")
         _assert(task in code_chat.call_args.args[1], "Code Agent task został obcięty")
-        _assert(code_chat.call_args.kwargs["max_tokens"] == 5000,
-                "Code Agent must receive 5000 completion tokens")
+        _assert(code_chat.call_args.kwargs["max_tokens"] == MAX_OUTPUT_TOKENS,
+                "Code Agent must use the configured completion token budget")
     with patch.object(qa_agent, "chat", return_value={"verdict": "pass", "findings": []}) as qa_chat:
         qa_agent.review(task, "diff")
         _assert(task in qa_chat.call_args.args[1], "QA task został obcięty")
@@ -391,8 +392,8 @@ def test_agent_prompts_receive_complete_task() -> None:
             "Code Agent must prefer small fragment-level edits")
     _assert("smallest possible patch" in code_agent.SYSTEM,
             "Code Agent must use compact patch operations")
-    _assert(code_chat.call_args.kwargs["max_tokens"] == 5000,
-            "Code Agent output headroom should be 5000 tokens, without raising the global cap")
+    _assert(code_chat.call_args.kwargs["max_tokens"] == MAX_OUTPUT_TOKENS,
+            "Code Agent output budget must stay aligned with the project setting")
 
 def test_context_builder_targeted_expansion() -> None:
     source = """
