@@ -39,6 +39,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           cp bootstrap/package-lock.json package-lock.json
           cp -R bootstrap/android android
+          sed -i 's/\r$//' android/gradlew.bat
           git add package-lock.json android/
           git diff --cached --check
           git diff --cached --stat
