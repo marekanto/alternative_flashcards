@@ -45,7 +45,7 @@ All human and AI agents must read that document before proposing or implementing
 
 Current strategic focus (2026-12-04): prepare a stable, installable Android and iOS release before investing in promotion. The project is currently pre-launch, with no active users beyond the owner.
 
-1. Audit mobile release readiness and assess Capacitor as a thin native wrapper around the existing web app.
+1. Mobile release-readiness audit completed; Capacitor is recommended as a thin wrapper, with implementation tracked in #121.
 2. Preserve existing cards, accounts, SRS behavior, local persistence, offline study and Supabase synchronization.
 3. Build and verify Android and iOS on real devices, then prepare a stable release candidate.
 4. Defer user-growth experiments, new learning formats, FSRS, AI features and analytics until the mobile release is stable.
