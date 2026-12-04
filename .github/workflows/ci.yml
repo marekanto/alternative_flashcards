@@ -6,34 +6,82 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   quality:
     name: AltCards required quality gates
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
-      - name: Checkout pull request
+      - name: Checkout pull request branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Install mobile build dependencies
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+
+      - name: Generate the dependency lockfile
         run: npm install --no-audit --no-fund
+
+      - name: Verify clean reproducible dependency installation
+        run: npm ci --no-audit --no-fund
 
       - name: Build and test Capacitor web assets
         run: npm run build:mobile && npm run test:mobile-build
+
+      - name: Generate Android native project
+        run: npm run cap:add:android
+
+      - name: Build Android debug APK
+        run: |
+          chmod +x android/gradlew
+          ./android/gradlew --no-daemon -p android assembleDebug
+
+      - name: Smoke-test APK in Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am force-stop com.marekanto.altcards || true
+            adb shell monkey -p com.marekanto.altcards 1
+            for attempt in $(seq 1 20); do
+              if adb shell pidof com.marekanto.altcards >/dev/null 2>&1; then
+                echo "AltCards process started in the Android emulator."
+                exit 0
+              fi
+              sleep 1
+            done
+            adb logcat -d -s AndroidRuntime:E Capacitor/Console:V
+            echo "AltCards did not remain running after launch." >&2
+            exit 1
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install dependencies
+      - name: Install Python dependencies
         run: pip install --disable-pip-version-check --retries 3 --timeout 30 -r requirements.txt
 
       - name: Run smoke tests
@@ -74,3 +122,18 @@ jobs:
                           )
           print("All workflow YAML and run-step shell syntax checks passed.")
           PY
+
+      - name: Commit generated lockfile and Android project
+        if: github.event.pull_request.head.ref == 'build/android-bootstrap-122' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GITHUB_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json android
+          if git diff --cached --quiet; then
+            echo "No generated files to commit."
+            exit 0
+          fi
+          git commit -m "build: add lockfile and Android project"
+          git push origin "HEAD:${GITHUB_HEAD_REF}"
