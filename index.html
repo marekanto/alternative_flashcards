@@ -1051,7 +1051,7 @@ function dlist(){
   const el=$('#dl'); if(!el) return;
   el.innerHTML = S.decks.map(d=>{
     const authorInfo = d.isCopied && d.author ? ` · ${t('library.author')}: ${esc(d.author)}` : '';
-    return `<div class="it"><div>${esc(d.name)} <span class="mu">· ${langName(d.lang)} · ${S.cards.filter(c=>c.deck==d.id).length}${authorInfo}</span></div>
+    return `<div class="it"><div>${esc(d.name)} <span class="mu">· ${langName(d.lang)} · ${S.cards.filter(c=>c.deck==d.id&&!c.excluded).length}${authorInfo}</span></div>
       <button onclick="deckMenu('${d.id}')">⚙️</button></div>`;
   }).join('');
 }
@@ -1309,7 +1309,7 @@ function copyDeckAt(i){
 
 // ============ STATS ============
 function vStats(v){
-  const C = S.cards, tk = dk(new Date());
+  const C = S.cards.filter(c=>!c.excluded), tk = dk(new Date());
   const mast = C.filter(c=>c.int>=21).length, nw = C.filter(isNew).length, lr = C.length-mast-nw;
   const today = S.daily[tk]||0;
   const reviewedEver = C.filter(c=>c.reps>0).length;
