@@ -1168,11 +1168,11 @@ function modal(title,fields,ok){
 }
 function editCard(id,fromStudy=false){
   const c = S.cards.find(x=>x.id==id); if(!c) return;
-  modal(t('cards.editTitle'),[{v:c.front,ph:t('cards.front')},{v:c.back,ph:t('cards.back')}],v=>{
+  modal(t('cards.editTitle'),[{v:c.front,ph:t('cards.front')},{v:c.back,ph:t('cards.back')},{v:c.contextSentence||'',ph:t('add.contextSentence')}],v=>{
     if(!v[0].trim()||!v[1].trim()){toast(t('cards.bothRequired'));return}
     const fr = v[0].trim();
     if(fr!==c.front) delete c.imageUrl;
-    c.front=fr; c.back=v[1].trim(); save();
+    c.front=fr; c.back=v[1].trim(); const cs=(v[2]||'').trim(); if(cs)c.contextSentence=cs; else delete c.contextSentence; save();
     if(fromStudy) render(); else renderCards();
   });
 }
