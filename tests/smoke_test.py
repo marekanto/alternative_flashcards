@@ -64,6 +64,44 @@ def test_ranking_bonus_task() -> None:
     _assert(res["chars"] <= MAX_CONTEXT_CHARS, "przekroczony limit znaków")
 
 
+def test_typed_answer_auto_rating_wiring() -> None:
+    from agent.context_builder import extract_named, extract_translation_entry
+
+    normalize = extract_named(SOURCE, "normalizeTypedAnswer")
+    edit_similarity = extract_named(SOURCE, "typedEditSimilarity")
+    token_similarity = extract_named(SOURCE, "typedTokenSimilarity")
+    compare = extract_named(SOURCE, "compareTypedAnswer")
+    study = extract_named(SOURCE, "vStudy")
+    for name, block in (
+        ("normalizeTypedAnswer", normalize),
+        ("typedEditSimilarity", edit_similarity),
+        ("typedTokenSimilarity", token_similarity),
+        ("compareTypedAnswer", compare),
+        ("vStudy", study),
+    ):
+        _assert(block is not None, f"missing function: {name}")
+
+    _assert(".normalize('NFKD')" in normalize and "replace(/\\p{M}/gu" in normalize,
+            "typed answers must normalize Unicode accents")
+    _assert("typedEditSimilarity(a,b)" in compare and "typedTokenSimilarity(a,b)" in compare,
+            "comparison must combine character and token similarity")
+    for threshold in ("score>=95?3", "score>=80?2", "score>=50?1:0"):
+        _assert(threshold in compare, f"missing rating threshold: {threshold}")
+    _assert("compareTypedAnswer(studyTypedText,c.back)" in study,
+            "typed answers must be compared with the displayed/reversed card answer")
+    _assert("typedRatingInfo" in study and "typedAssessment.rating===3" in study,
+            "the automatic rating and highlighted button must be shown after reveal")
+
+    empty = extract_translation_entry(SOURCE, "study.typedEmpty")
+    hint = extract_translation_entry(SOURCE, "study.autoRatingHint")
+    _assert(empty is not None and "Brak odpowiedzi" in empty,
+            "empty typed answers must use a clear label, not a dash")
+    for language in ("No answer provided", "Sin respuesta"):
+        _assert(language in empty, f"empty-answer translation missing: {language}")
+    _assert(hint is not None and "synonyms" in hint and "sinónimos" in hint,
+            "the limitations of text matching must be explained in all locales")
+
+
 def test_typed_recall_study_task_uses_narrow_study_context() -> None:
     from agent.context_builder import _classification_text_for_context, _is_study_mode_task
 
