@@ -90,7 +90,7 @@ Use only disposable test decks and three disposable non-moderator accounts (A/B/
 5. A normal author attempting to set `moderated_by`, `moderated_at` or `moderation_reason` cannot forge moderator metadata; editing an approved deck changes its status back to `pending`.
 6. The moderator approves the deck. Other non-blocking users can read and copy it.
 7. A user reports the deck. The report does not appear in ordinary table reads; the moderator can see it, resolve/dismiss it, and the audit log records the action.
-8. User A blocks User B. B's approved decks disappear for A and A cannot create a `deck_copies` row for B's deck. The same deck remains visible to User C. Unblocking restores visibility for A.
+8. User A blocks User B. B's approved decks disappear for A, A's approved decks disappear for B, and neither can create a `deck_copies` row for the other's deck. The same deck remains visible to User C. Unblocking restores visibility for both.
 9. The moderator suspends User B. B cannot create public submissions and all B's public decks are hidden from A and C. Restoring B makes approved decks visible again.
 10. Existing rows are all present, their card JSON is unchanged, and each starts as pending. The moderator reviews and approves only appropriate rows.
 11. A deck removed by moderation remains in the database with `moderation_status = 'removed'`; its content is no longer public.
