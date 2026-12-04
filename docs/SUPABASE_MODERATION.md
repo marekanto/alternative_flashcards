@@ -1,0 +1,104 @@
+# Supabase UGC moderation — deployment and operations
+
+**Status:** implementation draft; not applied to the production Supabase project  
+**Migration:** `supabase/migrations/202612050001_ugc_moderation.sql`  
+**Preflight:** `supabase/preflight/ugc_moderation_preflight.sql`  
+**Owner decision:** retain the public shared-deck library and require moderator approval before publication.
+
+## Moderation policy
+
+AltCards uses a manual pre-publication review gate. A shared deck inserted after migration defaults to `pending`; it is not publicly visible or copyable until a moderator approves it. No automated moderation vendor, AI API, analytics, ads or recurring moderation cost is introduced.
+
+All existing `shared_decks` rows and card payloads are preserved. When the migration adds the `moderation_status` column, existing rows receive `pending`; they appear in the moderator queue. The owner must review those rows and approve or reject them. The migration never silently republishes existing content and never deletes a deck.
+
+The controls are separate:
+- A user block is personal: it hides the blocked creator's approved content only from the user who created the block and prevents that user from creating a new server-side copy relationship.
+- A moderator suspension is global: it prevents new public submissions and hides that author's public decks from everyone until a moderator restores the author.
+- Reports are private to moderators. Each report has a category, optional details, status and resolution; moderator actions are audit-logged.
+- Rejection and removal change the moderation status; they do not hard-delete the deck/card payload.
+
+## Apple App Review Guideline 1.2
+
+Apple's current guideline requires UGC apps to provide a method for filtering objectionable material before it is posted, a reporting mechanism with timely response, the ability to block abusive users, and published developer contact information. The manual pending-review gate is the content-filtering mechanism; in-app reporting, personal blocking, the moderator queue/audit trail and a real published support contact must all be operational before submission.
+
+Official reference: https://developer.apple.com/app-store/review/guidelines/#user-generated-content
+
+The repository cannot supply the actual publisher identity or support email. Those remain explicit owner inputs. A queue without an assigned person and a practical response process is not enough to claim timely moderation.
+
+## What this migration changes
+
+- Adds `moderation_status`, `moderation_submitted_at`, `moderated_at`, `moderated_by` and `moderation_reason` to `public.shared_decks`.
+- Creates private tables for moderator roles, user blocks, deck reports, author suspensions and moderation-action history.
+- Uses SECURITY DEFINER RPCs with a fixed search path for user and moderator actions.
+- Adds **restrictive** RLS policies to narrow existing shared-deck reads/inserts/updates/deletes and deck-copy reads/inserts. It does not drop or replace the project's existing permissive policies.
+- Restricts public reads to approved, non-suspended creators; applies per-viewer blocks; lets authors see their own submissions and moderators see the moderation queue.
+- Prevents direct API clients from setting a new shared deck to `approved`.
+
+The migration includes a schema preflight and stops if key existing table/column assumptions do not hold. The preflight query is read-only. Review its output first.
+
+## Deployment sequence
+
+1. Open the Supabase project used by AltCards and run `supabase/preflight/ugc_moderation_preflight.sql` in the SQL Editor.
+2. Save/review the schema, RLS policies, foreign keys and row counts. Confirm `shared_decks.author_id`, `deck_copies.user_id` and `profiles.id` are UUIDs; confirm the fields referenced by the app exist.
+3. Review the migration SQL. Do not apply it if the preflight differs from the assumptions or an existing policy has an unexpected effect. The migration is not self-authorizing and has not been run against the production database from this repository.
+4. Apply `supabase/migrations/202612050001_ugc_moderation.sql` once, in a maintenance window. It runs in a transaction.
+5. In Supabase Dashboard → Authentication → Users, copy the owner account's UUID. Grant the moderator role in the SQL Editor:
+
+   ```sql
+   INSERT INTO public.ugc_moderators (user_id)
+   VALUES ('<OWNER_AUTH_USER_UUID>'::uuid)
+   ON CONFLICT (user_id) DO NOTHING;
+
+   SELECT public.ugc_is_moderator();
+   ```
+
+   Replace the placeholder with the owner's own Auth user UUID. Do not use an email address, place a user UUID in a migration, or expose moderator assignment in the ordinary client.
+6. Verify access with two disposable non-moderator accounts and the owner moderator account using `tests/sql/ugc_moderation_verification.sql` plus the end-to-end checklist below.
+7. Only then proceed with the UI integration in Issue #132. Do not close #131 or claim moderation is active until the SQL has been applied and the checks pass.
+
+## RPC contract for the shared app
+
+| RPC | Purpose | Authorization |
+|---|---|---|
+| `ugc_is_moderator()` | Check whether the current signed-in user is a moderator | Returns only the caller's own role state |
+| `ugc_report_shared_deck(p_deck_id, p_reason, p_details)` | Submit a report; returns report UUID | Signed-in user; cannot report own deck; only approved public deck |
+| `ugc_block_user(p_blocked_user_id)` | Block a creator | Signed-in user; cannot self-block |
+| `ugc_unblock_user(p_blocked_user_id)` | Remove a personal block | Signed-in user; only their own block |
+| `ugc_list_blocked_users()` | Return the caller's blocked user IDs/nicknames | Signed-in user; only own list |
+| `ugc_get_moderation_queue()` | Return pending decks with card payload and report count | Moderator only |
+| `ugc_get_moderation_reports()` | Return open/in-review reports | Moderator only |
+| `ugc_moderate_shared_deck(p_deck_id, p_action, p_reason)` | Approve, reject or remove a deck | Moderator only; reject/remove require a reason |
+| `ugc_resolve_deck_report(p_report_id, p_resolution, p_notes)` | Resolve or dismiss a report | Moderator only |
+| `ugc_suspend_author(p_user_id, p_reason)` | Globally suspend an author's public contributions | Moderator only; reason required |
+| `ugc_restore_author(p_user_id, p_reason)` | Restore an author's public contributions | Moderator only |
+
+All moderation/private tables are denied direct access to `anon` and `authenticated`; clients use the RPCs. The RLS helper functions are not a substitute for the underlying policies.
+
+## Verification checklist
+
+Use only disposable test accounts and test decks. Do not use the owner's only account to test account deletion.
+
+1. With no moderator role, `ugc_is_moderator()` is false and calls to `ugc_get_moderation_queue()`, `ugc_get_moderation_reports()` and moderation-action RPCs fail with authorization error.
+2. A signed-in author inserts a deck without a status. It receives `pending`; another non-moderator cannot read it through `shared_decks`.
+3. The author can see their own pending status; the moderator sees the pending deck and its card payload in the review queue.
+4. A client attempting to insert `moderation_status = 'approved'` is denied by RLS.
+5. The moderator approves the deck. Other non-blocking users can read and copy it.
+6. A user reports the deck. The report does not appear in ordinary table reads; the moderator can see it, resolve/dismiss it, and the audit log records the action.
+7. User A blocks User B. B's approved decks disappear for A and A cannot create a `deck_copies` row for B's deck. The same deck remains visible to User C. Unblocking restores visibility for A.
+8. The moderator suspends User B. B cannot create public submissions and all B's public decks are hidden from A and C. Restoring B makes approved decks visible again.
+9. Existing rows are all present, their card JSON is unchanged, and each starts as pending. The moderator reviews and approves only appropriate rows.
+10. A deck removed by moderation remains in the database with `moderation_status = 'removed'`; its content is no longer public.
+11. RLS and RPC tests are repeated after any Supabase policy changes. Retain the preflight output and test result with the deployment record.
+
+## Rollback and recovery
+
+Do not run a blanket `DROP POLICY`, `DROP TABLE` or `DROP COLUMN` rollback. That could remove unrelated policies or moderation/audit evidence.
+
+If there is a release-blocking problem:
+1. Roll back the app/UI deployment first so users no longer invoke the new RPCs.
+2. Review the saved preflight policy output.
+3. Drop only these migration-owned policies if enforcement must be disabled: `ugc_shared_decks_select_guard`, `ugc_shared_decks_insert_guard`, `ugc_shared_decks_update_guard`, `ugc_shared_decks_delete_guard`, `ugc_deck_copies_select_guard`, `ugc_deck_copies_insert_guard`.
+4. Keep the new moderation columns, tables and audit rows intact until the incident has been reviewed. Do not mass-set all rows to approved as a rollback shortcut.
+5. If restoring publication, review each retained row and explicitly approve only appropriate content. Re-run the RLS verification before enabling public-library UI again.
+
+The production project must be backed up using the Supabase project's normal backup/PITR facilities before the first schema change. This repository does not have a database connection or service-role key and cannot take or verify that backup.
