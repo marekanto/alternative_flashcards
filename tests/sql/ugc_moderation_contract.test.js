@@ -34,6 +34,9 @@ test("migration verifies the existing schema before changing it", () => {
   assert.match(migration, /'shared_decks', 'author_id', 'uuid'/);
   assert.match(migration, /'deck_copies', 'user_id', 'uuid'/);
   assert.match(migration, /'profiles', 'id', 'uuid'/);
+  assert.match(migration, /c\.is_nullable/);
+  assert.match(migration, /must be NOT NULL for moderation authorization/);
+  assert.match(migration, /p_moderation_status IS DISTINCT FROM 'approved'/);
   assert.match(migration, /must be json or jsonb/);
   assert.match(migration, /moderation columns already exist/);
   assert.match(migration, /one or more ugc_.* tables already exist/);
