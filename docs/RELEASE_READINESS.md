@@ -1,8 +1,8 @@
 # AltCards release readiness
 
 **Status:** Not ready for public release; release candidate not tagged  
-**Last reviewed:** 2026-12-04  
-**Baseline:** `main` at `e78cd3c8f17a16e9973339f5ed858115c004a48d` (includes PR #128)  
+**Last reviewed:** 2026-12-05  
+**Baseline:** `main` after PR #130 (offline profile recovery)  
 **Tracking issue:** [#124 — Prepare AltCards stable release candidate and app-store submission](https://github.com/marekanto/alternative_flashcards/issues/124)
 
 This document separates what CI has actually demonstrated from behavior that still needs end-to-end or physical-device verification. A successful native build or simulator launch is not evidence that every app feature works on a phone.
@@ -27,12 +27,12 @@ The iOS bootstrap selects the first available iPhone Simulator. Run #47431639238
 | iOS simulator build and launch | Pass, limited | Add real-iPhone testing; current CI does not exercise feature flows |
 | Existing-account data preservation | Pending | Test with an existing account containing a non-empty deck; compare cards, progress, review dates and settings before/after install, upgrade and sync |
 | Local persistence and restart | Pending | Force-close/reopen each app and verify decks, cards, SRS state, preferences and pending sync survive |
-| Offline study and reconnect | Pending | Cold start offline after prior sign-in; study and edit locally; reconnect; verify sync and conflict/error handling without data loss |
+| Offline study and reconnect | Code mitigation merged; physical test pending | PR #130 caches the confirmed profile per account, skips remote profile/state downloads offline and retries after connectivity returns. Repeat the airplane-mode cold-start/edit/reconnect test on a physical iPhone and verify no data loss. |
 | Authentication and recovery | Release blocker | Verify email confirmation and password recovery links from both mobile platforms. The current source uses email/password sign-up and sign-in; no explicit auth redirect/deep-link configuration or password-reset flow was found in `index.html` |
 | Import and export | Pending | Test CSV and TSV file import, pasted import, duplicates, quoted fields, clipboard backup and restore |
 | Platform interactions | Pending | Keyboard/safe areas, Android Back, iOS suspend/resume, file picker, clipboard, speech synthesis and external links |
 | Shared library and account deletion | Pending | Test sharing/copy/unshare with test accounts; test deletion only with a disposable account and verify backend cleanup |
-| User-generated content moderation (Apple 1.2) | Release blocker | Complete #131–#132: pre-publication moderation, report handling, user blocking, moderator-only review queue, server-enforced RLS/RPCs, community rules and support contact |
+| User-generated content moderation (Apple 1.2) | Release blocker | PR #131 contains the proposed migration/preflight/RPCs; it is not applied to production. Review the live preflight, apply the migration, grant moderator access, then complete #132 and the two-account verification. |
 | Privacy policy and App Privacy | Release blocker | Complete #133 only after confirming publisher/contact, Supabase region and RLS/Auth settings, Web3Forms configuration/retention, Wikimedia/PONS flows and any shipped AI bridge |
 | Authentication recovery and deletion | Release blocker | Complete #134: email confirmation, password reset/deep links, and end-to-end deletion with a disposable account |
 | Wikimedia file attribution | Release blocker for Commons images | Complete #135: show and retain per-file author, source, credit and license details; legacy images must remain readable |
@@ -79,8 +79,8 @@ This is a source-code inventory, not a legal policy. Confirm actual Supabase pro
 
 The release plan retains the public shared-deck library and implements full moderation; it does not disable sharing. All new public-deck submissions remain pending until an explicitly authorized server-side moderator approves them. Existing shared-deck rows and card data are preserved and moved into a review queue; they are not silently deleted or automatically republished.
 
-- #130: recover an existing signed-in profile from account-scoped local cache during offline startup; do not confuse network errors with a missing profile.
-- #131: implement server-side moderation status, RLS, reports, blocks, moderator roles, moderation queue/actions and audit history in a versioned Supabase migration.
+- #130: code merged in PR #130; account-scoped nickname cache, offline local workspace use and reconnect retry are covered by CI contract tests. Physical iPhone regression is still required.
+- #131: implementation prepared in PR #131: migration, preflight, server-side RLS/RPCs and SQL verification. The live Supabase migration and moderator bootstrap are not yet applied or verified.
 - #132: implement report/block/unblock, author status and moderator-only review UI in the shared application.
 - #133: prepare policy, community rules, contact route and App Store privacy inventory; do not invent missing legal/provider facts.
 - #134: verify password recovery, email confirmation/deep links and full account deletion.
