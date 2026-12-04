@@ -83,7 +83,7 @@ behavior unchanged. It must work with reverse decks and contextual sentences.
     result = build_context(task, SOURCE)
     _assert(result["ok"],
             f"study-mode context overflowed: missing={result['missing']} over={result['over_limit']}")
-    for required in ("state_declaration", "render", "vStudy", "TR[sess.discover]", "TR[sess.again]"):
+    for required in ("state_declaration", "render", "vStudy", "keydown_handler", "TR[sess.discover]", "TR[sess.again]"):
         _assert(required in result["included"], f"study-mode context missing {required}")
     for excluded in (
         "init_block", "defaults", "save", "vCards", "vSettings", "renderCards",
