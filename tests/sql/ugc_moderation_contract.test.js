@@ -1,0 +1,115 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const migration = await readFile(
+  new URL("../../supabase/migrations/202612050001_ugc_moderation.sql", import.meta.url),
+  "utf8",
+);
+const preflight = await readFile(
+  new URL("../../supabase/preflight/ugc_moderation_preflight.sql", import.meta.url),
+  "utf8",
+);
+const verification = await readFile(
+  new URL("./ugc_moderation_verification.sql", import.meta.url),
+  "utf8",
+);
+const docs = await readFile(
+  new URL("../../docs/SUPABASE_MODERATION.md", import.meta.url),
+  "utf8",
+);
+
+test("migration is transactional and preserves the existing shared-deck rows", () => {
+  assert.match(migration, /^BEGIN;/);
+  assert.match(migration, /COMMIT;\s*$/);
+  assert.match(migration, /ADD COLUMN IF NOT EXISTS moderation_status text NOT NULL DEFAULT 'pending'/);
+  assert.doesNotMatch(migration, /\bDROP\s+TABLE\b/i);
+  assert.doesNotMatch(migration, /\bDROP\s+COLUMN\b/i);
+  assert.doesNotMatch(migration, /\bTRUNCATE\b/i);
+  assert.doesNotMatch(migration, /\bDELETE\s+FROM\s+public\.shared_decks\b/i);
+});
+
+test("migration verifies the existing schema before changing it", () => {
+  assert.match(migration, /to_regclass\('public\.shared_decks'\)/);
+  assert.match(migration, /'shared_decks', 'author_id', 'uuid'/);
+  assert.match(migration, /'deck_copies', 'user_id', 'uuid'/);
+  assert.match(migration, /'profiles', 'id', 'uuid'/);
+  assert.match(migration, /must be json or jsonb/);
+  assert.match(preflight, /FROM pg_policies/);
+  assert.match(preflight, /relrowsecurity/);
+  assert.match(preflight, /row_count/);
+});
+
+test("all moderation operations are server-side SECURITY DEFINER RPCs", () => {
+  const functions = [
+    "ugc_is_moderator",
+    "ugc_can_publish",
+    "ugc_can_read_shared_deck",
+    "ugc_report_shared_deck",
+    "ugc_block_user",
+    "ugc_unblock_user",
+    "ugc_list_blocked_users",
+    "ugc_get_moderation_queue",
+    "ugc_get_moderation_reports",
+    "ugc_get_moderation_actions",
+    "ugc_moderate_shared_deck",
+    "ugc_resolve_deck_report",
+    "ugc_suspend_author",
+    "ugc_restore_author",
+  ];
+  for (const name of functions) {
+    const start = migration.indexOf(`FUNCTION public.${name}(`);
+    assert.notEqual(start, -1, `missing function ${name}`);
+    const next = migration.indexOf("$function$;", start);
+    assert.notEqual(next, -1, `function ${name} has no closing dollar quote`);
+    const body = migration.slice(start, next);
+    assert.match(body, /SECURITY DEFINER/);
+    assert.match(body, /SET search_path = pg_catalog, public, auth, pg_temp/);
+  }
+  assert.match(migration, /IF NOT public\.ugc_is_moderator\(\) THEN/);
+  assert.match(migration, /author_id = auth\.uid\(\)/);
+  assert.match(migration, /moderation_status = 'pending'/);
+});
+
+test("new policies are restrictive and existing policies are not dropped", () => {
+  for (const policy of [
+    "ugc_shared_decks_select_guard",
+    "ugc_shared_decks_insert_guard",
+    "ugc_shared_decks_update_guard",
+    "ugc_shared_decks_delete_guard",
+    "ugc_deck_copies_select_guard",
+    "ugc_deck_copies_insert_guard",
+  ]) {
+    const start = migration.indexOf(`CREATE POLICY ${policy}`);
+    assert.notEqual(start, -1, `missing policy ${policy}`);
+    const end = migration.indexOf(";", start);
+    assert.match(migration.slice(start, end), /AS RESTRICTIVE/);
+  }
+  assert.match(migration, /We never\s+remove or rewrite the project's existing permissive policies/);
+});
+
+test("private moderation tables deny direct client access", () => {
+  for (const table of [
+    "ugc_moderators",
+    "ugc_user_blocks",
+    "ugc_deck_reports",
+    "ugc_author_suspensions",
+    "ugc_moderation_actions",
+  ]) {
+    assert.match(migration, new RegExp(`ALTER TABLE public\\.${table} ENABLE ROW LEVEL SECURITY`));
+    assert.match(migration, new RegExp(`REVOKE ALL ON TABLE public\\.${table} FROM anon, authenticated`));
+  }
+});
+
+test("verification SQL rolls back its disposable-account changes", () => {
+  assert.match(verification, /TEST_USER_A_UUID/);
+  assert.match(verification, /TEST_USER_B_UUID/);
+  assert.match(verification, /ROLLBACK;/);
+  assert.match(verification, /ugc_can_read_shared_deck/);
+});
+
+test("deployment docs do not claim that the production database is already migrated", () => {
+  assert.match(docs, /not applied to the production Supabase project/i);
+  assert.match(docs, /review the live preflight/i);
+  assert.match(docs, /Published contact information/i);
+});
