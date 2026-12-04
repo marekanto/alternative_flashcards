@@ -1,0 +1,99 @@
+name: iOS Simulator Bootstrap
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+
+jobs:
+  ios-simulator:
+    if: github.event.pull_request.head.ref == 'build/ios-simulator-123' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Select Xcode 26+
+        run: |
+          XCODE_APP="$(find /Applications -maxdepth 1 -type d -name 'Xcode_26*.app' | sort -V | tail -n 1)"
+          if [ -z "$XCODE_APP" ]; then
+            echo "Xcode 26 or newer was not found on this macOS runner." >&2
+            exit 1
+          fi
+          sudo xcode-select --switch "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+          xcrun simctl list runtimes | grep -E 'iOS'
+
+      - name: Install locked Node.js dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build and test Capacitor web assets
+        run: npm run build:mobile && npm run test:mobile-build
+
+      - name: Generate the iOS native project only when missing
+        run: |
+          if [ -f ios/App/App.xcodeproj/project.pbxproj ]; then
+            echo "Committed iOS native project found; skipping cap add."
+          else
+            npm run cap:add:ios
+          fi
+
+      - name: Sync shared web app into iOS project
+        run: npx cap sync ios
+
+      - name: Build iOS Simulator app
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Install and launch in an iPhone Simulator
+        run: |
+          DEVICE_ID="$(xcrun simctl list devices available --json | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; matches=[d for group in devices.values() for d in group if d.get("isAvailable") and d.get("name","").startswith("iPhone")]; print(matches[0]["udid"] if matches else "")')"
+          if [ -z "$DEVICE_ID" ]; then
+            echo "No available iPhone Simulator device was found." >&2
+            exit 1
+          fi
+          echo "Using iPhone Simulator UDID: $DEVICE_ID"
+          xcrun simctl boot "$DEVICE_ID" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEVICE_ID" -b
+          APP_PATH="ios/build/Build/Products/Debug-iphonesimulator/App.app"
+          test -d "$APP_PATH"
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist")
+          echo "Built iOS bundle identifier: $BUNDLE_ID"
+          test "$BUNDLE_ID" = "com.marekanto.altcards"
+          xcrun simctl install "$DEVICE_ID" "$APP_PATH"
+          xcrun simctl launch "$DEVICE_ID" "$BUNDLE_ID"
+
+      - name: Commit generated iOS project
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ios/
+          git diff --cached --check
+          git diff --cached --stat
+          if git diff --cached --quiet; then
+            echo "The iOS project is already up to date."
+            exit 0
+          fi
+          git commit -m "build: add Capacitor iOS project"
+          git push origin "HEAD:${HEAD_REF}"
