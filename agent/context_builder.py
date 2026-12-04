@@ -246,6 +246,18 @@ def extract_sync_method(source: str, method: str) -> str | None:
     return body[line_start:k]
 
 
+def extract_app_state_declaration(source: str) -> str | None:
+    """Extract the single top-level declaration containing session/UI state.
+
+    Study-mode presentation tasks need to see the existing state names, but
+    should not pull the full initialization block, persistence or Sync code.
+    The returned line is context only; the protected state declaration must
+    never be rewritten by a coding task.
+    """
+    match = re.search(r"(?m)^let Sync=null, S=null,.*$", source)
+    return match.group(0) if match else None
+
+
 def extract_init_block(source: str) -> str:
     start_match = re.search(
         r"try\s*\{\s*S\s*=\s*JSON\.parse\(localStorage\.getItem\(",
@@ -322,6 +334,15 @@ SETTINGS_KEYWORDS = (
     "dzienny cel", "dziennego celu", "ustawienia", "ustawień", "ustawien",
 )
 
+# Typed-recall/session presentation needs a deliberately narrow context.
+# These tasks may mention cards, XP and undo as invariants; that must not route
+# them through the much larger card-management or XP/Sync context packs.
+STUDY_MODE_KEYWORDS = (
+    "typed recall", "typed-recall", "typed answer", "typed-answer",
+    "tryb wpisywania", "tryb wpisywania odpowiedzi",
+    "study mode", "tryb nauki", "active recall",
+)
+
 
 def _positive_scope_for_classification(task: str) -> str:
     """Ignore explicit exclusions when classifying which code context is needed."""
@@ -383,18 +404,26 @@ def _is_settings_task(task_low: str) -> bool:
     return any(k in task_low for k in SETTINGS_KEYWORDS)
 
 
+def _is_study_mode_task(task_low: str) -> bool:
+    return any(k in task_low for k in STUDY_MODE_KEYWORDS)
+
+
 def build_context(task: str, source: str, extra_names: list[str] | None = None) -> dict:
     positive_scope = _positive_scope_for_classification(task)
     # Classify task prose and standalone code symbols, not display strings
     # embedded in FIND/REPLACE or translation examples.
     classification_text = _classification_text_for_context(task).lower()
-    is_xp = _is_xp_task(classification_text)
+    is_study_mode = _is_study_mode_task(classification_text)
+    # Study-mode tasks can mention cards, XP and undo only to describe existing
+    # behavior that must remain unchanged. Route these tasks to a narrow study
+    # renderer context instead of loading card-management or XP/Sync dependencies.
+    is_xp = _is_xp_task(classification_text) and not is_study_mode
     is_login = _is_login_task(classification_text)
     # Apply the same positive-scope filter used for XP/login classification.
     # Otherwise a constraint such as "do not change decks" can accidentally
     # activate the large card-management context for an unrelated task.
-    is_cards = _is_cards_task(classification_text)
-    is_settings = _is_settings_task(classification_text)
+    is_cards = _is_cards_task(classification_text) and not is_study_mode
+    is_settings = _is_settings_task(classification_text) and not is_study_mode
 
     ordered: list[tuple[str, str]] = []
     missing: list[str] = []
@@ -465,6 +494,23 @@ def build_context(task: str, source: str, extra_names: list[str] | None = None) 
             else:
                 missing.append(f"symbol:{name}")
 
+    if is_study_mode:
+        state_declaration = extract_app_state_declaration(source)
+        study_renderer = extract_named(source, "vStudy")
+        push("state_declaration", state_declaration)
+        push("render", extract_named(source, "render"))
+        push("vStudy", study_renderer)
+        if state_declaration is None:
+            missing.append("state_declaration")
+        if study_renderer is None:
+            missing.append("function:vStudy")
+        # Carry only the existing translations consumed by the study renderer.
+        # New keys requested by the Issue are authored from its specification.
+        if study_renderer:
+            study_keys = re.findall(r"\bt\(['\"]([^'\"]+)['\"]\)", study_renderer)
+            for key in dict.fromkeys(study_keys):
+                push(f"TR[{key}]", extract_translation_entry(source, key))
+
     if is_xp:
         push("init_block", extract_init_block(source))
         push("defaults", extract_named(source, "defaults"))
@@ -472,6 +518,11 @@ def build_context(task: str, source: str, extra_names: list[str] | None = None) 
         push("getLevelInfo", extract_named(source, "getLevelInfo"))
         push("getRank", extract_named(source, "getRank"))
         push("render", extract_named(source, "render"))
+    elif is_study_mode:
+        # The study renderer plus the UI-state declaration and its own labels
+        # are sufficient. Existing start/answer/SRS functions remain protected
+        # and are intentionally not copied into this feature context.
+        pass
     elif is_cards:
         # Card-management tasks need persistence and render call context, not
         # the large XP/Sync initialization blocks.
@@ -575,6 +626,8 @@ def build_context(task: str, source: str, extra_names: list[str] | None = None) 
     snippet_cap = 12
     if is_xp:
         snippet_cap += 12
+    if is_study_mode:
+        snippet_cap += 40
     if is_cards:
         # Include all deck handlers plus the relevant existing TR entries.
         snippet_cap += 30
