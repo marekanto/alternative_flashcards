@@ -317,7 +317,9 @@ const TR={
   'sess.imgSearch':{pl:'Szukam…',en:'Searching…',es:'Buscando…'},'sess.imgNotFound':{pl:'Nie znaleziono.',en:'Not found.',es:'No encontrado.'},'sess.imgError':{pl:'Błąd obrazu.',en:'Image error.',es:'Error de imagen.'},'sess.imgCredit':{pl:'Wikimedia Commons',en:'Wikimedia Commons',es:'Wikimedia Commons'},
   'settings.dailyGoal':{pl:'Dzienny cel',en:'Daily goal',es:'Objetivo diario'},
 'settings.dailyGoalInfo':{pl:'Ile fiszek dziennie, żeby zaliczyć dzień? Nie więcej niż dzienny limit powtórek.',en:'How many cards a day to complete the day? No more than the daily review limit.',es:'¿Cuántas tarjetas al día para completar el día? No más que el límite diario de repaso.'},
-'cards.title':{pl:'Talie',en:'Decks',es:'Mazos'},'cards.search':{pl:'Szukaj fiszki…',en:'Search cards…',es:'Buscar tarjeta…'},'cards.decksTitle':{pl:'Zarządzaj taliami',en:'Manage decks',es:'Gestionar mazos'},'cards.newDeckPlaceholder':{pl:'Nowa talia',en:'New deck',es:'Nuevo mazo'},'cards.createDeck':{pl:'Utwórz talię',en:'Create deck',es:'Crear mazo'},
+'cards.title':{pl:'Talie',en:'Decks',es:'Mazos'},'cards.search':{pl:'Szukaj fiszki…',en:'Search cards…',es:'Buscar tarjeta…'},'cards.decksTitle':{pl:'Zarządzaj taliami',en:'Manage decks',es:'Gestionar mazos'},
+'cards.pastePlaceholder':{pl:'Wklej wiersze kart (CSV/TSV)...',en:'Paste card rows (CSV/TSV)...',es:'Pega filas de tarjetas (CSV/TSV)...'},
+'cards.pasteImportBtn':{pl:'Importuj wklejony tekst',en:'Import pasted text',es:'Importar texto pegado'},'cards.newDeckPlaceholder':{pl:'Nowa talia',en:'New deck',es:'Nuevo mazo'},'cards.createDeck':{pl:'Utwórz talię',en:'Create deck',es:'Crear mazo'},
   'cards.importTitle':{pl:'Import CSV',en:'Import CSV',es:'Importar CSV'},'cards.colsHint':{pl:'Kolumny: przód · tył',en:'Cols: front · back',es:'Columnas: frente · reverso'},'cards.importBtn':{pl:'Importuj',en:'Import',es:'Importar'},'cards.noCards':{pl:'Brak kart.',en:'No cards.',es:'No hay tarjetas.'},'cards.selectFile':{pl:'Wybierz plik',en:'Choose file',es:'Elegir archivo'},'cards.imported':{pl:'Zaimportowano: {n}',en:'Imported: {n}',es:'Importadas: {n}'},
   'cards.deckSettings':{pl:'Ustawienia talii',en:'Deck settings',es:'Ajustes del mazo'},'cards.dirFwd':{pl:'Kierunek: przód → tył',en:'Direction: front → back',es:'Dirección: frente → reverso'},'cards.dirRev':{pl:'Kierunek: tył → przód',en:'Direction: back → front',es:'Dirección: reverso → frente'},'cards.editTitle':{pl:'Edytuj',en:'Edit',es:'Editar'},'cards.deckDir':{pl:'Odwróć kierunek',en:'Reverse direction',es:'Invertir dirección'},'cards.exclude':{pl:'Wyklucz z nauki',en:'Exclude from study',es:'Excluir del estudio'},'cards.include':{pl:'Przywróć do nauki',en:'Restore to study',es:'Restaurar al estudio'},'cards.deleteCard':{pl:'Usunąć fiszkę?',en:'Delete card?',es:'¿Eliminar tarjeta?'},'cards.deleteDeck':{pl:'Usunąć talię?',en:'Delete deck?',es:'¿Eliminar mazo?'},'cards.keepOneDeck':{pl:'Musi zostać 1 talia',en:'Keep at least 1 deck',es:'Debe quedar 1 mazo'},'cards.cardDeleted':{pl:'Usunięto',en:'Deleted',es:'Eliminado'},'cards.front':{pl:'Przód',en:'Front',es:'Frente'},'cards.back':{pl:'Tył',en:'Back',es:'Reverso'},'cards.bothRequired':{pl:'Wymagane obie strony',en:'Both required',es:'Ambas caras requeridas'},'cards.deckCount':{pl:'{n} kart',en:'{n} cards',es:'{n} tarjetas'},'cards.edit':{pl:'Edytuj',en:'Edit',es:'Editar'},'cards.del':{pl:'Usuń',en:'Delete',es:'Eliminar'},'cards.add':{pl:'Dodaj fiszkę',en:'Add card',es:'Añadir tarjeta'},'cards.share':{pl:'Udostępnij',en:'Share',es:'Compartir'},'cards.shared':{pl:'Talia udostępniona!',en:'Deck shared!',es:'¡Mazo compartido!'},'cards.unshare':{pl:'Odudostępnij',en:'Unshare',es:'Dejar de compartir'},'cards.unshared':{pl:'Wycofano udostępnianie.',en:'Unshared.',es:'Compartir cancelado.'},'cards.copyBlocked':{pl:'Nie możesz udostępnić talii skopiowanej od kogoś innego.',en:'You cannot share a copied deck.',es:'No puedes compartir un mazo copiado.'},'cards.editName':{pl:'Zmień nazwę',en:'Rename',es:'Renombrar'},'cards.viewCards':{pl:'Zobacz fiszki w taliach',en:'View cards in decks',es:'Ver tarjetas en mazos'},'cards.copiedLock':{pl:'Talia skopiowana (brak udostępniania)',en:'Copied deck (sharing locked)',es:'Mazo copiado (compartir bloqueado)'},
   'cards.renamed':{pl:'Zmieniono nazwę',en:'Renamed',es:'Renombrado'},'cards.shareConfirm':{pl:'Udostępnić "{n}" publicznie? Inni będą mogli skopiować.',en:'Share "{n}" publicly? Others will be able to copy it.',es:'¿Compartir "{n}" públicamente? Otros podrán copiarlo.'},'cards.alreadyShared':{pl:'Ta talia jest już udostępniona.',en:'This deck is already shared.',es:'Este mazo ya está compartido.'},'cards.sharing':{pl:'Udostępniam...',en:'Sharing...',es:'Compartiendo...'},'cards.unshareConfirm':{pl:'Wycofać udostępnianie tej talii? Inni nie będą mogli jej już skopiować.',en:'Unshare this deck? Others will not be able to copy it anymore.',es:'¿Dejar de compartir este mazo? Otros ya no podrán copiarlo.'},
@@ -1037,6 +1039,8 @@ function vCards(v){
     <div class="row"><input id="c1" type="number" value="1" min="1"><input id="c2" type="number" value="2" min="1"></div>
     <p class="mu" style="margin-top:-4px">${t('cards.colsHint')}</p>
     <button class="p" onclick="importCSV()">${t('cards.importBtn')}</button>
+    <textarea id="pt" rows="4" placeholder="${t('cards.pastePlaceholder')}" style="margin-top:10px"></textarea>
+    <button class="p" onclick="importPastedText()">${t('cards.pasteImportBtn')}</button>
     <button class="s" style="width:100%;margin-top:10px" onclick="tab='study';render()">${t('settings.back')}</button>`;
   renderCards(); dlist();
 }
@@ -1180,6 +1184,20 @@ async function importCSV(){
   let n=0;
   rows.forEach(r=>{const x=cl(r[a]),y=cl(r[b]);if(x&&y&&!have.has(x.toLowerCase())){have.add(x.toLowerCase());S.cards.push({id:uid(),deck:d,front:x,back:y,imageEnabled:false,ease:2.5,int:0,reps:0,lapses:0,due:0});n++}});
   save(); toast(t('cards.imported').replace('{n}',n)); renderCards(); dlist();
+}
+
+function importPastedText(){
+  const txt = ($('#pt')?.value || '').trim();
+  if(!txt){toast(t('cards.imported').replace('{n}',0));return}
+  const cl = s=>(s||'').replace(/<br\s*\/?>/gi,'; ').replace(/<[^>]+>/g,'').trim();
+  const rows = parseCSV(txt);
+  const a = Math.max(1,+$('#c1').value||1)-1, b = Math.max(1,+$('#c2').value||2)-1;
+  const d = $('#idk').value;
+  if(rows.length && /^(front|back|przód|tył|question|answer)/i.test(cl(rows[0][a]))) rows.shift();
+  const have = new Set(S.cards.filter(c=>c.deck==d).map(c=>c.front.toLowerCase()));
+  let n=0;
+  rows.forEach(r=>{const x=cl(r[a]),y=cl(r[b]);if(x&&y&&!have.has(x.toLowerCase())){have.add(x.toLowerCase());S.cards.push({id:uid(),deck:d,front:x,back:y,imageEnabled:false,ease:2.5,int:0,reps:0,lapses:0,due:0});n++}});
+  save(); toast(t('cards.imported').replace('{n}',n)); if(n) $('#pt').value=''; renderCards(); dlist();
 }
 
 // ============ ADD ============
