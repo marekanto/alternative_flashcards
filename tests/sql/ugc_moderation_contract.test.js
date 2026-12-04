@@ -20,7 +20,7 @@ const docs = await readFile(
 );
 
 test("migration is transactional and preserves the existing shared-deck rows", () => {
-  assert.match(migration, /^--[\\s\\S]*?\\nBEGIN;/);
+  assert.match(migration, /^--[\s\S]*?\nBEGIN;/);
   assert.match(migration, /COMMIT;\s*$/);
   assert.match(migration, /ADD COLUMN IF NOT EXISTS moderation_status text NOT NULL DEFAULT 'pending'/);
   assert.doesNotMatch(migration, /\bDROP\s+TABLE\b/i);
