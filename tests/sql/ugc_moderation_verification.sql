@@ -206,6 +206,14 @@ BEGIN
     RAISE EXCEPTION 'Blocked-user list did not return the caller''s block.';
   END IF;
 
+  BEGIN
+    INSERT INTO public.deck_copies (user_id, deck_id)
+    VALUES (auth.uid(), current_setting('altcards.test_deck_id'));
+    RAISE EXCEPTION 'A blocked creator deck unexpectedly allowed a copy relationship.';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
   PERFORM public.ugc_unblock_user('<TEST_USER_B_UUID>'::uuid);
   SELECT count(*) INTO v_count
   FROM public.shared_decks
@@ -213,6 +221,16 @@ BEGIN
   IF v_count <> 1 THEN
     RAISE EXCEPTION 'Unblocking should restore visibility.';
   END IF;
+
+  INSERT INTO public.deck_copies (user_id, deck_id)
+  VALUES (auth.uid(), current_setting('altcards.test_deck_id'));
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'An unblocked approved deck should allow a copy relationship.';
+  END IF;
+  DELETE FROM public.deck_copies
+  WHERE user_id = auth.uid()
+    AND deck_id::text = current_setting('altcards.test_deck_id');
 END;
 $block_report_checks$;
 
