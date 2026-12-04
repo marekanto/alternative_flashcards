@@ -69,6 +69,12 @@ test("all moderation operations are server-side SECURITY DEFINER RPCs", () => {
   assert.match(migration, /IF NOT public\.ugc_is_moderator\(\) THEN/);
   assert.match(migration, /author_id = auth\.uid\(\)/);
   assert.match(migration, /moderation_status = 'pending'/);
+  assert.match(migration, /FUNCTION public\.ugc_enforce_shared_deck_moderation\(\)/);
+  assert.match(migration, /NEW\.moderated_by := NULL/);
+  assert.match(migration, /NEW\.moderation_reason := NULL/);
+  assert.match(migration, /NEW\.moderation_status := 'pending'/);
+  assert.match(migration, /sd\.moderation_status = 'approved'/);
+  assert.match(migration, /sd\.author_id <> auth\.uid\(\)/);
 });
 
 test("new policies are restrictive and existing policies are not dropped", () => {
