@@ -138,7 +138,7 @@ These Issues were created to represent the first implementation steps:
 
 | Issue | Scope | Observed state | Notes |
 |---|---|---|---|
-| #99 | Bulk paste import | Re-queued as `ai-task` after automation fix | First attempt failed because the Code Agent hard-coded 5,000 output tokens even though project settings define 8,000. `agent/code_agent.py` now uses `MAX_OUTPUT_TOKENS`, and `tests/smoke_test.py` checks this contract. A new run has been triggered; confirm its result before moving to #100. |
+| #99 | Bulk paste import | Closed; PR #102 merged | The Code Agent's hard-coded 5,000-token cap was fixed by using `MAX_OUTPUT_TOKENS`. The second run generated the paste-import UI/function/translations, passed 41/41 smoke tests and passed the PR quality gate. PR #102 was merged as `98db0c1`. The automation then failed only because it queried checks before GitHub had registered the first PR check run. A separate workflow fix is in PR for review. |
 | #100 | Expose contextual sentence editing | Open, `ai-queue` | Queued; no implementation run completed. |
 | #101 | Optional typed-recall mode | Open, `ai-queue` | Queued; no implementation run completed. |
 
@@ -147,14 +147,11 @@ Issue links:
 - https://github.com/marekanto/alternative_flashcards/issues/100
 - https://github.com/marekanto/alternative_flashcards/issues/101
 
-The initial #99 workflow showed:
-- pre-change smoke test passed;
-- context was expanded to include `parseCSV` and `importCSV`;
-- the Code Agent was hard-coded to 5,000 output tokens, despite `agent/settings.py` defining an 8,000-token project cap;
-- both the initial generation and its concise retry reached the 5,000-token ceiling;
-- no product patch or PR was produced.
+The #99 automation failures had two distinct causes:
+1. **Generation failure (run #177):** the Code Agent used a hard-coded 5,000-token cap although `agent/settings.py` defined an 8,000-token project cap. Both generations were truncated. Fixed in commit `0616905` / `f18bbab`: the Code Agent now passes `MAX_OUTPUT_TOKENS`, and the smoke test asserts the configured budget is used.
+2. **PR finalization race (run #180):** the agent created PR #102 successfully, all 41 smoke tests passed, and the PR check `AltCards required quality gates` completed successfully. However, the workflow called `gh pr checks --watch` before GitHub had registered the first check run. The command exited with `no checks reported`; the check run appeared two seconds later and passed. PR #102 was subsequently merged after manual verification of the exact PR head and successful quality gate.
 
-The automation mismatch was corrected: `agent/code_agent.py` now passes `MAX_OUTPUT_TOKENS` to the DeepSeek client, and the smoke test asserts that the configured budget is used. Issue #99 was re-queued. Verify the new run before activating #100.
+The workflow race is being fixed on branch `fix/ci-check-registration-race`: the merge step waits up to 7.5 minutes for the named quality check to be registered on the exact PR head SHA, then watches all reported checks and still requires the named quality gate to succeed. It does not bypass branch protection. The fix is covered by `tests/smoke_test.py` and must pass PR CI before merging. Keep #100 and #101 queued until this workflow fix is merged.
 
 ## 6. Agent execution rules
 
