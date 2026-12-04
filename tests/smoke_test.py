@@ -1160,11 +1160,17 @@ def test_pr_merge_requires_named_quality_gate_without_bypass() -> None:
             "PR merge gate must inspect the exact head commit")
     _assert('repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/check-runs' in block,
             "PR merge gate must query check runs for the exact head commit")
+    _assert("CHECK_RUN_COUNT=0" in block and "for i in $(seq 1 90)" in block,
+            "PR merge gate must wait for GitHub to register the CI check run")
+    _assert("Waiting for AltCards required quality gates to be registered" in block,
+            "PR merge gate must provide feedback while waiting for check registration")
+    _assert(block.index("CHECK_RUN_COUNT=0") < block.index('timeout 900s gh pr checks "$PR_URL" --watch --fail-fast'),
+            "PR merge gate must wait for check registration before running gh pr checks")
     _assert('"AltCards required quality gates"' in block,
             "PR merge gate must require the repository quality check")
     _assert('gh pr merge "$PR_URL" --squash --delete-branch' in block,
             "PR merge must use the normal GitHub merge operation")
-    check_commands = [line for line in block.splitlines() if "gh pr checks " in line]
+    check_commands = [line for line in block.splitlines() if "gh pr checks " in line and not line.lstrip().startswith("#")]
     merge_commands = [line for line in block.splitlines() if "gh pr merge " in line]
     _assert(len(check_commands) == 1 and "--required" not in check_commands[0],
             "PR merge gate must watch reported checks without relying on disabled required-check metadata")
