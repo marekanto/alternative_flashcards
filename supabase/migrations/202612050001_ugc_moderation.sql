@@ -324,8 +324,8 @@ AS $function$
     ELSE NOT EXISTS (
       SELECT 1
       FROM public.ugc_user_blocks AS b
-      WHERE b.blocker_id = auth.uid()
-        AND b.blocked_user_id = p_author_id
+      WHERE (b.blocker_id = auth.uid() AND b.blocked_user_id = p_author_id)
+         OR (b.blocker_id = p_author_id AND b.blocked_user_id = auth.uid())
     )
   END;
 $function$;
