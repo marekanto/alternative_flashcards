@@ -43,7 +43,7 @@ The migration includes a schema preflight and stops if key existing table/column
 ## Deployment sequence
 
 1. Open the Supabase project used by AltCards and run `supabase/preflight/ugc_moderation_preflight.sql` in the SQL Editor.
-2. Save/review the schema, RLS policies, foreign keys and row counts. Confirm `shared_decks.author_id`, `deck_copies.user_id` and `profiles.id` are UUIDs; confirm the fields referenced by the app exist.
+2. Save/review the schema, RLS policies, foreign keys and row counts. Confirm `shared_decks.author_id`, `deck_copies.user_id` and `profiles.id` are UUIDs; confirm the fields referenced by the app exist. Confirm those ownership columns are NOT NULL and no moderation columns/tables from this migration already exist.
 3. Review the migration SQL. Do not apply it if the preflight differs from the assumptions or an existing policy has an unexpected effect. The migration is not self-authorizing and has not been run against the production database from this repository.
 4. Apply `supabase/migrations/202612050001_ugc_moderation.sql` once, in a maintenance window. It runs in a transaction.
 5. In Supabase Dashboard → Authentication → Users, copy the owner account's UUID. Grant the moderator role in the SQL Editor:
