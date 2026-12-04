@@ -60,3 +60,7 @@ The repair loop runs only after the workflow has started and checked out the
 repository. Invalid workflow YAML, GitHub-hosted runner startup failures, checkout
 failures, missing secrets, and permission failures cannot be repaired from inside
 that same run; they require manual or out-of-band intervention.
+
+## Product direction and roadmap
+
+The canonical product vision, priorities, implementation phases, current GitHub backlog and instructions for AI/human contributors are documented in [`docs/PRODUCT_ROADMAP.md`](docs/PRODUCT_ROADMAP.md). Read it together with [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md) before planning or implementing product changes.
