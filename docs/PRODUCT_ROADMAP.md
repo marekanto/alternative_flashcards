@@ -139,8 +139,9 @@ These Issues were created to represent the first implementation steps:
 | Issue | Scope | Observed state | Notes |
 |---|---|---|---|
 | #99 | Bulk paste import | Closed; PR #102 merged | The Code Agent's hard-coded 5,000-token cap was fixed by using `MAX_OUTPUT_TOKENS`. The second run generated the paste-import UI/function/translations, passed 41/41 smoke tests and passed the PR quality gate. PR #102 was merged as `98db0c1`. The automation then failed only because it queried checks before GitHub had registered the first PR check run. A separate workflow fix is in PR for review. |
-| #100 | Expose contextual sentence editing | Open, `ai-task` | Next active task. Start only after the CI check-registration fix in PR #103 is merged (now done). |
-| #101 | Optional typed-recall mode | Open, `ai-queue` | Queued; no implementation run completed. |
+| #100 | Add contextual sentences when creating cards | Open, `ai-task` | Re-scoped to the add form and `addCard()` only after DeepSeek truncated the original combined create+edit task at 8,000 tokens. |
+| #104 | Edit/remove contextual sentences on existing cards | Open, `ai-queue` | Split from #100; dependent on #100's `add.contextSentence` translation key being merged. |
+| #101 | Optional typed-recall mode | Open, `ai-queue` | Queued until both contextual-sentence tasks are complete. |
 
 Issue links:
 - https://github.com/marekanto/alternative_flashcards/issues/99
@@ -152,6 +153,14 @@ The #99 automation failures had two distinct causes:
 2. **PR finalization race (run #180):** the agent created PR #102 successfully, all 41 smoke tests passed, and the PR check `AltCards required quality gates` completed successfully. However, the workflow called `gh pr checks --watch` before GitHub had registered the first check run. The command exited with `no checks reported`; the check run appeared two seconds later and passed. PR #102 was subsequently merged after manual verification of the exact PR head and successful quality gate.
 
 The workflow race was fixed in PR #103 (merged as `914ef01`). The merge step now waits up to 7.5 minutes for the named quality check to be registered on the exact PR head SHA, then watches all reported checks and still requires the named quality gate to succeed. It does not bypass branch protection. The fix is covered by `tests/smoke_test.py`; PR CI passed. With this fix merged, #100 is now the next active task and #101 remains queued.
+
+
+The original #100 combined task also exceeded the output ceiling:
+- The Code Agent's first response reached the configured 8,000-token completion limit.
+- The concise truncation retry also reached 8,000 tokens.
+- The workflow's separate retry after truncation again reached 8,000 tokens.
+- No patch, working-tree change or PR was produced.
+- The issue combined two separable UI flows (new-card creation and existing-card editing), so it has been split into #100 (create) and #104 (edit/remove). #100 is active; #104 is queued and explicitly depends on #100's translation key.
 
 ## 6. Agent execution rules
 
