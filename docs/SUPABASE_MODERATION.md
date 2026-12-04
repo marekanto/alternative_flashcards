@@ -21,9 +21,11 @@ The controls are separate:
 
 Apple's current guideline requires UGC apps to provide a method for filtering objectionable material before it is posted, a reporting mechanism with timely response, the ability to block abusive users, and published developer contact information. The manual pending-review gate is the content-filtering mechanism; in-app reporting, personal blocking, the moderator queue/audit trail and a real published support contact must all be operational before submission.
 
+Apple also has a separate **1.2.1 Creator Content** section. It says creator apps must let users identify content that exceeds the app's age rating and use verified or declared age to restrict underage users. It is not yet established whether AltCards' shared flashcard decks will be classified as creator content for this sub-rule. Until that is confirmed, the safe product boundary is to keep public decks within the app's final age rating. If higher-rated decks are to be allowed, add per-deck age labels and an age-based access gate before submission; do not silently ship mature content without that mechanism.
+
 Official reference: https://developer.apple.com/app-store/review/guidelines/#user-generated-content
 
-The repository cannot supply the actual publisher identity or support email. Those remain explicit owner inputs. A queue without an assigned person and a practical response process is not enough to claim timely moderation.
+The repository cannot supply the actual publisher identity or support email. Those remain explicit owner inputs. A queue without an assigned person and a practical response process is not enough to claim timely moderation. The owner must also choose and publish an achievable report-response target and make sure someone actually monitors the queue; the code does not create an on-call process.
 
 ## What this migration changes
 
