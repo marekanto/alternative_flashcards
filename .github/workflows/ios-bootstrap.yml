@@ -36,9 +36,6 @@ jobs:
           xcodebuild -version
           xcrun simctl list runtimes | grep -E 'iOS'
 
-      - name: Verify CocoaPods
-        run: pod --version
-
       - name: Install locked Node.js dependencies
         run: npm ci --no-audit --no-fund
 
@@ -54,7 +51,7 @@ jobs:
       - name: Build iOS Simulator app
         run: |
           xcodebuild \
-            -workspace ios/App/App.xcworkspace \
+            -project ios/App/App.xcodeproj \
             -scheme App \
             -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
