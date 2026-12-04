@@ -92,6 +92,8 @@ test("new policies are restrictive and existing policies are not dropped", () =>
     assert.match(migration.slice(start, end), /AS RESTRICTIVE/);
   }
   assert.match(migration, /Restrictive policies narrow any pre-existing permissive policies/);
+  assert.match(migration, /CREATE POLICY ugc_shared_decks_owner_select/);
+  assert.match(migration, /author_id = auth\.uid\(\) OR public\.ugc_is_moderator\(\)/);
 });
 
 test("private moderation tables deny direct client access", () => {
