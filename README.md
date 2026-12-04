@@ -90,13 +90,28 @@ npm run cap:sync
 
 The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-For iOS, create the native project once on macOS with Xcode, then sync it in the same way:
+The iOS native project is also committed under `ios/`. It uses Swift Package Manager; the resolved Capacitor package versions are recorded in `ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`. Do not run `npx cap add ios` again. On macOS with Xcode 26 or newer, sync the shared source and open the project:
 
 ```bash
-npx cap add ios
+npm ci
 npm run cap:sync
 npm run cap:open:ios
 ```
+
+A repeatable unsigned iOS Simulator build from the repository root:
+
+```bash
+xcodebuild \
+  -project ios/App/App.xcodeproj \
+  -scheme App \
+  -configuration Debug \
+  -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath ios/build \
+  CODE_SIGNING_ALLOWED=NO \
+  build
+```
+
+The simulator app is written to `ios/build/Build/Products/Debug-iphonesimulator/App.app`. To install and launch on a booted simulator, use `xcrun simctl install <DEVICE_UDID> ios/build/Build/Products/Debug-iphonesimulator/App.app` and `xcrun simctl launch <DEVICE_UDID> com.marekanto.altcards`.
 
 Or run on a connected device/emulator:
 
@@ -106,11 +121,11 @@ npm run cap:run:android
 npm run cap:run:ios
 ```
 
-The `www/` folder and the copied `android/app/src/main/assets/public/` assets are generated and must not be edited manually. Root `index.html` is the only editable application source for web, Android and iOS. Run `npm run cap:sync` after changing `index.html` or the Supabase bundle entry point. The Android native project is committed; the iOS project will be added once created on macOS. Do not commit signing keys, provisioning profiles, local SDK files or build output.
+The `www/` folder and copied `android/app/src/main/assets/public/` and `ios/App/App/public/` assets are generated and must not be edited manually. Root `index.html` is the only editable application source for web, Android and iOS. Run `npm run cap:sync` after changing `index.html` or the Supabase bundle entry point. Both native project source folders are committed; do not commit signing keys, provisioning profiles, local SDK files, generated web copies or build output.
 
 The package versions are intentionally pinned to exact versions and the generated `package-lock.json` is committed. Use `npm ci` for reproducible installs; do not upgrade Capacitor or Supabase versions without a dedicated compatibility check.
 
-The Android project has been built and launched successfully in the Android API 36 emulator by CI. This does not constitute a physical-device test. Real Android-device verification remains pending, as do the iOS project, real iPhone verification and store release readiness; see Issues #122–#124.
+The Android project was built and launched in an Android API 36 emulator by CI. The iOS project was built with Xcode 26.3 on a macOS 15.8.2 runner and installed/launched in an iPhone 16 Pro simulator. These are simulator smoke tests only: deeper functional checks and physical-device verification on Android and iPhone remain pending. The app ID/bundle ID `com.marekanto.altcards` is provisional and must be owner-confirmed before store submission. Default Capacitor launcher/splash assets are placeholders, not approved store artwork. See Issues #122–#124.
 
 ## Product direction and roadmap
 
