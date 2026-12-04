@@ -75,6 +75,7 @@ test("all moderation operations are server-side SECURITY DEFINER RPCs", () => {
   assert.match(migration, /NEW\.moderation_status := 'pending'/);
   assert.match(migration, /sd\.moderation_status = 'approved'/);
   assert.match(migration, /sd\.author_id <> auth\.uid\(\)/);
+  assert.match(migration, /b\.blocker_id = p_author_id AND b\.blocked_user_id = auth\.uid\(\)/);
 });
 
 test("new policies are restrictive and existing policies are not dropped", () => {
