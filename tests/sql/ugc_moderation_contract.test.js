@@ -35,6 +35,9 @@ test("migration verifies the existing schema before changing it", () => {
   assert.match(migration, /'deck_copies', 'user_id', 'uuid'/);
   assert.match(migration, /'profiles', 'id', 'uuid'/);
   assert.match(migration, /must be json or jsonb/);
+  assert.match(migration, /moderation columns already exist/);
+  assert.match(migration, /one or more ugc_.* tables already exist/);
+  assert.match(preflight, /ugc_moderation_actions/);
   assert.match(preflight, /FROM pg_policies/);
   assert.match(preflight, /relrowsecurity/);
   assert.match(preflight, /row_count/);
