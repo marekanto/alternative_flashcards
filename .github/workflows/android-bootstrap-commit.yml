@@ -1,0 +1,50 @@
+name: Commit Android bootstrap output
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  commit-generated-project:
+    if: github.event.pull_request.head.ref == 'build/android-bootstrap-122-jdk21' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0
+
+      - name: Download verified Android bootstrap artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: altcards-android-bootstrap
+          run-id: 47396364481
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: bootstrap
+
+      - name: Verify and commit generated source files
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          test -s bootstrap/package-lock.json
+          test -s bootstrap/android/gradlew
+          test -s bootstrap/android/app/build.gradle
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp bootstrap/package-lock.json package-lock.json
+          cp -R bootstrap/android android
+          git add package-lock.json android/
+          git diff --cached --check
+          git diff --cached --stat
+          if git diff --cached --quiet; then
+            echo "Generated bootstrap files already exist; nothing to commit."
+            exit 0
+          fi
+          git commit -m "build: add npm lockfile and Android project"
+          git push origin "HEAD:${HEAD_REF}"
