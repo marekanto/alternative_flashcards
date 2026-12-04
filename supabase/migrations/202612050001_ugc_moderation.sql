@@ -235,6 +235,71 @@ AS $function$
      );
 $function$;
 
+CREATE OR REPLACE FUNCTION public.ugc_enforce_shared_deck_moderation()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, auth, pg_temp
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Authentication required.' USING ERRCODE = '42501';
+  END IF;
+
+  -- Moderators may change moderation state and its audit metadata through
+  -- the dedicated moderator RPCs. The RLS policies still constrain who may
+  -- update the row.
+  IF public.ugc_is_moderator() THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.author_id IS DISTINCT FROM auth.uid() THEN
+      RAISE EXCEPTION 'You may only submit decks for your own account.' USING ERRCODE = '42501';
+    END IF;
+    NEW.moderation_status := 'pending';
+    NEW.moderation_submitted_at := now();
+    NEW.moderated_at := NULL;
+    NEW.moderated_by := NULL;
+    NEW.moderation_reason := NULL;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.author_id IS DISTINCT FROM OLD.author_id THEN
+    RAISE EXCEPTION 'A shared deck author cannot be changed.' USING ERRCODE = '42501';
+  END IF;
+
+  -- Any change to public content invalidates its previous approval. A user
+  -- cannot edit an approved deck and keep it publicly visible while bypassing
+  -- review. Moderator metadata is always controlled by the server.
+  IF NEW.name IS DISTINCT FROM OLD.name
+     OR NEW.lang IS DISTINCT FROM OLD.lang
+     OR NEW.cards IS DISTINCT FROM OLD.cards THEN
+    NEW.moderation_status := 'pending';
+    NEW.moderation_submitted_at := now();
+    NEW.moderated_at := NULL;
+    NEW.moderated_by := NULL;
+    NEW.moderation_reason := NULL;
+  ELSE
+    NEW.moderation_status := OLD.moderation_status;
+    NEW.moderation_submitted_at := OLD.moderation_submitted_at;
+    NEW.moderated_at := OLD.moderated_at;
+    NEW.moderated_by := OLD.moderated_by;
+    NEW.moderation_reason := OLD.moderation_reason;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS ugc_shared_decks_moderation_guard ON public.shared_decks;
+CREATE TRIGGER ugc_shared_decks_moderation_guard
+  BEFORE INSERT OR UPDATE ON public.shared_decks
+  FOR EACH ROW
+  EXECUTE FUNCTION public.ugc_enforce_shared_deck_moderation();
+
+REVOKE ALL ON FUNCTION public.ugc_enforce_shared_deck_moderation() FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION public.ugc_can_read_shared_deck(
   p_author_id uuid,
   p_moderation_status text
@@ -797,6 +862,9 @@ CREATE POLICY ugc_deck_copies_insert_guard
       SELECT 1
       FROM public.shared_decks AS sd
       WHERE sd.id::text = deck_copies.deck_id::text
+        AND sd.author_id <> auth.uid()
+        AND sd.moderation_status = 'approved'
+        AND public.ugc_can_read_shared_deck(sd.author_id, sd.moderation_status)
     )
   );
 
