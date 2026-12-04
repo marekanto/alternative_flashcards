@@ -34,6 +34,22 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'TEST_PENDING_DECK_ID must identify a pending deck owned by User B.';
   END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.deck_copies
+    WHERE user_id = v_user_a AND deck_id::text = v_deck_id
+  ) THEN
+    RAISE EXCEPTION 'Use a fresh User A account with no prior copy of the test deck.';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.ugc_deck_reports
+    WHERE reporter_id = v_user_a
+      AND target_deck_id = v_deck_id
+      AND status IN ('open', 'in_review')
+  ) THEN
+    RAISE EXCEPTION 'User A already has an open report for the test deck; use a fresh deck or reporter.';
+  END IF;
 END;
 $fixture_check$;
 
