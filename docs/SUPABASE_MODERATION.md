@@ -67,6 +67,7 @@ The migration includes a schema preflight and stops if key existing table/column
 | `ugc_list_blocked_users()` | Return the caller's blocked user IDs/nicknames | Signed-in user; only own list |
 | `ugc_get_moderation_queue()` | Return pending decks with card payload and report count | Moderator only |
 | `ugc_get_moderation_reports()` | Return open/in-review reports | Moderator only |
+| `ugc_get_moderation_actions(p_limit)` | Return recent audit history (capped at 500 actions) | Moderator only |
 | `ugc_moderate_shared_deck(p_deck_id, p_action, p_reason)` | Approve, reject or remove a deck | Moderator only; reject/remove require a reason |
 | `ugc_resolve_deck_report(p_report_id, p_resolution, p_notes)` | Resolve or dismiss a report | Moderator only |
 | `ugc_suspend_author(p_user_id, p_reason)` | Globally suspend an author's public contributions | Moderator only; reason required |
@@ -88,7 +89,8 @@ Use only disposable test accounts and test decks. Do not use the owner's only ac
 8. The moderator suspends User B. B cannot create public submissions and all B's public decks are hidden from A and C. Restoring B makes approved decks visible again.
 9. Existing rows are all present, their card JSON is unchanged, and each starts as pending. The moderator reviews and approves only appropriate rows.
 10. A deck removed by moderation remains in the database with `moderation_status = 'removed'`; its content is no longer public.
-11. RLS and RPC tests are repeated after any Supabase policy changes. Retain the preflight output and test result with the deployment record.
+11. The moderator can read the audit history; ordinary users cannot read moderation tables or call moderator-only RPCs.
+12. RLS and RPC tests are repeated after any Supabase policy changes. Retain the preflight output and test result with the deployment record.
 
 ## Rollback and recovery
 
