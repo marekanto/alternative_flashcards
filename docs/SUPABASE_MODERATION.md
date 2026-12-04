@@ -102,10 +102,11 @@ Use only disposable test decks and three disposable non-moderator accounts (A/B/
 Do not run a blanket `DROP POLICY`, `DROP TABLE` or `DROP COLUMN` rollback. That could remove unrelated policies or moderation/audit evidence.
 
 If there is a release-blocking problem:
-1. Roll back the app/UI deployment first so users no longer invoke the new RPCs.
-2. Review the saved preflight policy output.
-3. Drop only these migration-owned policies if enforcement must be disabled: `ugc_shared_decks_select_guard`, `ugc_shared_decks_insert_guard`, `ugc_shared_decks_update_guard`, `ugc_shared_decks_delete_guard`, `ugc_deck_copies_select_guard`, `ugc_deck_copies_insert_guard`.
-4. Keep the new moderation columns, tables and audit rows intact until the incident has been reviewed. Do not mass-set all rows to approved as a rollback shortcut.
-5. If restoring publication, review each retained row and explicitly approve only appropriate content. Re-run the RLS verification before enabling public-library UI again.
+1. Roll back the app/UI deployment first so users no longer invoke new moderation RPCs. Keep the database guards and trigger active; this fails closed. The older app may show an incomplete/empty public library until a compatible UI is restored.
+2. Review the saved preflight policy output and assess the issue before changing any database policies.
+3. Do **not** drop the RLS guards alone as a routine rollback: the previous app does not understand `moderation_status`, and removing the guards would re-expose pending user content.
+4. If the owner explicitly decides to restore the previous unmoderated behavior, prepare and review a separate emergency rollback migration that removes only this migration's six restrictive guards, the owner/moderator SELECT policy, and the `ugc_shared_decks_moderation_guard` trigger (plus its trigger function). Preserve all moderation columns, tables, reports and audit rows. Run a fresh policy check before applying it.
+5. Keep existing rows and card payloads intact. Do not mass-set rows to approved or delete moderation/audit data as a rollback shortcut.
+6. If moderation is later re-enabled, first review retained content, explicitly approve only appropriate rows, reapply the safeguards, and rerun the RLS verification before enabling the public-library UI.
 
 The production project must be backed up using the Supabase project's normal backup/PITR facilities before the first schema change. This repository does not have a database connection or service-role key and cannot take or verify that backup.
