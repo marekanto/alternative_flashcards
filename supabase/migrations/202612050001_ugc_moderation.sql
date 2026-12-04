@@ -18,6 +18,31 @@ BEGIN
     RAISE EXCEPTION 'AltCards moderation migration stopped: expected public.shared_decks, public.deck_copies and public.profiles tables were not all found. Run the preflight query and review the current Supabase schema.';
   END IF;
 
+  -- This migration intentionally places every pre-existing deck into the
+  -- review queue by adding moderation_status for the first time. If any of
+  -- its columns/tables already exist, stop rather than leave unknown rows
+  -- silently approved or overwrite a separately managed moderation schema.
+  IF EXISTS (
+    SELECT 1
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'shared_decks'
+      AND column_name IN (
+        'moderation_status', 'moderation_submitted_at',
+        'moderated_at', 'moderated_by', 'moderation_reason'
+      )
+  ) THEN
+    RAISE EXCEPTION 'AltCards moderation migration stopped: moderation columns already exist on shared_decks. Review their values and policies manually; this migration must not silently preserve unknown approved rows.';
+  END IF;
+
+  IF to_regclass('public.ugc_moderators') IS NOT NULL
+     OR to_regclass('public.ugc_user_blocks') IS NOT NULL
+     OR to_regclass('public.ugc_deck_reports') IS NOT NULL
+     OR to_regclass('public.ugc_author_suspensions') IS NOT NULL
+     OR to_regclass('public.ugc_moderation_actions') IS NOT NULL THEN
+    RAISE EXCEPTION 'AltCards moderation migration stopped: one or more ugc_* tables already exist. Review the existing moderation schema before applying this migration.';
+  END IF;
+
   FOR v_table, v_column, v_expected_type IN
     SELECT * FROM (VALUES
       ('shared_decks', 'id', NULL::text),
