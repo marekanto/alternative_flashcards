@@ -12,7 +12,7 @@ AltCards uses a manual pre-publication review gate. A shared deck inserted after
 All existing `shared_decks` rows and card payloads are preserved. When the migration adds the `moderation_status` column, existing rows receive `pending`; they appear in the moderator queue. The owner must review those rows and approve or reject them. The migration never silently republishes existing content and never deletes a deck.
 
 The controls are separate:
-- A user block is personal: it hides the blocked creator's approved content only from the user who created the block and prevents that user from creating a new server-side copy relationship.
+- A user block is personal and reciprocal: once A blocks B, neither A nor B can see or copy the other's public decks. Other users remain unaffected; unblocking restores visibility for both accounts.
 - A moderator suspension is global: it prevents new public submissions and hides that author's public decks from everyone until a moderator restores the author.
 - Reports are private to moderators. Each report has a category, optional details, status and resolution; moderator actions are audit-logged.
 - Rejection and removal change the moderation status; they do not hard-delete the deck/card payload.
