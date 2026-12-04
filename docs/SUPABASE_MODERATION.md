@@ -34,6 +34,8 @@ The repository cannot supply the actual publisher identity or support email. Tho
 - Uses SECURITY DEFINER RPCs with a fixed search path for user and moderator actions.
 - Adds **restrictive** RLS policies to narrow existing shared-deck reads/inserts/updates/deletes and deck-copy reads/inserts. It does not drop or replace the project's existing permissive policies.
 - Restricts public reads to approved, non-suspended creators; applies per-viewer blocks; lets authors see their own submissions and moderators see the moderation queue.
+- A database trigger prevents authors from forging moderator fields or self-approving. Editing the name, language or card payload of an approved deck automatically returns it to `pending` for another review.
+- A server-side copy guard allows copy relationships only for approved content owned by another user and visible to the current viewer; authors cannot copy their own pending submissions.
 - Prevents direct API clients from setting a new shared deck to `approved`.
 
 The migration includes a schema preflight and stops if key existing table/column assumptions do not hold. The preflight query is read-only. Review its output first.
@@ -85,14 +87,15 @@ Use only disposable test decks and three disposable non-moderator accounts (A/B/
 2. A signed-in author inserts a deck without a status. It receives `pending`; another non-moderator cannot read it through `shared_decks`.
 3. The author can see their own pending status; the moderator sees the pending deck and its card payload in the review queue.
 4. A client attempting to insert `moderation_status = 'approved'` is denied by RLS.
-5. The moderator approves the deck. Other non-blocking users can read and copy it.
-6. A user reports the deck. The report does not appear in ordinary table reads; the moderator can see it, resolve/dismiss it, and the audit log records the action.
-7. User A blocks User B. B's approved decks disappear for A and A cannot create a `deck_copies` row for B's deck. The same deck remains visible to User C. Unblocking restores visibility for A.
-8. The moderator suspends User B. B cannot create public submissions and all B's public decks are hidden from A and C. Restoring B makes approved decks visible again.
-9. Existing rows are all present, their card JSON is unchanged, and each starts as pending. The moderator reviews and approves only appropriate rows.
-10. A deck removed by moderation remains in the database with `moderation_status = 'removed'`; its content is no longer public.
-11. The moderator can read the audit history; ordinary users cannot read moderation tables or call moderator-only RPCs.
-12. RLS and RPC tests are repeated after any Supabase policy changes. Retain the preflight output and test result with the deployment record.
+5. A normal author attempting to set `moderated_by`, `moderated_at` or `moderation_reason` cannot forge moderator metadata; editing an approved deck changes its status back to `pending`.
+6. The moderator approves the deck. Other non-blocking users can read and copy it.
+7. A user reports the deck. The report does not appear in ordinary table reads; the moderator can see it, resolve/dismiss it, and the audit log records the action.
+8. User A blocks User B. B's approved decks disappear for A and A cannot create a `deck_copies` row for B's deck. The same deck remains visible to User C. Unblocking restores visibility for A.
+9. The moderator suspends User B. B cannot create public submissions and all B's public decks are hidden from A and C. Restoring B makes approved decks visible again.
+10. Existing rows are all present, their card JSON is unchanged, and each starts as pending. The moderator reviews and approves only appropriate rows.
+11. A deck removed by moderation remains in the database with `moderation_status = 'removed'`; its content is no longer public.
+12. The moderator can read the audit history; ordinary users cannot read moderation tables or call moderator-only RPCs.
+13. RLS and RPC tests are repeated after any Supabase policy changes. Retain the preflight output and test result with the deployment record.
 
 ## Rollback and recovery
 
