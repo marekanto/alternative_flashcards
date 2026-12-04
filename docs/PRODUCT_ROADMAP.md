@@ -94,6 +94,7 @@ This is the immediate development focus.
    - Consider cloze completion and multiple choice as presentation modes over existing card content.
    - Do not create separate decks, independent scheduling engines or duplicated progress models for each mode.
    - Prioritize modes that improve retrieval practice without adding excessive UI complexity.
+   - Validate the existing typed-recall mode with real learners before committing to another recall format; see [Issue #119](https://github.com/marekanto/alternative_flashcards/issues/119).
 
 ### P1/P2 — Improve content discovery and reuse
 
@@ -109,7 +110,7 @@ This is the immediate development focus.
 - Explain that card mastery and predicted retention are estimates, not direct measurements of human memory.
 - Avoid vanity dashboards and gamification that distract from remembering.
 
-### P2 — Evaluate scheduling improvements (FSRS candidate)
+### P2 — Future candidate: evaluate FSRS (deferred; not in active backlog)
 
 The current implementation uses a custom SM-2-like scheduler in `grade()` with per-card `ease`, `int` (whole days), `reps`, `lapses` and absolute `due` timestamp. `start()` builds a review-first queue from due cards. `ans()` records daily aggregate ratings and activity, but there is no per-card review history.
 
@@ -123,9 +124,7 @@ Findings:
 - The scheduler and its callers (`start`, `grade`, `ans`, `undoAnswer`) are protected by the deterministic patch guard. The state/save/Sync paths are protected too; changes require exact owner approval under `agent/PROTECTED_CHANGE_POLICY.md`.
 - The app is a static, offline-first single-file application. A runtime CDN dependency would compromise offline use; any FSRS library must be pinned and bundled or otherwise available offline.
 
-**Recommendation:** do not replace the current scheduler yet. First add versioned per-card review events and an isolated shadow evaluation for cards created after the instrumentation cutover, with the existing scheduler remaining authoritative. Do not fabricate historical events or FSRS states for legacy cards. Compare synthetic histories and then real, complete post-cutover histories before making a separate migration decision.
-
-Implementation tracking: [Issue #116 — per-card review history and shadow FSRS evaluation](https://github.com/marekanto/alternative_flashcards/issues/116).
+**Decision (2026-12-04): deferred.** FSRS is not an active product priority and no implementation work is authorized or scheduled. Keep this audit as technical reference only. If FSRS is reconsidered later, first revisit the value against actual product needs, then decide separately whether per-card review events and a shadow evaluation justify their complexity. Do not replace the current scheduler or fabricate historical events/states for legacy cards.
 
 Reference material reviewed:
 - [ts-fsrs quick start](https://open-spaced-repetition.github.io/ts-fsrs/guide/quick-start)
@@ -153,7 +152,7 @@ Only after the non-AI capture and review experience is solid:
 | #104 | Edit/remove contextual sentences on existing cards | Closed; PR #109 merged | Existing contextual sentences can be edited or cleared without changing the card schema. |
 | #110 | Suggest an SRS rating from typed answers | Closed; PR #111 merged | Offline text similarity proposes Again / Hard / Good / Easy; the user can override it. |
 | #112 | Separate due-review and new-card counts | Closed; PR #113 merged | Study home shows the review and new cards that fit the remaining daily session capacity. |
-| #116 | Per-card review history and shadow FSRS evaluation | Open; audit complete | Add a versioned offline-first review log and evaluate FSRS only in shadow mode for cards with complete post-cutover history; no production migration. |
+| #119 | Validate typed recall with learners | Open; not started | Gather real-user feedback before deciding whether to improve typed recall or add cloze/multiple-choice formats. No code changes in this validation task. |
 
 Issue links:
 - https://github.com/marekanto/alternative_flashcards/issues/99
@@ -162,7 +161,7 @@ Issue links:
 - https://github.com/marekanto/alternative_flashcards/issues/104
 - https://github.com/marekanto/alternative_flashcards/issues/110
 - https://github.com/marekanto/alternative_flashcards/issues/112
-- https://github.com/marekanto/alternative_flashcards/issues/116
+- https://github.com/marekanto/alternative_flashcards/issues/119
 
 ### Automation failures and fixes
 
