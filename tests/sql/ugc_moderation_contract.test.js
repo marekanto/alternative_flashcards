@@ -213,7 +213,7 @@ test("report-led UI has no approval queue and exposes report removal only to mod
 
 test("runbook records the DSA notice-and-action gap rather than overstating compliance", () => {
   assert.match(docs, /does not by itself collect all Article 16 DSA notice fields/);
-  assert.match(docs, /new deck is published immediately/);
+  assert.match(docs, /server trigger publishes the deck immediately/);
   assert.match(docs, /limited server-side rules filter/);
 });
 
