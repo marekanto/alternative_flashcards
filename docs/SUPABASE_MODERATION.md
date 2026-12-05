@@ -1,6 +1,6 @@
 # Supabase UGC moderation — deployment and operations
 
-**Status:** production database foundation and in-app moderation UI deployed to main on 2026-12-05; contact and operational response process still pending  
+**Status:** production database foundation deployed and verified on 2026-12-05; in-app moderation UI also merged to main via PR #139; contact and operational response process still pending  
 **Migrations:** `supabase/migrations/202612050001_ugc_moderation.sql`, `supabase/migrations/202612050002_ugc_private_visibility_helper.sql`, `supabase/migrations/202612050003_ugc_deck_copies_private_visibility_helper.sql`  
 **Preflight:** `supabase/preflight/ugc_moderation_preflight.sql`  
 **Owner decision:** retain the public shared-deck library and require moderator approval before publication.
