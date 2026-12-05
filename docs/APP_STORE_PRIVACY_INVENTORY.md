@@ -218,6 +218,79 @@ This is a fact-based worksheet to help the controller make and document decision
 | User-triggered Wikimedia Commons image search and PONS external dictionary link | A feature-delivery basis may be considered for the app's own processing when the user explicitly invokes the feature; subsequent recipient processing must be assessed separately under the recipient's own terms/roles. | Minimize query text, warn users not to include personal/sensitive data, and do not describe the click itself as GDPR consent without a valid consent mechanism and explanation. For PONS, distinguish opening an external URL from an app-to-provider API transfer. |
 | Provider/security/network logs and account abuse signals | Candidate Art. 6(1)(f) for the controller's own security purposes, if AltCards actually determines those purposes; Supabase may separately process some service metadata for its own platform operations as controller. | Map which logs are actually available to AltCards, distinguish controller vs processor purposes/roles, document the actual interest and retention rather than borrowing provider retention statements. |
 
+### 11.1 Draft legitimate-interest assessment — manual UGC moderation (NOT APPROVED)
+
+**Status:** working draft for the controller; not a legal conclusion and not permission to rely on Article 6(1)(f) yet. Scope is limited to AltCards' manual public-deck moderation model: pre-publication review, user reports, reciprocal blocks, publication suspensions/restoration and moderation audit history. It does not cover public profile disclosure, leaderboard publication, Supabase's own platform logs, or unrelated account processing.
+
+#### A. Processing operation and data
+
+- **Data subjects:** public-deck authors, users submitting reports, users whose decks/accounts are reported or blocked, and moderators acting on the queue. Some users may be minors; the final age-rating and audience profile still need to be established.
+- **Data involved:** account UUIDs for authors/reporters/moderators/blocked or suspended users; submitted deck name, language and card payload; moderation status and decision reason; report category and optional details; block/suspension state and reason; moderator action, timestamp and limited audit metadata.
+- **Access and visibility:** new or edited decks remain pending until moderator approval; normal users can browse/copy approved decks only. Reports and moderation queue/action records are private and accessed through server-controlled RPCs and RLS. Authors can see their own submission status/reason. The public author display is a separate transparency feature and is not justified by this LIA.
+- **Current system controls:** manual rather than automated moderation; pending-by-default publication; server-side moderator role checks; RLS/RPC restrictions on reports and audit records; reciprocal blocking; suspension of publishing; audit events. No AI moderation provider, profiling, advertising or analytics is part of this design.
+
+#### B. Specific legitimate interest pursued — provisional
+
+The proposed interests are:
+1. protect users and the integrity of a public learning library by preventing or removing unlawful, harmful, infringing or rule-breaking shared decks;
+2. process user reports and enforce published community rules consistently;
+3. prevent repeat abuse of the public-sharing feature through reciprocal blocks and proportionate publishing suspensions; and
+4. maintain a restricted audit trail so moderation decisions can be reviewed and misuse by moderators can be detected.
+
+These interests are connected to an existing, deliberately enabled public UGC feature and the owner's selected manual-moderation model. They are not framed as a generic interest in “improving the service” or monetising user data. The controller must confirm which of these interests it actually pursues and record a specific, present and effective interest for each operation before relying on Article 6(1)(f).
+
+#### C. Necessity and less intrusive alternatives — provisional
+
+- A moderator cannot review a submission without access to the submitted deck content and a stable link to its author/account. The pending status and approval decision are needed to prevent an unreviewed deck from being shown publicly.
+- A report needs a target deck, a reason category and a link to the reporting account to manage duplicate/abusive reports and allow restricted follow-up. Optional free text should remain optional, be limited to what is needed to understand the alleged violation, and warn users not to include sensitive personal data or unrelated third-party details.
+- Reciprocal blocks require the two account identifiers and current block state. A suspension requires the affected author identifier, a reason and the active/restored status. Moderator audit entries need the acting moderator, action and target record to support accountability.
+- Less intrusive safeguards already selected include manual review rather than automated profiling, no date-of-birth or identity-document collection, private reports, moderator-only access, limited status/reason visibility for the affected author, and no public report list.
+- **Open necessity check:** the controller should confirm that every stored report field and audit metadata field is needed for these purposes, and decide whether some optional report details or audit metadata can be reduced or removed. Disabling public sharing altogether would remove the risk but would also remove the expressly retained public-library feature; it is not the selected product model.
+
+#### D. Balancing users' interests, rights and reasonable expectations — not yet completed
+
+Factors supporting the proposed basis:
+- users deliberately submit decks for public sharing under community rules that describe manual pre-publication review;
+- reports, block relationships, suspensions and moderator notes are not public;
+- ordinary users see only approved decks, and moderation decisions are made by a moderator rather than an automated model;
+- the app does not use this information for advertising, ranking individual risk scores or unrelated analytics.
+
+Factors weighing against the proposed basis:
+- reports may contain allegations or details about another person who did not submit the report;
+- a mistaken rejection or suspension can prevent an author from publishing and may be difficult to challenge if no clear review route exists;
+- users may be children or otherwise less able to anticipate how free-text report details and moderation records are retained;
+- the current schema can retain report details after reporter-account deletion and moderation audit entries after actor/target identifiers are detached. Retention periods and review triggers have not yet been chosen;
+- the production `profiles` table currently permits broader reads than the public library needs. This separate privacy issue is tracked in #141 and must be fixed before public release; this LIA does not justify broad profile enumeration.
+
+#### E. Safeguards and actions needed before approval
+
+1. Keep reports, blocks, suspension reasons and moderation notes private to authorised moderators; do not make report details visible to deck authors or the public.
+2. Keep the pending-by-default gate and approved-only public library.
+3. Continue to show an author the status and decision reason for their own submission; define a simple way to ask for a human review of a mistaken moderation decision.
+4. Set a retention period or review schedule for report details and audit records, including the treatment of free-text fields after account deletion. Apply data minimisation and delete or anonymise records when they are no longer needed, subject to a documented reason to retain a restricted audit record.
+5. Assign an owner to monitor the support/report channel and choose a realistic response target and escalation route before publication.
+6. Complete #141 profile-read minimisation and verify that moderator access is still properly restricted.
+7. Reassess the balance if the audience/age rating, content model, public visibility or moderation automation changes.
+
+#### F. Provisional outcome
+
+**Not approved yet.** The safety interest is plausible and the current architecture includes meaningful privacy safeguards. However, the controller has not yet recorded the final specific interest, field-by-field necessity, retention schedule, response/appeal route or balancing conclusion. The controller should not describe Article 6(1)(f) as the final legal basis for moderation until all three cumulative conditions are documented as met and the controller signs off this assessment.
+
+#### G. Controller decisions required
+
+- Confirm the specific safety/enforcement interests in Section B, or amend them to match the actual purpose.
+- Confirm whether optional report details and audit metadata are necessary, and what must be excluded from free-text reports.
+- Choose retention/review periods for report details and moderation audit entries.
+- Define how an author can request a human review and who monitors that channel, including a realistic response target.
+- Approve or reject the balancing conclusion after the above safeguards and #141 are completed.
+
+This draft follows the EDPB's three-part assessment: a legitimate, specific and present interest; strict necessity/less intrusive alternatives; and a balancing test that accounts for data-subject expectations, impact and mitigating safeguards. The controller remains responsible for the final assessment and evidence.
+
+Sources:
+- EDPB Guidelines 1/2024 on Article 6(1)(f), **Version 2.0, adopted 10 November 2026**: https://www.edpb.europa.eu/documents/guideline/guidelines-12024-on-processing-of-personal-data-based-on-article-61f-gdpr_en
+- EDPB Guidelines 2/2019 on Article 6(1)(b), online services: https://www.edpb.europa.eu/documents/guideline/guidelines-22019-on-the-processing-of-personal-data-under-article-61b-gdpr-in_en
+- GDPR Article 6: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/
+
 ### Preliminary DPO screening (owner decision required)
 On the currently inspected design and scale (8 Auth user records at the 5 December 2026 review), AltCards does not appear to be a public authority, to conduct large-scale processing of Article 9/10 data as a core activity, or to carry out large-scale regular and systematic monitoring of individuals as a core activity. On those limited facts, a mandatory DPO appointment does **not appear** to be triggered by GDPR Article 37(1). This is a preliminary screening, not a binding legal conclusion: re-evaluate if usage grows substantially, new tracking/profiling is added, or sensitive/criminal-offence data processing becomes a core activity. The app should not intentionally solicit sensitive data in free-text flashcards or reports. Decide and record whether to appoint a DPO voluntarily; do not publish a DPO contact unless one is actually appointed.
 
