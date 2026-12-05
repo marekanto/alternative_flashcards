@@ -1,10 +1,12 @@
--- Read-only verification after applying 202612050005_profiles_least_privilege.
--- Run as postgres in the Supabase SQL Editor. Replace the UUID placeholders
--- with disposable test accounts before running the role-simulation sections.
+-- Read-only/transactional verification after applying 202612050005_profiles_least_privilege.
+-- Run as postgres in SQL Editor. Replace the UUID placeholders with disposable
+-- test accounts and prepare one approved author, one pending author, one
+-- rejected author, one unrelated account, and a viewer. Do not use the owner's
+-- only account. The block test calls the existing RPC inside a transaction
+-- and rolls it back.
 --
--- Expected: anon/authenticated have no table-wide SELECT, can select id and
--- nickname only; created_at is not selectable. RLS returns only self and
--- authors with currently visible approved shared decks.
+-- Expected privilege matrix: anon/authenticated can select id,nickname only;
+-- neither role has table-wide SELECT or access to created_at.
 
 SELECT
   has_table_privilege('anon', 'public.profiles', 'SELECT') AS anon_table_select,
@@ -19,37 +21,57 @@ FROM pg_policies
 WHERE schemaname = 'public' AND tablename = 'profiles'
 ORDER BY policyname;
 
--- Anonymous library visibility: must return only profiles that author at
--- least one approved deck visible to an anonymous viewer.
+-- Anonymous users can resolve an author with an approved public deck, but
+-- cannot enumerate an unrelated account.
 BEGIN;
 SET LOCAL ROLE anon;
-SELECT count(*) AS anon_visible_profile_count
-FROM public.profiles;
-SELECT count(*) AS anon_created_at_accessible
-FROM information_schema.columns
-WHERE table_schema = 'public' AND table_name = 'profiles'
-  AND column_name = 'created_at'
-  AND has_column_privilege('anon', 'public.profiles', column_name, 'SELECT');
+SELECT set_config('request.jwt.claim.sub', '', true);
+SELECT count(*) = 1 AS anon_can_read_approved_author
+FROM public.profiles WHERE id = '<TEST_APPROVED_AUTHOR_UUID>'::uuid;
+SELECT count(*) = 0 AS anon_cannot_read_unrelated_profile
+FROM public.profiles WHERE id = '<TEST_UNRELATED_UUID>'::uuid;
 ROLLBACK;
 
--- Authenticated-owner and viewer/block cases must be checked with disposable
--- accounts A (author), B (viewer), and C (unrelated). Set JWT subject before
--- each query; each section is read-only and runs in its own transaction.
--- Verify A sees own profile; B sees A only while A has an approved deck
--- visible to B; B cannot see A after either side blocks the other; C remains
--- unaffected; pending/rejected decks do not expose their authors' profiles
--- to unrelated viewers. Own pending/rejected submission remains visible to
--- its authenticated owner through profiles_select_own.
-
+-- A profile owner can always read their own nickname even if their own
+-- submission is pending. The owner can also inspect their own submission.
 BEGIN;
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub', '<TEST_USER_A_UUID>', true);
-SELECT id, nickname FROM public.profiles WHERE id = '<TEST_USER_A_UUID>'::uuid;
+SELECT set_config('request.jwt.claim.sub', '<TEST_PENDING_AUTHOR_UUID>', true);
+SELECT count(*) = 1 AS owner_can_read_own_profile
+FROM public.profiles WHERE id = '<TEST_PENDING_AUTHOR_UUID>'::uuid;
+SELECT count(*) = 1 AS owner_can_read_own_pending_submission
+FROM public.shared_decks
+WHERE author_id = '<TEST_PENDING_AUTHOR_UUID>'::uuid
+  AND moderation_status = 'pending';
 ROLLBACK;
 
+-- The same owner rule applies to a rejected submission.
 BEGIN;
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub', '<TEST_USER_B_UUID>', true);
-SELECT id, nickname FROM public.profiles
-WHERE id IN ('<TEST_USER_A_UUID>'::uuid, '<TEST_USER_C_UUID>'::uuid);
+SELECT set_config('request.jwt.claim.sub', '<TEST_REJECTED_AUTHOR_UUID>', true);
+SELECT count(*) = 1 AS owner_can_read_profile_with_rejected_submission
+FROM public.profiles WHERE id = '<TEST_REJECTED_AUTHOR_UUID>'::uuid;
+SELECT count(*) = 1 AS owner_can_read_own_rejected_submission
+FROM public.shared_decks
+WHERE author_id = '<TEST_REJECTED_AUTHOR_UUID>'::uuid
+  AND moderation_status = 'rejected';
+ROLLBACK;
+
+-- A viewer can resolve an approved visible author, but not an unrelated
+-- profile. A reciprocal block hides the author's profile in both directions;
+-- the unrelated profile remains hidden. The block is rolled back.
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '<TEST_VIEWER_UUID>', true);
+SELECT count(*) = 1 AS viewer_can_read_visible_approved_author
+FROM public.profiles WHERE id = '<TEST_APPROVED_AUTHOR_UUID>'::uuid;
+SELECT count(*) = 0 AS viewer_cannot_enumerate_unrelated_profile
+FROM public.profiles WHERE id = '<TEST_UNRELATED_UUID>'::uuid;
+SELECT public.ugc_block_user('<TEST_APPROVED_AUTHOR_UUID>'::uuid);
+SELECT count(*) = 0 AS viewer_cannot_read_blocked_author_profile
+FROM public.profiles WHERE id = '<TEST_APPROVED_AUTHOR_UUID>'::uuid;
+
+SELECT set_config('request.jwt.claim.sub', '<TEST_APPROVED_AUTHOR_UUID>', true);
+SELECT count(*) = 0 AS blocked_author_cannot_read_viewer_profile
+FROM public.profiles WHERE id = '<TEST_VIEWER_UUID>'::uuid;
 ROLLBACK;
