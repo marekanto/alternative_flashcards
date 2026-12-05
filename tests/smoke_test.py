@@ -272,10 +272,8 @@ def test_issue133_ai_suggestion_bridge_removed_and_add_card_retained() -> None:
     from agent.context_builder import extract_named
 
     add_form = extract_named(SOURCE, "vAdd")
-    pons_link = extract_named(SOURCE, "plink")
     add_card = extract_named(SOURCE, "addCard")
     _assert(add_form is not None, "the add-card form must remain available")
-    _assert(pons_link is not None, "the PONS dictionary link must remain available")
     _assert(add_card is not None, "manual card creation must remain available")
 
     for legacy in (
@@ -290,7 +288,7 @@ def test_issue133_ai_suggestion_bridge_removed_and_add_card_retained() -> None:
 
     for required in ('id="fr"', 'id="bk"', 'id="cs"', 'onclick="addCard()"', 'id="pl"'):
         _assert(required in add_form, f"add-card workflow lost {required}")
-    _assert("https://pl.pons.com/tłumaczenie?q=" in pons_link,
+    _assert("https://pl.pons.com/tłumaczenie?q=" in SOURCE,
             "the user-triggered PONS dictionary link must be preserved")
     _assert("S.cards.push(card)" in add_card and "save()" in add_card,
             "manual flashcard creation and persistence must remain unchanged")
@@ -305,14 +303,15 @@ def test_issue69_add_form_responsive_markup_and_css() -> None:
     grid_end = add_form.index("</div>", grid_start)
     front = add_form.index('<textarea id="fr"', grid_start)
     back = add_form.index('<textarea id="bk"', front)
-    suggest_row = add_form.index('<div class="row"', grid_end)
-    suggestions = add_form.index('<div id="sg" class="chips"></div>', suggest_row)
-    _assert(front < back < grid_end < suggest_row < suggestions,
-            "front/back must share the grid; Suggest/PONS and #sg must remain below it")
-    _assert('onchange="suggest()"' in add_form and 'oninput="plink()"' in add_form,
-            "front-field suggest/plink handlers must remain unchanged")
-    _assert('id="pl"' in add_form and 'id="sg"' in add_form,
-            "PONS and Suggest containers must remain present")
+    pons_row = add_form.index('<div class="row"', grid_end)
+    _assert(front < back < grid_end < pons_row,
+            "front/back must share the grid and the PONS row must remain below it")
+    _assert('oninput="plink()"' in add_form,
+            "front-field PONS link update handler must remain available")
+    _assert('onchange="suggest()"' not in add_form,
+            "the retired AI suggestion handler must remain absent")
+    _assert('id="pl"' in add_form and 'id="sg"' not in add_form,
+            "the PONS link must remain and the retired suggestion container must stay absent")
 
     _assert("textarea { min-height: 90px; resize: vertical; }" in SOURCE,
             "the global textarea minimum height must stay unchanged")
@@ -599,10 +598,12 @@ def test_issue69_context_recovery_finds_vadd_and_main_css() -> None:
             "Issue #69 did not include the current vAdd implementation")
     _assert("expanded:css:main" in result["included"],
             "Issue #69 did not include the current main CSS rule")
-    for token in ('id="fr"', 'id="bk"', 'onchange="suggest()"', 'oninput="plink()"',
+    for token in ('id="fr"', 'id="bk"', 'oninput="plink()"',
                   "padding: clamp(16px, 4vw, 32px)", "max-width: 600px"):
         _assert(token in result["context"],
                 f"Issue #69 context is missing current-source token: {token}")
+    _assert('onchange="suggest()"' not in result["context"],
+            "Issue #69 context must not require the retired AI suggestion handler")
 
 def test_need_context_symbol_extraction() -> None:
     import orchestrator
