@@ -1,0 +1,447 @@
+# AltCards — polityka prywatności (projekt do uzupełnienia)
+
+> **STATUS: WEWNĘTRZNY PROJEKT — NIE PUBLIKOWAĆ.** Dokument odzwierciedla przegląd kodu i aktualnej konfiguracji Supabase z 5 grudnia 2026 r. Nie jest opinią prawną. Pola oznaczone **[DECYZJA WYDAWCY]** lub **[WERYFIKACJA]** muszą zostać uzupełnione i sprawdzone przed publikacją. Nie należy traktować tego tekstu jako potwierdzenia zgodności z RODO ani politykami sklepów.
+
+**Wersja:** 0.1-draft  
+**Data wejścia w życie:** [DECYZJA WYDAWCY: data publikacji]  
+**Administrator / wydawca:** [DECYZJA WYDAWCY: pełna nazwa osoby lub podmiotu, forma prawna i adres kontaktowy]  
+**Kontakt w sprawach prywatności:** [DECYZJA WYDAWCY: działający adres e-mail lub formularz; nie używać placeholdera]  
+**Inspektor ochrony danych:** [WERYFIKACJA: dane kontaktowe, jeżeli wyznaczenie IOD jest wymagane lub nastąpiło]  
+**Publiczny adres tej polityki:** [DECYZJA WYDAWCY: stabilny URL]
+
+## 1. Kogo i czego dotyczy ta polityka
+
+Ta polityka opisuje przetwarzanie danych w aplikacji AltCards — narzędziu do nauki z fiszek, zapisywania postępów i opcjonalnego udostępniania talii innym użytkownikom. Dotyczy wersji internetowej oraz aplikacji mobilnych opartych na Capacitor, o ile dana funkcja jest w nich dostępna.
+
+Administratorem danych jest [DECYZJA WYDAWCY]. Przed publikacją należy potwierdzić, kto faktycznie określa cele i sposoby przetwarzania danych. Dostawcy infrastruktury i usług zewnętrznych nie są automatycznie administratorami ani podmiotami przetwarzającymi w rozumieniu RODO tylko dlatego, że aplikacja wysyła do nich żądania — ich role i warunki umowne wymagają weryfikacji.
+
+## 2. Dane przetwarzane przez AltCards
+
+### Konto i profil
+- Adres e-mail używany do rejestracji, logowania i obsługi konta przez Supabase Auth.
+- Identyfikator konta Supabase.
+- Pseudonim wybrany przez użytkownika i data utworzenia profilu.
+- Dane sesji i informacje techniczne niezbędne do uwierzytelnienia i synchronizacji — zakres i retencję po stronie dostawcy należy potwierdzić.
+
+W aktualnej bazie tabela profili zawiera identyfikator, pseudonim i datę utworzenia. Obecna polityka RLS oraz uprawnienia Data API pozwalają rolom anon i authenticated odczytywać wszystkie rekordy profili. Oznacza to, że publicznie dostępne są nie tylko pseudonimy używane przy talii lub rankingu, ale także identyfikatory profili i daty ich utworzenia. **To ustawienie wymaga przeglądu i decyzji przed publicznym uruchomieniem; nie należy zakładać, że pseudonim jest jedyną publiczną informacją.**
+
+### Nauka i ustawienia
+- Talie, fiszki, teksty na obu stronach, kontekst, adresy obrazów, harmonogram powtórek, historia nauki, postępy i ustawienia.
+- Dane są zapisywane lokalnie na urządzeniu w pamięci przeglądarki / WebView. Dla zalogowanego użytkownika stan aplikacji jest także synchronizowany z Supabase w tabeli app_states.
+- Zdarzenia XP są zapisywane w xp_logs. Aplikacja udostępnia także ranking pokazujący pseudonimy i sumy XP.
+
+Nie należy umieszczać w fiszkach haseł, danych logowania ani informacji poufnych. Użytkownik sam decyduje, jakie treści zapisuje w prywatnych taliach.
+
+### Publiczne talie i moderacja
+Udostępnienie talii jest działaniem dobrowolnym. Przekazywane są jej nazwa, język i zawartość fiszek, w tym tekst, kontekst i zapisane adresy obrazów, wraz z identyfikatorem autora i danymi technicznymi potrzebnymi do obsługi biblioteki.
+
+Nowe i edytowane talie trafiają do kolejki ręcznej moderacji. Talia jest widoczna dla innych użytkowników dopiero po zatwierdzeniu. Zatwierdzona talia może być wyświetlana i kopiowana w publicznej bibliotece; pseudonim autora może być pokazywany przy talii. Zgłoszenie użytkownika, blokada i dane kolejki moderacyjnej nie są publiczne.
+
+W związku z bezpieczeństwem i moderacją przetwarzane mogą być:
+- identyfikatory autora, osoby zgłaszającej i moderatora;
+- treść talii, status moderacji i powód decyzji;
+- kategoria zgłoszenia i opcjonalny opis zgłoszenia;
+- informacja o zablokowaniu użytkownika;
+- informacja o zawieszeniu możliwości publikowania;
+- notatki z przeglądu oraz historia działań moderatora.
+
+Dostęp do raportów i danych moderacyjnych jest realizowany przez kontrolowane po stronie serwera funkcje Supabase; nie jest to publiczna lista zgłoszeń.
+
+### Opinie i kontakt z zespołem
+Po świadomym wysłaniu opinii formularz przekazuje do Web3Forms treść wiadomości oraz adres e-mail zalogowanego użytkownika; jeśli użytkownik nie jest zalogowany, formularz przekazuje tekst „Anonim”. Wiadomość może zawierać dane osobowe, jeżeli użytkownik sam umieści je w treści. Nie należy przesyłać haseł, danych płatniczych ani informacji poufnych.
+
+Formularz jest obecnie technicznie obsługiwany przez Web3Forms. Przed publikacją należy potwierdzić ustawienia konta, odbiorcę, dozwolone domeny, umowę/rolę dostawcy, podwykonawców, lokalizacje i transfery danych oraz zasady przechowywania i usuwania wiadomości.
+
+## 3. Funkcje zewnętrzne uruchamiane przez użytkownika
+
+### Wyszukiwanie obrazów — Wikimedia Commons
+Gdy użytkownik uruchamia wyszukiwanie obrazu dla fiszki, aplikacja wysyła tekst strony przedniej do API Wikimedia Commons. W razie braku wyników może wysłać tekst strony tylnej, a następnie pierwszy wyraz tekstu strony przedniej. Zwrócony adres miniatury może zostać zapisany przy fiszce i zsynchronizowany jako część stanu nauki.
+
+Nie ustalono retencji żądań ani metadanych technicznych po stronie Wikimedia. Przed publikacją należy sprawdzić aktualną politykę prywatności i warunki API tego dostawcy.
+
+### Słownik PONS
+W widoku tworzenia fiszki znajduje się link do PONS. Dopiero po jego otwarciu przez użytkownika tekst strony przedniej fiszki jest umieszczany w parametrze zapytania adresu PONS. Aplikacja nie wykonuje w tym miejscu własnego zapytania API. Po przejściu użytkownik korzysta z zewnętrznej strony i jej polityki prywatności.
+
+### Opcjonalny most do sugestii AI
+Kod źródłowy zawiera warunkową ścieżkę, która może wysłać tekst fiszki, język i kierunek tłumaczenia do obiektu udostępnionego przez hosta: window.webkit.messageHandlers.tr lub window.claude. W sprawdzonym repozytorium nie znaleziono rejestracji takiego mostu w natywnych plikach Android/iOS, ale nie jest to dowód, że nie może go wstrzyknąć środowisko zewnętrzne. Przed publikacją należy sprawdzić gotowy build i działające środowiska. **Nie deklarować „braku przetwarzania AI” do czasu tej weryfikacji.** Jeśli most jest obecny, należy ustalić dostawcę, dane wysyłane, lokalizację, retencję i podstawę prawną albo usunąć/wyłączyć tę ścieżkę w wydaniu.
+
+## 4. Dostawcy i lokalizacja danych
+
+- **Supabase:** projekt produkcyjny używany przez AltCards ma region bazy danych eu-north-1. Przed publikacją trzeba potwierdzić, czy ta sama lokalizacja i warunki obejmują Auth, logi, kopie zapasowe, wsparcie i wszystkich podwykonawców oraz czy występują transfery poza EOG.
+- **Web3Forms:** obsługuje dobrowolne wysyłanie formularza opinii. Lokalizacja, podwykonawcy, retencja, mechanizm usuwania i warunki umowne wymagają potwierdzenia.
+- **Wikimedia Commons:** otrzymuje zapytania tekstowe w momencie wyszukiwania obrazu. Retencja i transfery wymagają sprawdzenia według aktualnych dokumentów dostawcy.
+- **PONS:** otrzymuje zapytanie dopiero po otwarciu linku słownikowego. Dalsze przetwarzanie podlega dokumentom PONS.
+- **Capacitor i Supabase JavaScript:** są zależnościami aplikacji mobilnej / webowej, a nie samodzielnymi powodami do stwierdzenia, że konkretne dane trafiają do ich twórców. Należy zweryfikować praktyki SDK w finalnym archiwum iOS oraz raport prywatności Xcode.
+
+Nie należy uzupełniać listy transferów, lokalizacji ani podwykonawców na podstawie domysłów. W szczególności lokalizacja bazy Supabase nie potwierdza automatycznie lokalizacji wszystkich usług i logów dostawcy.
+
+## 5. Cele i podstawy prawne
+
+Dane mogą być przetwarzane w celu:
+- utworzenia i zabezpieczenia konta oraz uwierzytelnienia;
+- zapisu, synchronizacji i przywracania nauki;
+- udostępniania i kopiowania publicznych talii;
+- wyświetlania pseudonimu i rankingu XP;
+- zapobiegania nadużyciom, ręcznej moderacji, rozpatrywania zgłoszeń i egzekwowania zasad społeczności;
+- odpowiedzi na dobrowolnie wysłane opinie;
+- realizacji wyszukiwania obrazów i słownika, gdy użytkownik uruchomi te funkcje.
+
+**[DECYZJA WYDAWCY — WYMAGA ANALIZY PRAWNEJ]** Dla każdego celu należy ustalić i udokumentować właściwą podstawę z art. 6 RODO (np. wykonanie umowy, uzasadniony interes lub zgoda — zależnie od rzeczywistego celu, nie automatycznie). Nie publikować tej sekcji z przykładowymi podstawami bez decyzji administratora. Jeżeli opierasz przetwarzanie na uzasadnionym interesie, opisz konkretny interes i przeprowadź odpowiedni test równowagi.
+
+## 6. Okresy przechowywania
+
+Nie ustalono jeszcze kompletnych okresów retencji. Przed publikacją administrator musi przyjąć i udokumentować okres lub kryteria dla każdej kategorii:
+- dane konta, profilu i stanu nauki;
+- logi i dane sesji Supabase;
+- talie publiczne, odrzucone i usunięte;
+- raporty moderacyjne, opis zgłoszenia i notatki;
+- dziennik działań moderacyjnych;
+- opinie wysłane przez Web3Forms;
+- dane techniczne i logi dostawców zewnętrznych.
+
+Nie deklarować „przechowujemy tylko tak długo, jak to konieczne” bez określenia kryteriów, które można faktycznie wykonać. Aktualny model moderacji zachowuje raport po usunięciu konta zgłaszającego (identyfikator zgłaszającego jest ustawiany na NULL), a wpisy audytowe pozostają z odłączonymi identyfikatorami aktora i celu. To wymaga przyjęcia terminu przeglądu, retencji i ewentualnego usuwania/anonymizacji szczegółów.
+
+## 7. Usuwanie konta i danych
+
+Aplikacja udostępnia funkcję usunięcia konta, która wywołuje funkcję bazy delete_user_account. Przegląd definicji funkcji i kluczy obcych wskazuje, że usunięcie konta usuwa m.in. profil, stan aplikacji, XP, własne publiczne talie, powiązania kopii, blokady i zawieszenie dotyczące usuwanego konta. Sesje i tożsamości Supabase są usuwane zgodnie z relacjami Auth.
+
+Jeżeli usuwana jest talia źródłowa, rekordy deck_copies odnoszące się do tej talii również są usuwane. Należy osobno potwierdzić, czy kopie fiszek zapisane już w stanie nauki innego użytkownika pozostają u tego użytkownika — w aktualnym modelu stanów aplikacji są kopiami danych w jego własnym app_states i nie są automatycznie usuwane przez samo skasowanie rekordu źródłowego.
+
+Zgłoszenia pozostają w bazie, ale identyfikator zgłaszającego jest odłączany. Historia moderacji pozostaje, ale identyfikatory moderatora/aktora i celu są odłączane. Blokady i zawieszenia powiązane z usuwanym kontem są usuwane. Zachowanie to wynika z aktualnych kluczy obcych, ale test usunięcia na koncie testowym i kontrola wszystkich danych są nadal wymagane w issue #134. Nie używać głównego konta właściciela do testu usunięcia.
+
+**[DECYZJA WYDAWCY]** Ustal, czy usunięcie konta ma powodować dodatkowe usunięcie lub anonimizację treści raportów, notatek i kopii nauki innych użytkowników, oraz określ okres retencji tych danych.
+
+## 8. Prawa użytkownika
+
+Z zastrzeżeniem warunków i ograniczeń wynikających z obowiązujących przepisów użytkownik może mieć prawo do dostępu do danych, sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia danych, sprzeciwu, a jeżeli podstawą jest zgoda — jej wycofania. Użytkownik może także wnieść skargę do właściwego organu nadzorczego.
+
+**[DECYZJA WYDAWCY]** Uzupełnij procedurę przyjmowania i obsługi wniosków, kanał kontaktu, sposób weryfikacji tożsamości i właściwy organ nadzorczy. Nie należy obiecywać konkretnej procedury, której nie ma.
+
+## 9. Dzieci i ocena wiekowa
+
+Ostateczna kategoria wiekowa aplikacji nie została potwierdzona w tym dokumencie. Publiczne talie muszą pozostawać w granicach końcowej oceny wiekowej. Obecnie nie należy zbierać daty urodzenia ani wdrażać bramki wieku bez wykazanej potrzeby i osobnej decyzji o ochronie prywatności.
+
+Apple Guideline 1.2 dotyczy aplikacji z treściami użytkowników. Czy publiczne talie fiszek AltCards dodatkowo podpadają pod definicję Creator Content w 1.2.1 wymaga ostrożnej oceny i może wymagać potwierdzenia w procesie App Review. Do czasu takiego potwierdzenia aplikacja nie powinna dopuszczać treści wykraczających poza finalną ocenę wiekową.
+
+## 10. Bezpieczeństwo
+
+Aplikacja stosuje uwierzytelnianie Supabase, reguły Row Level Security dla tabel z danymi użytkownika oraz serwerowe funkcje moderacji. Dostęp do prywatnych danych moderacji jest ograniczony. Żaden środek nie gwarantuje jednak absolutnego bezpieczeństwa. Przed publikacją należy zamknąć znane ostrzeżenia bezpieczeństwa, zweryfikować ustawienia haseł i funkcje SECURITY DEFINER oraz sprawdzić finalny build i zależności.
+
+## 11. Zmiany polityki
+
+Aktualizacje polityki będą publikowane pod adresem [DECYZJA WYDAWCY: publiczny URL]. Należy wskazać datę aktualizacji i poinformować użytkowników o istotnych zmianach w sposób adekwatny do ich wpływu.
+
+## 12. Elementy do uzupełnienia przed publikacją
+
+1. Tożsamość administratora/wydawcy, forma prawna, adres i działający kontakt.
+2. Ewentualny IOD i jego kontakt.
+3. Podstawa prawna dla każdego celu oraz udokumentowany uzasadniony interes, jeśli dotyczy.
+4. Supabase: pełne regiony/usługi, podwykonawcy, transfery, DPA, ustawienia Auth, logi i backupy.
+5. Web3Forms: rola, odbiorca, retencja, lokalizacja, transfery, podwykonawcy, zabezpieczenie formularza.
+6. Wikimedia i PONS: aktualne warunki, polityki, lokalizacje/transfery i retencja.
+7. Decyzja o moście AI i jego obecności w wydaniu.
+8. Okresy retencji i harmonogram przeglądu danych moderacyjnych/raportów.
+9. Rozwiązanie kwestii publicznego odczytu całej tabeli profili.
+10. Test usunięcia konta testowego i zasada dotycząca kopii fiszek zachowanych w stanie innych użytkowników.
+11. Końcowa ocena wiekowa, ocena Apple 1.2.1 i wymagania privacy manifest/signature dla Capacitor.
+12. Publiczny URL polityki, link w aplikacji i teksty w App Store Connect.
+
+---
+
+# AltCards — Privacy Policy (draft)
+
+> **STATUS: INTERNAL DRAFT — DO NOT PUBLISH.** This draft reflects a review of the source code and current Supabase configuration on 5 December 2026. It is not legal advice. All items marked **[PUBLISHER DECISION]** or **[VERIFICATION]** must be completed and checked before publication.
+
+**Version:** 0.1-draft  
+**Effective date:** [PUBLISHER DECISION: publication date]  
+**Controller / publisher:** [PUBLISHER DECISION: full legal name, legal form and contact address]  
+**Privacy contact:** [PUBLISHER DECISION: monitored email address or contact route]  
+**Data Protection Officer:** [VERIFICATION: contact details if a DPO is appointed or required]  
+**Public policy URL:** [PUBLISHER DECISION: stable public URL]
+
+## 1. Scope and controller
+
+This policy describes data processing in AltCards, a flashcard learning app that stores learning progress and optionally allows users to share decks. It covers the web app and Capacitor-based mobile apps to the extent each feature is available.
+
+The controller is [PUBLISHER DECISION]. Before publication, confirm which person or entity actually determines the purposes and means of processing. A provider is not automatically a processor or independent controller merely because the app sends it a request; contractual roles and provider terms must be checked.
+
+## 2. Data processed by AltCards
+
+### Account and profile
+- Email address used for registration, sign-in and account operations through Supabase Auth.
+- Supabase account identifier.
+- User-selected nickname and profile creation date.
+- Session and technical data required for authentication and sync; the provider-side scope and retention must be confirmed.
+
+The current profiles table contains an account ID, nickname and creation date. Its current RLS policy and Data API privileges allow anon and authenticated roles to read all profile rows. Therefore profile IDs and creation dates, not only nicknames displayed beside decks or leaderboard entries, are currently publicly readable. **This setting must be reviewed before public launch; do not assume the nickname is the only public profile field.**
+
+### Learning and settings
+- Decks, flashcards, front/back text, context, image URLs, review schedule, study history/progress and settings.
+- Data is stored locally in browser/WebView storage. For signed-in accounts, app state is also synchronized to Supabase in app_states.
+- XP events are stored in xp_logs. The app also provides a leaderboard displaying nicknames and XP totals.
+
+Do not store passwords, credentials or confidential information in flashcards. Users decide what to put in private decks.
+
+### Public decks and moderation
+Sharing a deck is voluntary. The app sends its name, language and flashcard content, including text, context and stored image URLs, with the author identifier and technical fields needed to operate the library.
+
+New and edited decks enter a manual review queue. A deck is visible to other users only after approval. Approved decks may be displayed and copied in the public library; the author's nickname may be shown beside a deck. User reports, blocks and moderation queue data are not public.
+
+Safety and moderation may involve:
+- author, reporter and moderator identifiers;
+- deck content, moderation status and decision reason;
+- report category and optional report details;
+- user-block information;
+- public-contribution suspension information;
+- review notes and moderation action history.
+
+Reports and moderation data are accessed through server-controlled Supabase functions, not a public report list.
+
+### Feedback and support
+When a user deliberately submits feedback, the form sends the message and the signed-in user's email address to Web3Forms. If the user is signed out, it sends the literal value “Anonim”. The message may contain personal data if the user includes it. Do not send passwords, payment data or confidential information.
+
+The current form is technically handled by Web3Forms. Before publication, confirm account settings, recipient, allowed domains, contractual role, subprocessors, data locations/transfers and message retention/deletion terms.
+
+## 3. User-triggered third-party features
+
+### Image search — Wikimedia Commons
+When the user starts image search for a flashcard, the app sends the front text to the Wikimedia Commons API. If there are no results, it may send the back text, then the first word of the front text. A returned thumbnail URL may be stored with the flashcard and synchronized as part of the learning state.
+
+Request retention and technical metadata handling by Wikimedia have not been verified. Check the provider's current privacy policy and API terms before publication.
+
+### PONS dictionary
+The add-card view contains a link to PONS. Only when the user opens it, the card's front text is included in the PONS URL query. The app does not make its own API request for this action. After opening the link, the user interacts with an external website and its privacy policy.
+
+### Optional AI suggestion bridge
+The source contains a conditional code path that may send the flashcard text, language and translation direction to a host-provided object: window.webkit.messageHandlers.tr or window.claude. No registration of such a bridge was found in the repository's native Android/iOS files, but this does not prove that an external host cannot inject it. Verify the final build and runtime environments before release. **Do not state that no AI processing occurs until this is verified.** If the bridge is present, identify the provider, transmitted data, location, retention and legal basis, or remove/disable the path in the release build.
+
+## 4. Providers and data locations
+
+- **Supabase:** the production project database is in eu-north-1. Confirm whether Auth, logs, backups, support and all subprocessors use the same location and whether any data transfers outside the EEA occur.
+- **Web3Forms:** handles optional user-submitted feedback. Location, subprocessors, retention, deletion mechanism and contractual terms require confirmation.
+- **Wikimedia Commons:** receives search terms when image search is used. Retention and transfers require review against current provider documentation.
+- **PONS:** receives a query only when the user opens the dictionary link. Further processing is governed by PONS documentation.
+- **Capacitor and Supabase JavaScript:** these are app/mobile dependencies, not by themselves proof that specific user data is sent to their publishers. Review SDK practices in the final iOS archive and Xcode privacy report.
+
+Do not infer data transfer destinations or subprocessors. The Supabase database region does not automatically establish the location of every provider service, log or support system.
+
+## 5. Purposes and legal bases
+
+Data may be processed to:
+- create and secure accounts and authenticate users;
+- store, synchronize and restore learning progress;
+- share and copy public decks;
+- display nicknames and XP leaderboards;
+- prevent abuse, conduct manual moderation, handle reports and enforce community rules;
+- answer feedback submitted by users;
+- provide image search and dictionary features when the user activates them.
+
+**[PUBLISHER DECISION — LEGAL REVIEW REQUIRED]** Select and document the appropriate Article 6 GDPR legal basis for each purpose (for example, contract performance, legitimate interests or consent, depending on the actual purpose). Do not publish illustrative bases without the controller's decision. If relying on legitimate interests, describe the specific interest and complete an appropriate balancing assessment.
+
+## 6. Retention
+
+Complete retention periods have not yet been established. Before publication, the controller must adopt and document a period or criteria for each category:
+- account, profile and learning-state data;
+- Supabase logs and session data;
+- public, rejected and removed decks;
+- moderation reports, report details and notes;
+- moderation action history;
+- feedback submitted through Web3Forms;
+- technical data and logs held by third-party providers.
+
+Do not claim that data is kept “only as long as necessary” without criteria that can actually be implemented. The current moderation model retains a report after the reporter's account is deleted (the reporter identifier is set to NULL) and retains audit entries with actor/target identifiers detached. A review schedule, retention period and potential deletion/anonymization of details must be decided.
+
+## 7. Account and data deletion
+
+The app offers an account-deletion function that calls the database function delete_user_account. Inspection of the function definition and foreign keys indicates that account deletion removes the profile, app state, XP, the user's own public decks, copy relationships, blocks and suspension targeting that account. Supabase Auth identities and sessions are removed through Auth relationships.
+
+If a source deck is deleted, deck_copies rows referencing that deck are also deleted. Separately confirm whether copies of flashcards already stored in another user's own learning state remain with that user. Under the current app-state model, those are copies in that user's app_states and are not automatically deleted merely because the source deck row is removed.
+
+Reports remain, but the reporter identifier is detached. Moderation history remains, but moderator/actor and target identifiers are detached. Blocks and suspensions linked to the deleted account are removed. This behavior follows the current foreign keys, but a disposable-account deletion test and full data verification are still required in issue #134. Never use the owner's primary account for deletion testing.
+
+**[PUBLISHER DECISION]** Decide whether account deletion should additionally remove or anonymize report text, moderation notes and copied learning content held in other users' accounts, and define the retention period for those records.
+
+## 8. User rights
+
+Subject to applicable legal conditions and limitations, users may have rights to access, rectify, erase, restrict processing, port data and object to processing. Where consent is the legal basis, users may withdraw it. Users may also lodge a complaint with the competent supervisory authority.
+
+**[PUBLISHER DECISION]** Define a working request-handling procedure, contact route, identity-verification method and competent supervisory authority. Do not promise a procedure that does not exist.
+
+## 9. Children and age rating
+
+The app's final age rating is not confirmed in this draft. Public decks must remain within the final declared age rating. Do not collect date of birth or implement an age gate without a demonstrated need and a separate privacy decision.
+
+Apple Guideline 1.2 applies to apps with user-generated content. Whether AltCards public flashcard decks also fall within the Creator Content definition in 1.2.1 requires careful assessment and may need confirmation through App Review. Until then, the app should not allow public content exceeding its final age rating.
+
+## 10. Security
+
+The app uses Supabase authentication, Row Level Security policies for user data and server-side moderation functions. Access to private moderation data is restricted. No measure guarantees absolute security. Before publication, review open security advisories, password settings, SECURITY DEFINER functions, the final build and its dependencies.
+
+## 11. Changes
+
+Policy updates will be published at [PUBLISHER DECISION: public URL]. Add an update date and notify users of material changes in a manner appropriate to their impact.
+
+## 12. Publication checklist
+
+1. Controller/publisher identity, legal form, address and monitored contact.
+2. DPO information, if applicable.
+3. Legal basis for each purpose and documented legitimate interests, if relied upon.
+4. Supabase: all regions/services, subprocessors, transfers, DPA, Auth settings, logs and backups.
+5. Web3Forms: role, recipient, retention, location, transfers, subprocessors and form-abuse safeguards.
+6. Wikimedia and PONS: current terms, privacy notices, locations/transfers and retention.
+7. Decision about AI bridge and its presence in the release.
+8. Retention periods and review schedule for moderation reports/actions.
+9. Remediation decision for public read access to the entire profiles table.
+10. Disposable-account deletion test and decision on copied decks retained by other users.
+11. Final age rating, Apple 1.2.1 assessment and Capacitor privacy manifest/signature requirements.
+12. Public policy URL, in-app link and App Store Connect privacy answers.
+
+---
+
+# AltCards — Política de privacidad (borrador)
+
+> **ESTADO: BORRADOR INTERNO — NO PUBLICAR.** Este texto refleja una revisión del código y de la configuración actual de Supabase a 5 de diciembre de 2026. No constituye asesoramiento jurídico. Los campos marcados **[DECISIÓN DEL EDITOR]** o **[VERIFICACIÓN]** deben completarse y comprobarse antes de publicarse.
+
+**Versión:** 0.1-draft  
+**Fecha de entrada en vigor:** [DECISIÓN DEL EDITOR: fecha de publicación]  
+**Responsable / editor:** [DECISIÓN DEL EDITOR: nombre legal completo, forma jurídica y dirección de contacto]  
+**Contacto de privacidad:** [DECISIÓN DEL EDITOR: correo o canal de contacto supervisado]  
+**Delegado de protección de datos:** [VERIFICACIÓN: datos de contacto, si se ha designado o es obligatorio]  
+**URL pública de esta política:** [DECISIÓN DEL EDITOR: URL estable]
+
+## 1. Alcance y responsable
+
+Esta política describe el tratamiento de datos en AltCards, una aplicación de aprendizaje con tarjetas que guarda el progreso y permite compartir mazos de forma opcional. Se aplica a la aplicación web y a las aplicaciones móviles basadas en Capacitor en la medida en que cada función esté disponible.
+
+El responsable del tratamiento es [DECISIÓN DEL EDITOR]. Antes de publicar, debe confirmarse qué persona o entidad determina realmente los fines y medios del tratamiento. Un proveedor no es automáticamente encargado o responsable independiente por el mero hecho de recibir solicitudes de la aplicación; deben comprobarse sus funciones contractuales y condiciones.
+
+## 2. Datos tratados por AltCards
+
+### Cuenta y perfil
+- Dirección de correo electrónico utilizada para el registro, el inicio de sesión y la gestión de la cuenta mediante Supabase Auth.
+- Identificador de la cuenta de Supabase.
+- Apodo elegido por el usuario y fecha de creación del perfil.
+- Datos de sesión y datos técnicos necesarios para autenticación y sincronización; el alcance y la conservación por parte del proveedor deben confirmarse.
+
+La tabla actual de perfiles contiene un identificador de cuenta, apodo y fecha de creación. La política RLS y los permisos actuales de Data API permiten que los roles anon y authenticated lean todos los perfiles. Por tanto, actualmente son legibles públicamente los identificadores y las fechas de creación, no solo los apodos que se muestran junto a los mazos o en la clasificación. **Esta configuración debe revisarse antes del lanzamiento público; no debe suponerse que el apodo es el único dato público.**
+
+### Aprendizaje y ajustes
+- Mazos, tarjetas, texto del anverso y reverso, contexto, URL de imágenes, programación de repasos, historial/progreso de estudio y ajustes.
+- Los datos se guardan localmente en el almacenamiento del navegador/WebView. Para usuarios con sesión iniciada, el estado también se sincroniza con Supabase en app_states.
+- Los eventos XP se guardan en xp_logs. La aplicación también ofrece una clasificación con apodos y totales de XP.
+
+No guardes contraseñas, credenciales ni información confidencial en las tarjetas. El usuario decide qué contenido introduce en sus mazos privados.
+
+### Mazos públicos y moderación
+Compartir un mazo es voluntario. La aplicación envía su nombre, idioma y contenido de las tarjetas, incluidos textos, contexto y URL de imágenes guardadas, junto con el identificador del autor y los datos técnicos necesarios para operar la biblioteca.
+
+Los mazos nuevos y editados pasan por una revisión manual. Solo son visibles para otros usuarios después de su aprobación. Los mazos aprobados pueden mostrarse y copiarse en la biblioteca pública; el apodo del autor puede aparecer junto al mazo. Los informes de usuarios, bloqueos y datos de la cola de moderación no son públicos.
+
+Por motivos de seguridad y moderación pueden tratarse:
+- identificadores del autor, informante y moderador;
+- contenido del mazo, estado de moderación y motivo de la decisión;
+- categoría del informe y detalles opcionales;
+- información de bloqueo de usuarios;
+- información sobre la suspensión de permisos de publicación;
+- notas de revisión e historial de acciones de moderación.
+
+Los informes y los datos de moderación se consultan mediante funciones de Supabase controladas por el servidor, no mediante una lista pública de informes.
+
+### Comentarios y contacto
+Cuando un usuario envía voluntariamente un comentario, el formulario transmite el mensaje y el correo electrónico del usuario autenticado a Web3Forms. Si no tiene sesión iniciada, transmite el texto literal “Anonim”. El mensaje puede contener datos personales si el usuario los incluye. No envíes contraseñas, datos de pago ni información confidencial.
+
+El formulario está gestionado técnicamente por Web3Forms. Antes de publicar deben confirmarse los ajustes de la cuenta, el destinatario, los dominios permitidos, la función contractual del proveedor, los subencargados, las ubicaciones/transferencias y las condiciones de conservación y eliminación.
+
+## 3. Funciones de terceros iniciadas por el usuario
+
+### Búsqueda de imágenes — Wikimedia Commons
+Cuando el usuario inicia una búsqueda de imagen para una tarjeta, la aplicación envía el texto del anverso a la API de Wikimedia Commons. Si no hay resultados, puede enviar el texto del reverso y, después, la primera palabra del anverso. La URL de una miniatura devuelta puede guardarse con la tarjeta y sincronizarse como parte del estado de aprendizaje.
+
+No se han verificado la conservación de las solicitudes ni el tratamiento de metadatos técnicos por parte de Wikimedia. Deben revisarse la política de privacidad y los términos actuales del proveedor antes de publicar.
+
+### Diccionario PONS
+La vista de creación de tarjetas contiene un enlace a PONS. Solo cuando el usuario lo abre se incluye el texto del anverso en el parámetro de consulta de la URL de PONS. La aplicación no realiza una solicitud API propia para esta acción. Tras abrir el enlace, el usuario interactúa con un sitio externo y su política de privacidad.
+
+### Puente opcional de sugerencias de IA
+El código fuente contiene una ruta condicional que puede enviar el texto de la tarjeta, el idioma y la dirección de traducción a un objeto proporcionado por el host: window.webkit.messageHandlers.tr o window.claude. No se encontró el registro de dicho puente en los archivos nativos de Android/iOS del repositorio, pero esto no demuestra que un host externo no pueda inyectarlo. Verifica la compilación final y los entornos de ejecución antes del lanzamiento. **No afirmes que no existe tratamiento mediante IA hasta completar esta verificación.** Si el puente está presente, identifica el proveedor, los datos transmitidos, la ubicación, la conservación y la base jurídica, o elimina/desactiva la ruta en la versión publicada.
+
+## 4. Proveedores y ubicación de datos
+
+- **Supabase:** la base de datos del proyecto de producción está en eu-north-1. Debe confirmarse si Auth, registros, copias de seguridad, soporte y todos los subencargados utilizan la misma ubicación y si existen transferencias fuera del EEE.
+- **Web3Forms:** gestiona los comentarios enviados voluntariamente. La ubicación, subencargados, conservación, mecanismo de eliminación y condiciones contractuales requieren confirmación.
+- **Wikimedia Commons:** recibe términos de búsqueda al utilizar la búsqueda de imágenes. La conservación y las transferencias deben revisarse según la documentación actual del proveedor.
+- **PONS:** recibe una consulta solo cuando el usuario abre el enlace del diccionario. El tratamiento posterior se rige por la documentación de PONS.
+- **Capacitor y Supabase JavaScript:** son dependencias de la aplicación web/móvil, no una prueba por sí mismas de que se envíen datos concretos de usuario a sus desarrolladores. Revisa las prácticas de los SDK en el archivo final de iOS y en el informe de privacidad de Xcode.
+
+No infieras destinos de transferencias ni subencargados. La región de la base de datos de Supabase no demuestra automáticamente la ubicación de todos los servicios, registros o sistemas de soporte del proveedor.
+
+## 5. Finalidades y bases jurídicas
+
+Los datos pueden tratarse para:
+- crear y proteger cuentas y autenticar usuarios;
+- guardar, sincronizar y restaurar el progreso de aprendizaje;
+- compartir y copiar mazos públicos;
+- mostrar apodos y clasificaciones de XP;
+- prevenir abusos, realizar moderación manual, gestionar informes y aplicar las normas de la comunidad;
+- responder a comentarios enviados por los usuarios;
+- ofrecer búsqueda de imágenes y funciones de diccionario cuando el usuario las activa.
+
+**[DECISIÓN DEL EDITOR — REVISIÓN JURÍDICA NECESARIA]** Selecciona y documenta la base jurídica adecuada del artículo 6 del RGPD para cada finalidad (por ejemplo, ejecución de un contrato, intereses legítimos o consentimiento, según la finalidad real). No publiques bases jurídicas ilustrativas sin una decisión del responsable. Si se utilizan intereses legítimos, describe el interés concreto y realiza la evaluación de ponderación correspondiente.
+
+## 6. Conservación
+
+Todavía no se han establecido todos los períodos de conservación. Antes de publicar, el responsable debe adoptar y documentar un plazo o criterios para cada categoría:
+- datos de cuenta, perfil y estado de aprendizaje;
+- registros y datos de sesión de Supabase;
+- mazos públicos, rechazados y eliminados;
+- informes de moderación, detalles y notas;
+- historial de acciones de moderación;
+- comentarios enviados mediante Web3Forms;
+- datos técnicos y registros conservados por proveedores externos.
+
+No afirmes que los datos se conservan “solo durante el tiempo necesario” sin criterios que puedan aplicarse realmente. El modelo actual de moderación conserva un informe después de eliminar la cuenta del informante (el identificador del informante pasa a NULL) y conserva las entradas de auditoría con los identificadores del actor/destinatario desvinculados. Deben decidirse un calendario de revisión, un período de conservación y la posible eliminación/anonimización de los detalles.
+
+## 7. Eliminación de cuenta y datos
+
+La aplicación ofrece una función de eliminación de cuenta que llama a la función de base de datos delete_user_account. La inspección de la función y de las claves foráneas indica que al eliminar la cuenta se eliminan el perfil, el estado de la aplicación, los XP, los mazos públicos propios, las relaciones de copia, los bloqueos y la suspensión dirigida a esa cuenta. Las identidades y sesiones de Supabase Auth se eliminan mediante las relaciones de Auth.
+
+Si se elimina un mazo de origen, también se eliminan las filas deck_copies que lo referencian. Debe confirmarse por separado si las copias de tarjetas ya guardadas en el estado de aprendizaje propio de otro usuario permanecen con ese usuario. En el modelo actual de estados, son copias dentro del app_states de ese usuario y no se eliminan automáticamente por el mero hecho de eliminar la fila del mazo original.
+
+Los informes permanecen, pero el identificador del informante se desvincula. El historial de moderación permanece, pero se desvinculan los identificadores del moderador/actor y del objetivo. Se eliminan los bloqueos y suspensiones vinculados a la cuenta eliminada. Este comportamiento se desprende de las claves foráneas actuales, pero sigue siendo necesaria una prueba de eliminación con una cuenta desechable y una verificación completa en el issue #134. Nunca utilices la cuenta principal del propietario para probar la eliminación.
+
+**[DECISIÓN DEL EDITOR]** Decide si la eliminación de la cuenta debe además borrar o anonimizar el texto de los informes, las notas de moderación y el contenido de aprendizaje copiado que conservan otros usuarios, y define el período de conservación correspondiente.
+
+## 8. Derechos de los usuarios
+
+Sujeto a las condiciones y limitaciones legales aplicables, los usuarios pueden tener derecho de acceso, rectificación, supresión, limitación del tratamiento, portabilidad y oposición. Cuando el consentimiento sea la base jurídica, pueden retirarlo. También pueden presentar una reclamación ante la autoridad de control competente.
+
+**[DECISIÓN DEL EDITOR]** Define un procedimiento operativo para solicitudes, canal de contacto, método de verificación de identidad y autoridad de control competente. No prometas un procedimiento que no exista.
+
+## 9. Menores y clasificación por edad
+
+La clasificación final por edad de la aplicación no está confirmada en este borrador. Los mazos públicos deben mantenerse dentro de la clasificación final declarada. No recopiles fechas de nacimiento ni implementes un control de edad sin una necesidad demostrada y una decisión separada de privacidad.
+
+La directriz 1.2 de Apple se aplica a aplicaciones con contenido generado por usuarios. La cuestión de si los mazos públicos de AltCards también se ajustan a la definición de Creator Content de la directriz 1.2.1 requiere una evaluación cuidadosa y puede necesitar confirmación durante App Review. Hasta entonces, la aplicación no debe permitir contenido público que exceda su clasificación final por edad.
+
+## 10. Seguridad
+
+La aplicación utiliza autenticación de Supabase, políticas Row Level Security para datos de usuario y funciones de moderación del servidor. El acceso a los datos privados de moderación está restringido. Ninguna medida garantiza seguridad absoluta. Antes de publicar, revisa las alertas de seguridad pendientes, los ajustes de contraseñas, las funciones SECURITY DEFINER, la compilación final y sus dependencias.
+
+## 11. Cambios
+
+Las actualizaciones de esta política se publicarán en [DECISIÓN DEL EDITOR: URL pública]. Añade la fecha de actualización e informa a los usuarios de los cambios materiales de manera adecuada a su impacto.
+
+## 12. Lista de comprobación antes de publicar
+
+1. Identidad del responsable/editor, forma jurídica, dirección y contacto supervisado.
+2. Datos del DPO, si procede.
+3. Base jurídica para cada finalidad e intereses legítimos documentados, si se utilizan.
+4. Supabase: todas las regiones/servicios, subencargados, transferencias, DPA, Auth, registros y copias de seguridad.
+5. Web3Forms: función, destinatario, conservación, ubicación, transferencias, subencargados y medidas contra el abuso del formulario.
+6. Wikimedia y PONS: condiciones actuales, avisos de privacidad, ubicaciones/transferencias y conservación.
+7. Decisión sobre el puente de IA y su presencia en la versión publicada.
+8. Períodos de conservación y calendario de revisión de informes/acciones de moderación.
+9. Decisión correctiva para el acceso de lectura público a toda la tabla de perfiles.
+10. Prueba de eliminación con una cuenta desechable y decisión sobre mazos copiados que conservan otros usuarios.
+11. Clasificación final por edad, evaluación Apple 1.2.1 y requisitos de manifiesto/firma de privacidad de Capacitor.
+12. URL pública de la política, enlace dentro de la aplicación y respuestas de privacidad de App Store Connect.
