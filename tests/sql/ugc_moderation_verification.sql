@@ -271,7 +271,7 @@ BEGIN
     true
   );
   IF private.ugc_can_read_shared_deck('<TEST_USER_A_UUID>'::uuid, 'approved') THEN
-    RAISE EXCEPTION 'A blocked user must not see the blocker's public decks.';
+    RAISE EXCEPTION 'A blocked user must not see the blocker''s public decks.';
   END IF;
   PERFORM set_config('request.jwt.claim.sub', '<TEST_USER_A_UUID>', true);
   PERFORM set_config(
@@ -284,7 +284,7 @@ BEGIN
   FROM public.shared_decks
   WHERE id::text = current_setting('altcards.test_deck_id');
   IF v_count <> 0 THEN
-    RAISE EXCEPTION 'A blocked creator must be hidden from the blocker's library.';
+    RAISE EXCEPTION 'A blocked creator must be hidden from the blocker''s library.';
   END IF;
 
   IF NOT EXISTS (
