@@ -36,6 +36,7 @@ test("migration verifies the existing schema before changing it", () => {
   assert.match(migration, /'profiles', 'id', 'uuid'/);
   assert.match(migration, /FROM public\.shared_decks WHERE author_id IS NULL/);
   assert.match(migration, /FROM public\.deck_copies WHERE user_id IS NULL/);
+  assert.match(migration, /attname = 'id'[\s\S]*?attnotnull/);
   assert.match(migration, /ALTER COLUMN author_id SET NOT NULL/);
   assert.match(migration, /ALTER COLUMN user_id SET NOT NULL/);
   assert.match(migration, /'shared_decks', 'copy_count', 'integer'/);
