@@ -80,7 +80,7 @@ test("all newly introduced moderation labels include Polish, English and Spanish
 
 test("user-generated content is escaped before it is inserted into moderation UI", () => {
   assert.match(ui, /esc\(deck\.name/);
-  assert.match(ui, /esc\(card\.front/);
+  assert.match(ui, /esc\(report\.deck_name/);
   assert.match(ui, /esc\(report\.details/);
   assert.match(ui, /esc\(action\.reason/);
 });
