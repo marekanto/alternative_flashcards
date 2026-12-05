@@ -8,7 +8,6 @@ BEGIN;
 DO $preflight$
 DECLARE
   v_data_type text;
-  v_is_nullable text;
   v_table text;
   v_column text;
   v_expected_type text;
@@ -51,6 +50,8 @@ BEGIN
       ('shared_decks', 'name', NULL::text),
       ('shared_decks', 'lang', NULL::text),
       ('shared_decks', 'cards', NULL::text),
+      ('shared_decks', 'created_at', 'timestamp with time zone'),
+      ('shared_decks', 'copy_count', 'integer'),
       ('deck_copies', 'id', NULL::text),
       ('deck_copies', 'user_id', 'uuid'),
       ('deck_copies', 'deck_id', NULL::text),
@@ -73,22 +74,17 @@ BEGIN
       RAISE EXCEPTION 'AltCards moderation migration stopped: public.%.% is %, expected %. Review the schema before continuing.', v_table, v_column, v_data_type, v_expected_type;
     END IF;
 
-    IF (v_table, v_column) IN (
-      ('shared_decks', 'author_id'),
-      ('deck_copies', 'user_id'),
-      ('profiles', 'id')
-    ) THEN
-      SELECT c.is_nullable INTO v_is_nullable
-      FROM information_schema.columns AS c
-      WHERE c.table_schema = 'public'
-        AND c.table_name = v_table
-        AND c.column_name = v_column;
-
-      IF v_is_nullable <> 'NO' THEN
-        RAISE EXCEPTION 'AltCards moderation migration stopped: public.%.% must be NOT NULL for moderation authorization.', v_table, v_column;
-      END IF;
-    END IF;
   END LOOP;
+
+  -- The current schema allows NULL in these ownership columns, but the live
+  -- preflight confirmed that all existing rows contain values. Fail closed if
+  -- any NULL appears; the ALTER statements below then enforce the invariant.
+  IF EXISTS (SELECT 1 FROM public.shared_decks WHERE author_id IS NULL) THEN
+    RAISE EXCEPTION 'AltCards moderation migration stopped: shared_decks.author_id contains NULL values. Resolve those rows before applying moderation.';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.deck_copies WHERE user_id IS NULL) THEN
+    RAISE EXCEPTION 'AltCards moderation migration stopped: deck_copies.user_id contains NULL values. Resolve those rows before applying moderation.';
+  END IF;
 
   SELECT c.data_type INTO v_data_type
   FROM information_schema.columns AS c
@@ -101,6 +97,13 @@ BEGIN
   END IF;
 END;
 $preflight$;
+
+-- Enforce the ownership constraints only after verifying that existing data
+-- contains no NULL values. Both operations are in this transaction.
+ALTER TABLE public.shared_decks
+  ALTER COLUMN author_id SET NOT NULL;
+ALTER TABLE public.deck_copies
+  ALTER COLUMN user_id SET NOT NULL;
 
 ALTER TABLE public.shared_decks
   ADD COLUMN IF NOT EXISTS moderation_status text NOT NULL DEFAULT 'pending',
@@ -316,6 +319,33 @@ BEGIN
     RAISE EXCEPTION 'A shared deck author cannot be changed.' USING ERRCODE = '42501';
   END IF;
 
+  -- The existing on_deck_copied trigger increments copy_count through a
+  -- nested UPDATE. Permit that counter-only write, but do not let an author
+  -- use a nested write to alter deck content or moderation metadata.
+  IF pg_trigger_depth() > 1
+     AND NEW.copy_count IS DISTINCT FROM OLD.copy_count
+     AND NEW.id IS NOT DISTINCT FROM OLD.id
+     AND NEW.author_id IS NOT DISTINCT FROM OLD.author_id
+     AND NEW.created_at IS NOT DISTINCT FROM OLD.created_at
+     AND NEW.name IS NOT DISTINCT FROM OLD.name
+     AND NEW.lang IS NOT DISTINCT FROM OLD.lang
+     AND NEW.cards::text IS NOT DISTINCT FROM OLD.cards::text
+     AND NEW.moderation_status IS NOT DISTINCT FROM OLD.moderation_status
+     AND NEW.moderation_submitted_at IS NOT DISTINCT FROM OLD.moderation_submitted_at
+     AND NEW.moderated_at IS NOT DISTINCT FROM OLD.moderated_at
+     AND NEW.moderated_by IS NOT DISTINCT FROM OLD.moderated_by
+     AND NEW.moderation_reason IS NOT DISTINCT FROM OLD.moderation_reason THEN
+    RETURN NEW;
+  END IF;
+
+  -- Authors may edit only the public deck content. Technical fields remain
+  -- database-managed; moderators retain their separately authorized path.
+  IF NEW.id IS DISTINCT FROM OLD.id
+     OR NEW.created_at IS DISTINCT FROM OLD.created_at
+     OR NEW.copy_count IS DISTINCT FROM OLD.copy_count THEN
+    RAISE EXCEPTION 'Only a deck title, language, and card content may be edited.' USING ERRCODE = '42501';
+  END IF;
+
   -- Any change to public content invalidates its previous approval. A user
   -- cannot edit an approved deck and keep it publicly visible while bypassing
   -- review. Moderator metadata is always controlled by the server.
@@ -345,7 +375,7 @@ CREATE TRIGGER ugc_shared_decks_moderation_guard
   FOR EACH ROW
   EXECUTE FUNCTION public.ugc_enforce_shared_deck_moderation();
 
-REVOKE ALL ON FUNCTION public.ugc_enforce_shared_deck_moderation() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.ugc_enforce_shared_deck_moderation() FROM PUBLIC, anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.ugc_can_read_shared_deck(
   p_author_id uuid,
@@ -881,6 +911,23 @@ BEGIN
 END;
 $function$;
 
+-- Keep the existing copy counter trigger functional. It runs with elevated
+-- privileges and now uses a fixed search_path plus a schema-qualified target.
+CREATE OR REPLACE FUNCTION public.update_copy_count()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, auth, pg_temp
+AS $function$
+BEGIN
+  UPDATE public.shared_decks
+  SET copy_count = copy_count + 1
+  WHERE id = NEW.deck_id;
+  RETURN NEW;
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.update_copy_count() FROM PUBLIC, anon, authenticated;
+
 -- Restrictive policies narrow any pre-existing permissive policies. We never
 -- remove or rewrite the project's existing policies in this migration.
 ALTER TABLE public.shared_decks ENABLE ROW LEVEL SECURITY;
@@ -902,6 +949,17 @@ CREATE POLICY ugc_shared_decks_owner_select
   FOR SELECT
   TO authenticated
   USING (author_id = auth.uid() OR public.ugc_is_moderator());
+
+-- Authors can update their own deck content; the restrictive guard and
+-- BEFORE trigger still force edits back to pending and block technical fields.
+-- Moderators also need a permissive path for their approved/rejected decisions.
+DROP POLICY IF EXISTS ugc_shared_decks_owner_update ON public.shared_decks;
+CREATE POLICY ugc_shared_decks_owner_update
+  ON public.shared_decks
+  FOR UPDATE
+  TO authenticated
+  USING (author_id = auth.uid() OR public.ugc_is_moderator())
+  WITH CHECK (author_id = auth.uid() OR public.ugc_is_moderator());
 
 DROP POLICY IF EXISTS ugc_shared_decks_insert_guard ON public.shared_decks;
 CREATE POLICY ugc_shared_decks_insert_guard
@@ -967,21 +1025,21 @@ CREATE POLICY ugc_deck_copies_insert_guard
     )
   );
 
-REVOKE ALL ON FUNCTION public.ugc_is_moderator() FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.ugc_can_publish() FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.ugc_can_read_shared_deck(uuid, text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.ugc_report_shared_deck(text, text, text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.ugc_block_user(uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.ugc_unblock_user(uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.ugc_list_blocked_users() FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.ugc_get_moderation_queue() FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.ugc_get_moderation_reports() FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.ugc_get_moderation_actions(integer) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.ugc_moderate_shared_deck(text, text, text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.ugc_mark_report_in_review(uuid, text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.ugc_resolve_deck_report(uuid, text, text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.ugc_suspend_author(uuid, text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.ugc_restore_author(uuid, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.ugc_is_moderator() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.ugc_can_publish() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.ugc_can_read_shared_deck(uuid, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.ugc_report_shared_deck(text, text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.ugc_block_user(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.ugc_unblock_user(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.ugc_list_blocked_users() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.ugc_get_moderation_queue() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.ugc_get_moderation_reports() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.ugc_get_moderation_actions(integer) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.ugc_moderate_shared_deck(text, text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.ugc_mark_report_in_review(uuid, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.ugc_resolve_deck_report(uuid, text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.ugc_suspend_author(uuid, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.ugc_restore_author(uuid, text) FROM PUBLIC, anon, authenticated;
 
 GRANT EXECUTE ON FUNCTION public.ugc_is_moderator() TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ugc_can_read_shared_deck(uuid, text) TO anon, authenticated;
