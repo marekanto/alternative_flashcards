@@ -22,6 +22,14 @@ const deckCopiesHelper = await readFile(
   new URL("../../supabase/migrations/202612050003_ugc_deck_copies_private_visibility_helper.sql", import.meta.url),
   "utf8",
 );
+const publishMigration = await readFile(
+  new URL("../../supabase/migrations/202612050004_ugc_publish_without_manual_approval.sql", import.meta.url),
+  "utf8",
+);
+const publishVerification = await readFile(
+  new URL("./ugc_publish_report_first_verification.sql", import.meta.url),
+  "utf8",
+);
 const docs = await readFile(
   new URL("../../docs/SUPABASE_MODERATION.md", import.meta.url),
   "utf8",
@@ -152,6 +160,61 @@ test("visibility helper is private and no client can invoke the public implement
   assert.match(deckCopiesHelper, /private\.ugc_can_read_shared_deck/);
   assert.match(verification, /private\.ugc_can_read_shared_deck/);
   assert.doesNotMatch(verification, /public\.ugc_can_read_shared_deck/);
+});
+
+
+test("instant publishing migration requires rules acceptance and filters before publication", () => {
+  assert.match(publishMigration, /^--[\s\S]*?\nBEGIN;/);
+  assert.match(publishMigration, /COMMIT;\s*$/);
+  assert.match(publishMigration, /CREATE TABLE public\.ugc_community_acceptances/);
+  assert.match(publishMigration, /ENABLE ROW LEVEL SECURITY/);
+  assert.match(publishMigration, /REVOKE ALL ON TABLE public\.ugc_community_acceptances FROM PUBLIC, anon, authenticated/);
+  assert.match(publishMigration, /FUNCTION public\.ugc_accept_community_rules\(p_policy_version text\)/);
+  assert.match(publishMigration, /p_policy_version IS DISTINCT FROM 'v1\.0-2026-12-05'/);
+  assert.match(publishMigration, /FUNCTION private\.ugc_deck_submission_filter_reason/);
+  assert.match(publishMigration, /unsafe_markup/);
+  assert.match(publishMigration, /explicit_sexual_content/);
+  assert.match(publishMigration, /direct_threat/);
+  assert.match(publishMigration, /FUNCTION public\.ugc_can_publish\(\)[\s\S]*?ugc_community_acceptances/);
+  assert.match(publishMigration, /NEW\.moderation_status := 'approved'/);
+  assert.match(publishMigration, /private\.ugc_deck_submission_filter_reason\(NEW\.name, NEW\.lang, NEW\.cards\)/);
+  assert.match(publishMigration, /ALTER COLUMN moderation_status SET DEFAULT 'approved'/);
+  assert.match(publishMigration, /moderation_status = 'approved'/);
+  assert.match(publishMigration, /REVOKE ALL ON FUNCTION private\.ugc_deck_submission_filter_reason/);
+  assert.doesNotMatch(publishMigration, /UPDATE public\.shared_decks[\s\S]{0,100}SET moderation_status/i);
+});
+
+test("instant publishing verification is disposable and tests user reports/removal", () => {
+  assert.match(publishVerification, /TEST_USER_A_UUID/);
+  assert.match(publishVerification, /TEST_USER_B_UUID/);
+  assert.match(publishVerification, /TEST_USER_C_UUID/);
+  assert.match(publishVerification, /TEST_MODERATOR_UUID/);
+  assert.match(publishVerification, /ugc_accept_community_rules/);
+  assert.match(publishVerification, /moderation_status = 'approved'/);
+  assert.match(publishVerification, /UGC_FILTER_BLOCKED/);
+  assert.match(publishVerification, /ugc_report_shared_deck/);
+  assert.match(publishVerification, /ugc_block_user/);
+  assert.match(publishVerification, /ugc_moderate_shared_deck/);
+  assert.match(publishVerification, /ugc_suspend_author/);
+  assert.match(publishVerification, /ROLLBACK;\s*$/);
+});
+
+test("report-led UI has no approval queue and exposes report removal only to moderators", () => {
+  assert.doesNotMatch(app, /client\.rpc\('ugc_get_moderation_queue'\)/);
+  assert.match(app, /ugc_accept_community_rules/);
+  assert.match(app, /p_policy_version:'v1\.0-2026-12-05'/);
+  assert.match(app, /limited automatic rules-based filter/);
+  assert.match(app, /Other users can report it, and a moderator may remove it later/);
+  assert.match(app, /function renderUgcModeratorPanel\(\)[\s\S]*?moderation\.reports/);
+  assert.match(app, /isPublished \? ugcButton\(t\('moderation\.remove'\)/);
+  assert.match(app, /ugcModerateDeck\(id, 'removed'\)/);
+  assert.doesNotMatch(app, /Deck submitted for review\. It will be public after approval/);
+});
+
+test("runbook records the DSA notice-and-action gap rather than overstating compliance", () => {
+  assert.match(docs, /does not by itself collect all Article 16 DSA notice fields/);
+  assert.match(docs, /new deck is published immediately/);
+  assert.match(docs, /limited server-side rules filter/);
 });
 
 test("deployment docs record live database status and retain release requirements", () => {
