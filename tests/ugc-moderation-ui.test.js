@@ -92,6 +92,12 @@ test("moderation actions show server and network failures instead of claiming su
   assert.match(ui, /loadUgcLibrary\(Sync\.user\.id\)/);
 });
 
+test("a server-side copy denial rolls back the optimistic local deck and cards", () => {
+  assert.match(app, /S\.decks = S\.decks\.filter\(deck => deck\.id !== newDeckId\)/);
+  assert.match(app, /S\.cards = S\.cards\.filter\(card => card\.deck !== newDeckId\)/);
+  assert.match(app, /return t\(\x27library\.copyFailed\x27\) \+ \x27: \x27 \+ e3\.message/);
+});
+
 test("submission messaging does not claim that a pending deck is already public", () => {
   assert.match(app, /Deck submitted for review\. It will be public after approval\./);
   assert.match(app, /Wysłać talię/);
