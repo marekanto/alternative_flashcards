@@ -8,6 +8,8 @@ const config = JSON.parse(
 );
 const bundlePath = new URL("../www/assets/supabase.js", import.meta.url);
 const bundle = await readFile(bundlePath, "utf8");
+const noticeSource = await readFile(new URL("../dsa-notice.html", import.meta.url), "utf8");
+const noticeHtml = await readFile(new URL("../www/dsa-notice.html", import.meta.url), "utf8");
 
 test("Capacitor points to the generated web directory", () => {
   assert.equal(config.webDir, "www");
@@ -25,4 +27,11 @@ test("Supabase bundle is present and exposes the legacy global API", async () =>
   assert.ok(bundleStats.size > 100_000, "Supabase bundle unexpectedly small");
   assert.match(bundle, /supabase/);
   assert.match(bundle, /createClient/);
+});
+
+
+test("Capacitor build includes the standalone DSA notice page without modifying it", () => {
+  assert.equal(noticeHtml, noticeSource);
+  assert.match(noticeHtml, /id="dsa-form"/);
+  assert.match(html, /href="\.\/dsa-notice\.html"/);
 });
