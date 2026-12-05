@@ -14,6 +14,14 @@ const verification = await readFile(
   new URL("./ugc_moderation_verification.sql", import.meta.url),
   "utf8",
 );
+const privateHelper = await readFile(
+  new URL("../../supabase/migrations/202612050002_ugc_private_visibility_helper.sql", import.meta.url),
+  "utf8",
+);
+const deckCopiesHelper = await readFile(
+  new URL("../../supabase/migrations/202612050003_ugc_deck_copies_private_visibility_helper.sql", import.meta.url),
+  "utf8",
+);
 const docs = await readFile(
   new URL("../../docs/SUPABASE_MODERATION.md", import.meta.url),
   "utf8",
@@ -137,8 +145,17 @@ test("verification SQL rolls back its disposable-account changes", () => {
   assert.match(verification, /copy_count = v_copy_count_before \+ 1/);
 });
 
-test("deployment docs do not claim that the production database is already migrated", () => {
-  assert.match(docs, /not applied to the production Supabase project/i);
+test("visibility helper is private and no client can invoke the public implementation", () => {
+  assert.match(privateHelper, /CREATE SCHEMA IF NOT EXISTS private/);
+  assert.match(privateHelper, /REVOKE ALL ON FUNCTION public\\.ugc_can_read_shared_deck\\(uuid, text\\)\\s+FROM PUBLIC, anon, authenticated/);
+  assert.match(privateHelper, /USING \\(private\\.ugc_can_read_shared_deck/);
+  assert.match(deckCopiesHelper, /private\\.ugc_can_read_shared_deck/);
+  assert.match(verification, /private\\.ugc_can_read_shared_deck/);
+  assert.doesNotMatch(verification, /public\\.ugc_can_read_shared_deck/);
+});
+
+test("deployment docs record live database status and retain release requirements", () => {
+  assert.match(docs, /production database foundation deployed and verified/i);
   assert.match(docs, /review its output first/i);
   assert.match(docs, /published developer contact information/i);
 });
