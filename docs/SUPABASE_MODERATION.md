@@ -104,7 +104,7 @@ The migration includes a schema preflight and stops if key existing table/column
 | `ugc_suspend_author(p_user_id, p_reason)` | Globally suspend an author's public contributions | Moderator only; reason required |
 | `ugc_restore_author(p_user_id, p_reason)` | Restore an author's public contributions | Moderator only |
 
-All moderation/private tables are denied direct access to `anon` and `authenticated`; clients use the RPCs. The RLS helper functions are not a substitute for the underlying policies.
+All moderation/private tables are denied direct access to `anon` and `authenticated`; clients use the RPCs. The visibility predicate used by RLS is `private.ugc_can_read_shared_deck` in the non-exposed `private` schema; do not call it as a client-facing RPC. Direct execution of the legacy public-schema implementation is revoked from `anon` and `authenticated`. The RLS helper functions are not a substitute for the underlying policies.
 
 ## Verification checklist
 
