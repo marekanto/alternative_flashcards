@@ -148,15 +148,27 @@ Official references:
 - Auth Audit Logs: https://supabase.com/docs/guides/auth/audit-logs
 - Database Backups: https://supabase.com/docs/guides/platform/backups
 
-### Web3Forms — unresolved public documentation conflict
-The current provider privacy policy (updated 13 July 2026) describes Web3Creative as processor for customer form submissions; lists AWS, Cloudflare and Hetzner infrastructure; says the service operates from India and may process in multiple regions; describes SCC safeguards for EEA transfers; says form submission data may be retained up to three years unless a shorter plan period applies; lists IP/browser/ISP/time/referrer log data; and says IP/email may be sent to CleanTalk and Akismet for spam prevention. Optional integrations (Google Sheets, Telegram, Discord, Slack) are listed as conditional on configuration.
+### Web3Forms — account facts and current contract documents (reviewed 2026-12-05)
+Owner-confirmed account/form facts:
+- Account plan: **Free**; current published pricing lists 250 monthly submissions and one recipient for Free.
+- AltCards form's configured retention: **3 years**. The Free dashboard's **30-day submission history** is a separate visibility limit, not the underlying retention. The current published DPA describes a physical three-year time-to-live for submission data.
+- The configured recipient matches the owner's already-approved privacy/support mailbox. The exact address is intentionally omitted from this public repository draft until the final policy is ready for publication.
+- The owner sees **no optional integrations/plugins enabled** in the reviewed form panel. This only rules out those owner-enabled features in that panel; it does not rule out Web3Forms' own authorised sub-processors or provider-side spam/security processing.
 
-The owner inspected the AltCards form and confirmed: **Free plan**, **three-year form data-retention setting**, a recipient matching the already-approved privacy/support mailbox, and no plugins/integrations visible in the reviewed panel. The exact recipient address is intentionally omitted from this public repository draft until the policy is ready for publication. The Free plan's 30-day dashboard history is distinct from the separately configured three-year retention setting. The owner-visible absence of integrations does not prove that provider-side spam screening or subprocessors are absent: Web3Forms' current privacy policy separately describes possible IP/email disclosure to CleanTalk/Akismet. Still unverified: allowed-domain restrictions, the exact DPA/processor terms applicable to this account, provider-side spam processing and the actual deletion workflow. Do not claim that no provider-side subprocessors are involved.
+Current public legal documents (both updated 13 July 2026):
+- Web3Forms Terms say that, where a customer processes third-party personal data through the service, the DPA is incorporated into the Terms by reference and applies automatically. The DPA describes electronic acceptance (including continuing to use the service after it has been presented) and states that Web3Creative acts as processor and the customer as controller for form-submission personal data. Verify that the current DPA was presented/accepted for the actual AltCards account; do not describe an unsigned, unpresented document as definitively accepted without checking the account history.
+- The DPA lists authorised sub-processors: AWS (cloud/queue/database/storage/email delivery), Cloudflare (CDN/DNS/edge security/WAF), Hetzner (application infrastructure, EU locations listed as Germany/Finland), CleanTalk and Automattic/Akismet (spam filtering; submitter IP and email), SparrowDesk (support helpdesk), Microsoft Clarity (product analytics/session replay, potentially on-screen interaction data), and Web3Creative's self-hosted Web3Analytics/Umami. The list is an authorised provider list; it does not prove that every party receives every AltCards submission field. The owner-enabled Google Sheets/Telegram/Discord/Slack integrations are not visible as enabled on the AltCards form.
+- The key unresolved privacy question is whether Microsoft Clarity, SparrowDesk or Web3Analytics actually receive data from an AltCards submission or see the AltCards page/form, versus processing only Web3Forms' own platform/support usage. The DPA wording lists them among authorised sub-processors but does not explain the exact per-customer data route. Obtain written clarification from Web3Forms before making a precise recipient statement or claiming they do not receive end-user data.
+- Web3Forms says it operates from India; the DPA permits processing/transfers to jurisdictions outside the customer's own and incorporates EU SCCs for applicable EEA transfers. Its privacy policy also lists multi-region AWS/Cloudflare/Hetzner infrastructure and possible global/US spam screening.
+- The DPA states breach notification to the customer within 72 hours after awareness, and deletion/return of customer data within 90 days after termination/expiry, subject to routine backup cycles. This is not the normal form retention period; the current form's configured submission TTL is three years.
+- Still unverified for the actual account: domain restrictions/allowed-domain controls, current DPA presentation/acceptance, actual execution of the listed sub-processors against AltCards submissions, precise data fields exposed to Clarity/SparrowDesk/Umami, and the practical deletion/export workflow.
 
 References:
-- https://web3forms.com/privacy
-- https://web3forms.com/pricing
-- https://docs.web3forms.com/getting-started/faq
+- Terms (DPA incorporated by reference): https://web3forms.com/terms
+- DPA (Version 1.0, 13 July 2026): https://web3forms.com/dpa
+- Privacy Policy (13 July 2026): https://web3forms.com/privacy
+- Pricing (Free limits and history/retention distinction): https://web3forms.com/pricing
+- Older FAQ with contradictory legacy statements: https://docs.web3forms.com/getting-started/faq
 
 ### Wikimedia Commons
 Wikimedia's current policy says that request metadata may include IP address, browser/device details and other access information; its general policy says most personal information is deleted, aggregated or de-identified after 90 days, with exceptions and category-specific schedules. The privacy policy does not prove that the exact query string sent by AltCards' API search is retained for 90 days. Treat the query string as data transmitted to Wikimedia, and verify any request-specific logging if necessary.
