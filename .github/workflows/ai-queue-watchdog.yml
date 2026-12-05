@@ -1,0 +1,67 @@
+name: AltCards Cloud Queue Watchdog
+
+# Runs entirely on GitHub-hosted runners. No local Mac/OpenWebUI process is required.
+# It recovers a dormant queue after interrupted runs, but never overrides a blocked
+# issue, an active worker, or an open PR that may still be under review.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: altcards-ai-queue-watchdog
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  dispatch-next:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Recover and dispatch the next queued issue
+        env:
+          GH_TOKEN: ${{ secrets.ALT_CARDS_AUTOMATION_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          # Do not start a second task while a PR is awaiting CI, review or merge.
+          OPEN_PRS=$(gh pr list --repo "$GH_REPO" --state open --limit 100 --json number --jq 'length')
+          if [ "$OPEN_PRS" -gt 0 ]; then
+            echo "Queue paused: $OPEN_PRS open PR(s) require completion first."
+            exit 0
+          fi
+
+          BLOCKED=$(gh issue list --repo "$GH_REPO" --state open --label ai-blocked \
+            --limit 100 --json number --jq '.[0].number // empty')
+          if [ -n "$BLOCKED" ]; then
+            echo "Queue paused by blocked issue #$BLOCKED. Human decision is required."
+            exit 0
+          fi
+
+          ACTIVE=$(gh issue list --repo "$GH_REPO" --state open --label ai-task \
+            --limit 100 --json number --jq '.[0].number // empty')
+          if [ -n "$ACTIVE" ]; then
+            echo "Issue #$ACTIVE already owns the worker. Nothing to dispatch."
+            exit 0
+          fi
+
+          NEXT=$(gh issue list --repo "$GH_REPO" --state open --label ai-queue \
+            --limit 100 --json number,labels \
+            --jq '[.[] | select([.labels[].name] | index("ai-task") == null)] | sort_by(.number) | .[0].number // empty')
+
+          if [ -z "$NEXT" ]; then
+            echo "Queue empty. No action required."
+            exit 0
+          fi
+
+          echo "Dispatching queued issue #$NEXT."
+          gh issue edit "$NEXT" --repo "$GH_REPO" --add-label ai-task --remove-label ai-queue
+          echo "Issue #$NEXT promoted. The existing AI Issue Handler now owns execution."
