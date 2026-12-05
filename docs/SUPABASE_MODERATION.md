@@ -68,7 +68,7 @@ The base migration includes a schema preflight and stops if key existing table/c
 
 ## Deployment sequence
 
-1. Open the Supabase project used by AltCards and run `supabase/preflight/ugc_moderation_preflight.sql` in the SQL Editor.
+1. Open the Supabase project used by AltCards and run `supabase/preflight/ugc_moderation_preflight.sql` in the SQL Editor. Review its output first; do not proceed if the live schema or row counts differ from the documented assumptions.
 2. Save/review the schema, RLS policies, foreign keys and row counts. Confirm `shared_decks.author_id`, `deck_copies.user_id` and `profiles.id` are UUIDs; confirm the fields referenced by the app exist. The live schema may currently allow NULL in the two ownership columns: verify their NULL counts are zero. The migration checks this again inside its transaction and then applies `NOT NULL`. Stop if any NULL is found or moderation columns/tables already exist.
 3. Review the migration SQL. Do not apply it if the preflight differs from the assumptions or an existing policy has an unexpected effect. The migration is not self-authorizing and has not been run against the production database from this repository.
 4. Production deployment completed on 2026-12-05: the base migration and the two follow-up private-helper migrations listed above were applied. For a fresh project, apply all three in filename order after the preflight.
