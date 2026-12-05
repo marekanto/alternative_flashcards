@@ -198,7 +198,7 @@ Reports and moderation data are accessed through server-controlled Supabase func
 ### Feedback and support
 When a user deliberately submits feedback, the form sends the message and the signed-in user's email address to Web3Forms. If the user is signed out, it sends the literal value “Anonim”. The message may contain personal data if the user includes it. Do not send passwords, payment data or confidential information.
 
-The current form is technically handled by Web3Forms. Before publication, confirm account settings, recipient, allowed domains, contractual role, subprocessors, data locations/transfers and message retention/deletion terms.
+The form is technically handled by Web3Forms. A production test on 5 December 2026 confirmed that a message submitted from the live GitHub Pages app reached the configured recipient. The owner confirmed the Free plan and a three-year form-retention setting; the 30-day dashboard history is a separate visibility limit. `Restrict to Domain` is Pro-only and is not required for the currently working GitHub Pages flow. Before publication, verify whether the DPA was presented/accepted for this account and the practical submission export/deletion procedure.
 
 ## 3. User-triggered third-party features
 
@@ -346,7 +346,7 @@ Los informes y los datos de moderación se consultan mediante funciones de Supab
 ### Comentarios y contacto
 Cuando un usuario envía voluntariamente un comentario, el formulario transmite el mensaje y el correo electrónico del usuario autenticado a Web3Forms. Si no tiene sesión iniciada, transmite el texto literal “Anonim”. El mensaje puede contener datos personales si el usuario los incluye. No envíes contraseñas, datos de pago ni información confidencial.
 
-El formulario está gestionado técnicamente por Web3Forms. Antes de publicar deben confirmarse los ajustes de la cuenta, el destinatario, los dominios permitidos, la función contractual del proveedor, los subencargados, las ubicaciones/transferencias y las condiciones de conservación y eliminación.
+El formulario está gestionado técnicamente por Web3Forms. Una prueba de producción del 5 de diciembre de 2026 confirmó que un mensaje enviado desde la aplicación publicada en GitHub Pages llegó al destinatario configurado. El titular confirmó el plan Free y una retención de tres años; el historial de 30 días del panel es un límite de visibilidad distinto. `Restrict to Domain` solo está disponible en Pro y no es necesario para el flujo actual de GitHub Pages. Antes de publicar, confirma si el DPA se presentó y aceptó para esta cuenta y el procedimiento práctico de exportación/eliminación de envíos.
 
 ## 3. Funciones de terceros iniciadas por el usuario
 
