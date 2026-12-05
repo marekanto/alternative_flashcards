@@ -1,6 +1,6 @@
 # Supabase UGC moderation — deployment and operations
 
-**Status:** production database foundation deployed and verified on 2026-12-05; the moderation UI is still pending in Issue #132  
+**Status:** production database foundation and in-app moderation UI deployed to main on 2026-12-05; contact and operational response process still pending  
 **Migrations:** `supabase/migrations/202612050001_ugc_moderation.sql`, `supabase/migrations/202612050002_ugc_private_visibility_helper.sql`, `supabase/migrations/202612050003_ugc_deck_copies_private_visibility_helper.sql`  
 **Preflight:** `supabase/preflight/ugc_moderation_preflight.sql`  
 **Owner decision:** retain the public shared-deck library and require moderator approval before publication.
@@ -28,7 +28,7 @@ A transactional live smoke test passed for:
 
 All smoke-test fixtures were run inside a transaction ending in `ROLLBACK`; test accounts, decks, reports, blocks, copies, suspensions and audit rows were not persisted. Production data remains at 50 shared decks, 8 copies and 4 profiles. All 50 existing decks are now `pending` and require manual review before public visibility.
 
-**Important product status:** the database protections are active, but the client moderation UI has not yet been implemented. Until Issue #132 is delivered, ordinary users cannot see/copy pending shared decks and the owner must not treat the public library moderation workflow as complete. Do not claim App Store UGC readiness until reporting/blocking/queue UI, a published contact and an operational response process are in place.
+**Current product status (2026-12-05):** the database protections and in-app moderation UI are on `main` after PR #139; full CI runs #143 and #144 passed. Ordinary users see only approved public decks; pending/rejected/removed submissions are separated from the public catalogue. This does not complete App Store UGC readiness: production account/device verification, a published verified contact and an operational report-response process are still required. All 50 pre-existing decks were moved to `pending`; review them manually before treating the public library as populated.
 
 ## Moderation policy
 
