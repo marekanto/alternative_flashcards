@@ -1,0 +1,97 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const app = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const start = app.indexOf("// ============ LIBRARY & UGC MODERATION ============");
+const end = app.indexOf("// ============ STATS ============", start);
+assert.notEqual(start, -1, "moderation UI section must exist");
+assert.notEqual(end, -1, "moderation UI section must have a closing boundary");
+const ui = app.slice(start, end);
+
+test("public library explicitly lists approved decks only", () => {
+  assert.match(ui, /from\('shared_decks'\)[\s\S]*?\.eq\('moderation_status', 'approved'\)/);
+  assert.match(ui, /from\('shared_decks'\)[\s\S]*?\.eq\('author_id', userId\)/);
+  assert.match(ui, /function renderUgcSubmissions\(\)/);
+  assert.match(ui, /moderation\.status\.pending/);
+  assert.match(ui, /moderation\.status\.rejected/);
+  assert.match(ui, /moderation\.reasonForDecision/);
+});
+
+test("users can report decks and manage reciprocal creator blocks through server RPCs", () => {
+  for (const rpc of [
+    "ugc_report_shared_deck",
+    "ugc_block_user",
+    "ugc_unblock_user",
+    "ugc_list_blocked_users",
+  ]) {
+    assert.ok(app.includes("'" + rpc + "'") || app.includes("rpc('" + rpc + "'"), "missing " + rpc);
+  }
+  assert.match(ui, /p_deck_id:\s*String\(deckId\)/);
+  assert.match(ui, /p_blocked_user_id:\s*userId/);
+  assert.match(ui, /data-lib-report/);
+  assert.match(ui, /data-lib-block/);
+  assert.match(ui, /data-lib-unblock/);
+  assert.match(ui, /catch \(error\)[\s\S]*?ugc-report-error/);
+});
+
+test("moderator access and all moderation actions are server-authorized", () => {
+  assert.match(ui, /client\.rpc\('ugc_is_moderator'\)/);
+  assert.match(ui, /_libIsModerator = !moderatorResult\.error && moderatorResult\.data === true/);
+  for (const rpc of [
+    "ugc_get_moderation_queue",
+    "ugc_get_moderation_reports",
+    "ugc_get_moderation_actions",
+    "ugc_moderate_shared_deck",
+    "ugc_mark_report_in_review",
+    "ugc_resolve_deck_report",
+    "ugc_suspend_author",
+    "ugc_restore_author",
+  ]) {
+    assert.ok(app.includes("'" + rpc + "'") || app.includes("rpc('" + rpc + "'"), "missing " + rpc);
+  }
+  assert.match(ui, /p_action:action/);
+  assert.match(ui, /p_resolution:resolution/);
+  assert.match(ui, /p_user_id:userId/);
+  assert.match(ui, /data-ugc-mod/);
+});
+
+test("all newly introduced moderation labels include Polish, English and Spanish", () => {
+  for (const key of [
+    "moderation.mySubmissions",
+    "moderation.reportTitle",
+    "moderation.reportSent",
+    "moderation.guidelines",
+    "moderation.moderator",
+    "moderation.approve",
+    "moderation.suspend",
+    "moderation.restore",
+    "moderation.status.pending",
+    "moderation.status.approved",
+    "moderation.status.rejected",
+    "moderation.status.removed",
+  ]) {
+    const entry = app.split("\n").find(line => line.includes("'" + key + "':"));
+    assert.ok(entry && entry.includes("pl:'") && entry.includes("en:'") && entry.includes("es:'"), key + " must have pl/en/es text");
+  }
+});
+
+test("user-generated content is escaped before it is inserted into moderation UI", () => {
+  assert.match(ui, /esc\(deck\.name/);
+  assert.match(ui, /esc\(card\.front/);
+  assert.match(ui, /esc\(report\.details/);
+  assert.match(ui, /esc\(action\.reason/);
+});
+
+test("moderation actions show server and network failures instead of claiming success", () => {
+  assert.match(ui, /if \(error\) \{/);
+  assert.match(ui, /toast\(t\('moderation\.error'\)/);
+  assert.match(ui, /modal\.querySelector\('#ugc-report-error'\)\.textContent/);
+  assert.match(ui, /button\.disabled = false/);
+  assert.match(ui, /loadUgcLibrary\(Sync\.user\.id\)/);
+});
+
+test("submission messaging does not claim that a pending deck is already public", () => {
+  assert.match(app, /Deck submitted for review\. It will be public after approval\./);
+  assert.match(app, /Wysłać talię/);
+});
