@@ -100,7 +100,8 @@ Apple's third-party SDK requirements explicitly list Capacitor as an SDK that re
 ## 7. Open verification and owner decisions
 
 ### Required before publication
-- [x] Owner confirmed the controller's Polish sole-proprietorship identity and supplied/approved the business address and privacy contact privately. Insert those values into the final public policy immediately before publication; they are intentionally omitted from this internal repository draft. Verify that the contact channel is monitored and has an operational response owner.
+- [x] Owner confirmed the controller's Polish sole-proprietorship identity and supplied/approved the business address and privacy contact privately. Insert those values into the final public policy immediately before publication; they are intentionally omitted from this internal repository draft.
+- [ ] Verify that the contact channel is actively monitored and has a named operational response owner before public release.
 - [ ] DPO status/contact (if applicable).
 - [ ] Legal basis by purpose; legitimate-interest assessment where relevant.
 - [ ] Supabase dashboard review: confirm whether custom SMTP is configured, email confirmation/recovery settings and templates, Auth log storage options, and any project-specific overrides. Region, organization Free plan, documented log/backup features, current DPA terms and the October 2026 subprocessor list have now been inspected; do not treat those as still wholly unknown. Confirm the DPA's applicability to the owner's account/terms and decide whether to subscribe to subprocessor-list update notices.
