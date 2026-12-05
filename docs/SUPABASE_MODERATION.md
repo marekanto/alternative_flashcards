@@ -169,7 +169,7 @@ The connected organization currently uses the Supabase Free plan. Free plan proj
 
 ## Dedicated formal notice page — implementation prepared, verification pending
 
-A standalone public electronic-notice page, `dsa-notice.html`, has been added in the current implementation branch. The app links to it from the always-available feedback/contact dialog, so a person can open it without signing in. The mobile build also copies the page into the Capacitor web assets.
+A standalone public electronic-notice page, `dsa-notice.html`, is implemented in source. The app links to it from the always-available feedback/contact dialog, so a person can open it without signing in. The mobile build also copies the page into the Capacitor web assets.
 
 The form requests:
 - exact electronic location (URL or deck identifier);
