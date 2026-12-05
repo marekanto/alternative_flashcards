@@ -727,7 +727,7 @@ Sync = {
       this.profile=cached;
       this.profileOffline=true;
     }else{
-      const {data:prof,error:profileError} = await this.client.from('profiles').select('*').eq('id',this.user.id).maybeSingle();
+      const {data:prof,error:profileError} = await this.client.from('profiles').select('id,nickname').eq('id',this.user.id).maybeSingle();
       if(profileError){
         const message=String(profileError.message||profileError);
         const offline=/failed to fetch|network|offline|load failed|connection|timed out/i.test(message);
