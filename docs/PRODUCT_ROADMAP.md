@@ -129,7 +129,7 @@ The detailed implementation work is tracked in #121–#124. This audit did not a
 - Do not tag or submit an RC, and do not start promotion experiments, until release-blocking checks pass and the owner approves the RC.
 - No new learning features unless required to fix a verified release blocker.
 
-### P1 — App Store privacy and user-generated content compliance (active; Issues #130–#135)
+### P1 — App Store privacy and user-generated content compliance (active; Issues #130–#135, #141)
 
 The owner selected **full moderation**, not disabling the public library. Public shared decks remain a product feature, but publication must be controlled server-side. This work is part of release readiness #124 and is a prerequisite to App Store submission.
 
@@ -151,9 +151,10 @@ The owner selected **full moderation**, not disabling the public library. Public
 2. **#131 — Moderation database foundation (code merged and live deployment complete).** The migration adds moderation state, RLS/RPCs, preflight, SQL verification and deployment/rollback instructions. Production deployment and moderator bootstrap completed on 2026-12-05. Two follow-up migrations moved the visibility helper behind the non-exposed `private` schema and routed the deck-copy guard through it. Runtime and transactional smoke checks passed; all 50 existing decks remain preserved as `pending`, with 8 copies and 4 profiles intact.
 3. **#136 — Apply and verify moderation in Supabase (completed 2026-12-05).** The live migration, moderator grant, runtime authorization checks and transactional smoke tests passed. The deployment gate is complete; #132 can proceed.
 4. **#132 — Moderation UI (merged in PR #139).** The shared `index.html` implements the approved-only public catalogue, author submission statuses, reporting, reciprocal block/unblock, community rules/support entry point and moderator queue/report/audit actions via the #131 server RPCs. UI contract tests and full CI runs #143/#144 passed. Production user-account UI verification and physical-device regression remain release checks. A client-side moderator flag is never authorization.
-5. **#133 — Privacy and community documents.** Prepare the privacy-policy page/draft, community rules, in-app links and App Store privacy-label inventory. Unknown controller/contact/provider facts remain marked as owner inputs until verified.
-6. **#134 — Account lifecycle.** Implement and verify password recovery, email confirmation/deep links and complete account deletion using disposable test accounts. Preserve the owner's existing account and its data.
-7. **#135 — Wikimedia attribution.** Store and display file-specific author/credit, source and license metadata from Commons extmetadata. Preserve compatibility with cards containing only the legacy `imageUrl`.
+5. **#133 — Privacy and community documents.** Draft privacy policy, community rules and App Store data inventory are merged in PR #140 as internal documents. Keep #133 open until publisher identity/contact, legal bases, actual provider/account settings and retention, final AI-bridge verification, age-rating assessment and publication details are resolved. Do not publish the drafts yet.
+6. **#141 — Restrict public profile reads.** Reduce profile table access to the minimum needed for own profile, visible shared-deck authors and leaderboard; remove unnecessary bulk enumeration/created_at exposure with RLS/column grants or a narrowly scoped RPC. Add contract tests and preserve UI behavior.
+7. **#134 — Account lifecycle.** Implement and verify password recovery, email confirmation/deep links and complete account deletion using disposable test accounts. Preserve the owner's existing account and its data.
+8. **#135 — Wikimedia attribution.** Store and display file-specific author/credit, source and license metadata from Commons extmetadata. Preserve compatibility with cards containing only the legacy imageUrl.
 
 #### Moderation release gates
 
@@ -201,7 +202,8 @@ Only after Android and iOS release criteria are met:
 | #131 | Server-side UGC moderation schema/RLS/RPCs | Code merged; production database deployed and smoke-tested | Base migration plus two security-hardening migrations are live; 50 existing decks are pending review. |
 | #132 | In-app report/block/moderator workflows | Merged in PR #139; CI passed | Approved-only catalogue, author submission statuses, report/block flows, moderator queue/actions, PL/EN/ES labels and UI contract tests are on main. Physical-device and test-account verification remain in #124. |
 | #136 | Apply and verify UGC moderation migration in Supabase | Completed 2026-12-05 | Live preflight, migration apply, moderator grant, authorization checks and transactional smoke tests passed. |
-| #133 | Privacy policy, community rules and App Store data disclosures | Drafts prepared in PR #140; owner/provider inputs open | Trilingual privacy policy and community rules drafts plus a source-based App Store disclosure worksheet. Do not publish until controller/contact, legal bases, provider terms/retention, profile access and AI bridge are resolved. |
+| #133 | Privacy policy, community rules and App Store data disclosures | Drafts merged in PR #140; owner/provider inputs open | Internal trilingual drafts and source-based App Store inventory. Not publishable until controller/contact, legal bases, provider settings/retention and AI-bridge facts are verified. |
+| #141 | Restrict public profile reads | Queued release/privacy gate | Current profiles SELECT is unconditional and anon/authenticated have SELECT grants; ID, nickname and created_at can be enumerated. Narrow access with contract tests before public release. |
 | #134 | Authentication recovery and account deletion | Queued | Supabase email/deep-link flow and disposable-account deletion verification. |
 | #135 | Wikimedia Commons attribution metadata | Queued | File-level author/source/license information, preserved offline with each card. |
 
@@ -222,6 +224,7 @@ Issue links:
 - https://github.com/marekanto/alternative_flashcards/issues/131
 - https://github.com/marekanto/alternative_flashcards/issues/132
 - https://github.com/marekanto/alternative_flashcards/issues/133
+- https://github.com/marekanto/alternative_flashcards/issues/141
 - https://github.com/marekanto/alternative_flashcards/issues/134
 - https://github.com/marekanto/alternative_flashcards/issues/135
 - https://github.com/marekanto/alternative_flashcards/issues/136
