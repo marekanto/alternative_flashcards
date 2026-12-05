@@ -270,7 +270,7 @@ BEGIN
     jsonb_build_object('sub', '<TEST_USER_B_UUID>', 'role', 'authenticated')::text,
     true
   );
-  IF public.ugc_can_read_shared_deck('<TEST_USER_A_UUID>'::uuid, 'approved') THEN
+  IF private.ugc_can_read_shared_deck('<TEST_USER_A_UUID>'::uuid, 'approved') THEN
     RAISE EXCEPTION 'A blocked user must not see the blocker's public decks.';
   END IF;
   PERFORM set_config('request.jwt.claim.sub', '<TEST_USER_A_UUID>', true);
