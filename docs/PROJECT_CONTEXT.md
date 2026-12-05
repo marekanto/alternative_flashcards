@@ -59,3 +59,10 @@ The canonical phased plan and current GitHub backlog are in `docs/PRODUCT_ROADMA
 
 Do not reimplement features already present in `index.html`. The roadmap records the 2026-12-04 implementation baseline and the status/root cause of the failed #99 automation attempt; agents must re-check current `main` and GitHub Issue state before acting.
 
+
+
+### Supabase Auth production settings (owner-confirmed, 5 Dec 2026)
+- `Custom SMTP` is OFF; the owner reports that the built-in Supabase email service is used. Supabase currently restricts this built-in mailer to pre-authorized organization team addresses, 2 messages/hour per project and best-effort delivery without an SLA. Do not rely on it for end-user recovery emails.
+- `Confirm email` is OFF; signup does not verify control of the supplied email address. The `Reset Password` template is default. No Auth settings were changed during the review.
+- Auth Audit Log writes to Postgres are OFF; external Auth Audit Logs remain a separate storage path.
+- Hosted Auth URL configuration currently has `Site URL = http://localhost:3000` and no `Redirect URLs`. Keep these values unchanged until #134 implements and tests browser and native recovery callbacks, then configure the minimum required allowlist.
