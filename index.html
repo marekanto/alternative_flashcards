@@ -1525,7 +1525,7 @@ function vLibrary(v) {
     '<div id="lib-groups"><p class="mu">' + esc(t('library.loading')) + '</p></div>' +
     '<section class="ugc-panel"><h3>' + esc(t('moderation.mySubmissions')) + '</h3><div id="lib-submissions"><p class="mu">' + esc(t('library.loading')) + '</p></div></section>' +
     '<section class="ugc-panel"><h3>' + esc(t('moderation.blockedUsers')) + '</h3><div id="lib-blocked"><p class="mu">' + esc(t('library.loading')) + '</p></div></section>' +
-    '<section id="lib-moderator" class="ugc-panel" hidden></section>' +
+    '<p id="lib-moderator-status" class="ugc-muted" role="status" hidden></p><section id="lib-moderator" class="ugc-panel" hidden></section>' +
     '<section class="c ugc-panel"><h3 style="margin-top:0">' + esc(t('moderation.guidelines')) + '</h3>' +
       '<p class="mu" style="white-space:pre-line">' + esc(t('moderation.rulesText')) + '</p>' +
       '<button type="button" class="s" style="width:100%" id="ugc-support">' + esc(t('moderation.support')) + '</button></section>';
@@ -1698,11 +1698,16 @@ function ugcActiveSuspensions() {
 function renderUgcModeratorPanel() {
   const host = $('#lib-moderator');
   if (!host) return;
+  const roleStatus = $('#lib-moderator-status');
   if (!_libIsModerator) {
     host.hidden = true;
-    if (_libModeratorError) host.innerHTML = '<div class="c"><p class="mu">' + esc(t('moderation.roleError')) + '</p></div>';
+    if (roleStatus) {
+      roleStatus.hidden = !_libModeratorError;
+      roleStatus.textContent = _libModeratorError ? t('moderation.roleError') : '';
+    }
     return;
   }
+  if (roleStatus) roleStatus.hidden = true;
   host.hidden = false;
   const suspensions = ugcActiveSuspensions();
   const queueHtml = _modErrors.queue
@@ -1840,16 +1845,17 @@ async function ugcReportDeck(deckId) {
     button.disabled = true;
     const reason = modal.querySelector('#ugc-report-reason').value;
     const details = modal.querySelector('#ugc-report-details').value.trim();
-    const {error} = await Sync.client.rpc('ugc_report_shared_deck', {
-      p_deck_id: String(deckId), p_reason: reason, p_details: details || null
-    });
-    if (error) {
-      modal.querySelector('#ugc-report-error').textContent = error.message || t('moderation.error');
+    try {
+      const {error} = await Sync.client.rpc('ugc_report_shared_deck', {
+        p_deck_id: String(deckId), p_reason: reason, p_details: details || null
+      });
+      if (error) throw error;
+      modal.remove();
+      toast(t('moderation.reportSent'));
+    } catch (error) {
+      modal.querySelector('#ugc-report-error').textContent = error?.message || t('moderation.error');
       button.disabled = false;
-      return;
     }
-    modal.remove();
-    toast(t('moderation.reportSent'));
   });
   modal.querySelector('#ugc-report-reason').focus();
 }
