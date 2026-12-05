@@ -237,6 +237,7 @@ DECLARE
   v_count bigint;
   v_report_id uuid;
   v_deck_id_type regtype;
+  v_copy_count_before integer;
 BEGIN
   SELECT a.atttypid::regtype INTO v_deck_id_type
   FROM pg_attribute AS a
@@ -307,6 +308,10 @@ BEGIN
   END IF;
 
   PERFORM public.ugc_unblock_user('<TEST_USER_B_UUID>'::uuid);
+  SELECT copy_count INTO v_copy_count_before
+  FROM public.shared_decks
+  WHERE id::text = current_setting('altcards.test_deck_id');
+
   SELECT count(*) INTO v_count
   FROM public.shared_decks
   WHERE id::text = current_setting('altcards.test_deck_id');
@@ -321,6 +326,13 @@ BEGIN
   GET DIAGNOSTICS v_count = ROW_COUNT;
   IF v_count <> 1 THEN
     RAISE EXCEPTION 'An unblocked approved deck should allow a copy relationship.';
+  END IF;
+  SELECT count(*) INTO v_count
+  FROM public.shared_decks
+  WHERE id::text = current_setting('altcards.test_deck_id')
+    AND copy_count = v_copy_count_before + 1;
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'Copy counter trigger did not increment copy_count after copying an approved deck.';
   END IF;
   DELETE FROM public.deck_copies
   WHERE user_id = auth.uid()
