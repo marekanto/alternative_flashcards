@@ -32,9 +32,10 @@ The repository cannot supply the actual publisher identity or support email. Tho
 - Adds `moderation_status`, `moderation_submitted_at`, `moderated_at`, `moderated_by` and `moderation_reason` to `public.shared_decks`.
 - Creates private tables for moderator roles, user blocks, deck reports, author suspensions and moderation-action history.
 - Uses SECURITY DEFINER RPCs with a fixed search path for user and moderator actions.
-- Adds **restrictive** RLS guards to narrow existing shared-deck reads/inserts/updates/deletes and deck-copy reads/inserts. It also adds one narrowly scoped permissive SELECT policy for authenticated authors/moderators so authors can see their own pending/rejected status even if the existing public read policy only exposes approved decks. It does not drop or replace the project's existing policies.
+- Adds **restrictive** RLS guards to narrow existing shared-deck reads/inserts/updates/deletes and deck-copy reads/inserts. It also adds narrowly scoped permissive SELECT and UPDATE policies for authenticated authors/moderators. Authors can see their own pending/rejected status and edit only their own deck content; the policies do not replace the project's existing policies.
 - Restricts public reads to approved, non-suspended creators; applies per-viewer blocks; lets authors see their own submissions and moderators see the moderation queue.
-- A database trigger prevents authors from forging moderator fields or self-approving. Editing the name, language or card payload of an approved deck automatically returns it to `pending` for another review.
+- A database trigger prevents authors from forging moderator fields or self-approving. Editing the name, language or card payload of an approved deck automatically returns it to `pending` for another review. Authors cannot change technical fields such as the deck ID, creation timestamp or copy counter.
+- The existing `on_deck_copied` trigger remains responsible for incrementing `copy_count`; the migration hardens its function search path and explicitly permits only this nested counter-only update through the moderation guard.
 - A server-side copy guard allows copy relationships only for approved content owned by another user and visible to the current viewer; authors cannot copy their own pending submissions.
 - Prevents direct API clients from setting a new shared deck to `approved`.
 
@@ -43,7 +44,7 @@ The migration includes a schema preflight and stops if key existing table/column
 ## Deployment sequence
 
 1. Open the Supabase project used by AltCards and run `supabase/preflight/ugc_moderation_preflight.sql` in the SQL Editor.
-2. Save/review the schema, RLS policies, foreign keys and row counts. Confirm `shared_decks.author_id`, `deck_copies.user_id` and `profiles.id` are UUIDs; confirm the fields referenced by the app exist. Confirm those ownership columns are NOT NULL and no moderation columns/tables from this migration already exist.
+2. Save/review the schema, RLS policies, foreign keys and row counts. Confirm `shared_decks.author_id`, `deck_copies.user_id` and `profiles.id` are UUIDs; confirm the fields referenced by the app exist. The live schema may currently allow NULL in the two ownership columns: verify their NULL counts are zero. The migration checks this again inside its transaction and then applies `NOT NULL`. Stop if any NULL is found or moderation columns/tables already exist.
 3. Review the migration SQL. Do not apply it if the preflight differs from the assumptions or an existing policy has an unexpected effect. The migration is not self-authorizing and has not been run against the production database from this repository.
 4. Apply `supabase/migrations/202612050001_ugc_moderation.sql` once, in a maintenance window. It runs in a transaction.
 5. In Supabase Dashboard → Authentication → Users, copy the owner account's UUID. Grant the moderator role in the SQL Editor:
@@ -94,9 +95,10 @@ Use only disposable test decks and three disposable non-moderator accounts (A/B/
 8. User A blocks User B. B's approved decks disappear for A, A's approved decks disappear for B, and neither can create a `deck_copies` row for the other's deck. The same deck remains visible to User C. Unblocking restores visibility for both.
 9. The moderator suspends User B. B cannot create public submissions and all B's public decks are hidden from A and C. Restoring B makes approved decks visible again.
 10. Existing rows are all present, their card JSON is unchanged, and each starts as pending. The moderator reviews and approves only appropriate rows.
-11. A deck removed by moderation remains in the database with `moderation_status = 'removed'`; its content is no longer public.
-12. The moderator can read the audit history; ordinary users cannot read moderation tables or call moderator-only RPCs.
-13. RLS and RPC tests are repeated after any Supabase policy changes. Retain the preflight output and test result with the deployment record.
+11. Copying an approved deck increments the existing `copy_count` through the `on_deck_copied` trigger; the moderation guard must not block that database-managed counter update.
+12. A deck removed by moderation remains in the database with `moderation_status = 'removed'`; its content is no longer public.
+13. The moderator can read the audit history; ordinary users cannot read moderation tables or call moderator-only RPCs.
+14. RLS and RPC tests are repeated after any Supabase policy changes. Retain the preflight output and test result with the deployment record.
 
 ## Account deletion and moderation records
 
