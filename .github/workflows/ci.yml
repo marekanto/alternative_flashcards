@@ -100,6 +100,8 @@ jobs:
         run: node tests/sql/profile_access_contract.test.js
       - name: Test UGC moderation UI contract
         run: node tests/ugc-moderation-ui.test.js
+      - name: Test DSA formal notice form contract
+        run: node tests/dsa-notice.test.js
 
       - name: Compile Python sources
         run: python -B -m py_compile agent/*.py tests/*.py
