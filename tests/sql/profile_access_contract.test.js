@@ -46,8 +46,11 @@ test("verification checklist covers owner, visible authors, blocks and unrelated
     "authenticated",
     "created_at",
     "profiles_select_visible_deck_authors",
-    "approved shared-deck authors",
+    "approved public deck",
     "reciprocal block",
+    "own pending submission",
+    "own rejected submission",
+    "blocked author cannot read viewer profile",
     "unrelated profile",
   ]) assert.ok(verification.includes(phrase), `missing verification case: ${phrase}`);
 });
