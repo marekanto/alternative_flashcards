@@ -66,3 +66,10 @@ Do not reimplement features already present in `index.html`. The roadmap records
 - `Confirm email` is OFF; signup does not verify control of the supplied email address. The `Reset Password` template is default. No Auth settings were changed during the review.
 - Auth Audit Log writes to Postgres are OFF; external Auth Audit Logs remain a separate storage path.
 - Hosted Auth URL configuration currently has `Site URL = http://localhost:3000` and no `Redirect URLs`. Keep these values unchanged until #134 implements and tests browser and native recovery callbacks, then configure the minimum required allowlist.
+
+
+### Privacy/release-gate reconciliation (5 Dec 2026)
+- PR #146 and PR #147 are merged; CI passed. Hosted Supabase Auth settings are owner-confirmed and recorded in `docs/APP_STORE_PRIVACY_INVENTORY.md`. The built-in mailer cannot serve normal end-user password recovery under its current restrictions; #134 owns a reliable mail-delivery and callback design. Do not enable Confirm email or change URL allowlists before that flow is implemented and tested.
+- The live Web3Forms feedback path from GitHub Pages to the configured recipient passed an owner-run smoke test on the Free plan. No paid upgrade or vendor contact is currently planned. The DPA's authorised subprocessor list is documented conservatively; account-level DPA presentation/acceptance and practical deletion/export remain open.
+- The mandatory-DPO screening is documented as preliminary and does not indicate a mandatory appointment on the currently inspected small-scale facts; voluntary appointment remains the controller's choice. Article 6 legal bases and any legitimate-interest assessment still require controller approval.
+- Apple's Guideline 1.2.1 risk assessment is documented; final App Store Connect age-rating answers and App Review classification remain open.
