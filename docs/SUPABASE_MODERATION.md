@@ -50,7 +50,7 @@ Apple also has a separate **1.2.1 Creator Content** section. It says creator app
 
 Official reference: https://developer.apple.com/app-store/review/guidelines/#user-generated-content
 
-Before release, publish the privately approved developer identity and contact route. The owner is the assigned monitoring person and has selected an internal target of no more than 14 calendar days to acknowledge formal notices and communicate a reasoned handling decision with available redress. This target does not replace the DSA requirement to act without undue delay; urgent cases need faster triage. The formal Article 16 channel, Article 17 statement of reasons handling for affected uploaders, public contact route and end-to-end operational process must still be implemented and tested. A generic report button alone is not sufficient.
+Before release, publish the approved developer identity and **published developer contact information** through the public contact route. The owner is the assigned monitoring person and has selected an internal target of no more than 14 calendar days to acknowledge formal notices and communicate a reasoned handling decision with available redress. This target does not replace the DSA requirement to act without undue delay; urgent cases need faster triage. The formal Article 16 channel, Article 17 statement of reasons handling for affected uploaders, public contact route and end-to-end operational process must still be implemented and tested. A generic report button alone is not sufficient.
 
 ## What this migration changes
 
