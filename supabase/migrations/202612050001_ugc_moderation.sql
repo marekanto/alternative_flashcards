@@ -85,6 +85,16 @@ BEGIN
   IF EXISTS (SELECT 1 FROM public.deck_copies WHERE user_id IS NULL) THEN
     RAISE EXCEPTION 'AltCards moderation migration stopped: deck_copies.user_id contains NULL values. Resolve those rows before applying moderation.';
   END IF;
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_attribute
+    WHERE attrelid = 'public.profiles'::regclass
+      AND attname = 'id'
+      AND attnotnull
+      AND NOT attisdropped
+  ) THEN
+    RAISE EXCEPTION 'AltCards moderation migration stopped: public.profiles.id must retain its NOT NULL constraint.';
+  END IF;
 
   SELECT c.data_type INTO v_data_type
   FROM information_schema.columns AS c
@@ -921,7 +931,7 @@ SET search_path = pg_catalog, public, auth, pg_temp
 AS $function$
 BEGIN
   UPDATE public.shared_decks
-  SET copy_count = copy_count + 1
+  SET copy_count = COALESCE(copy_count, 0) + 1
   WHERE id = NEW.deck_id;
   RETURN NEW;
 END;
