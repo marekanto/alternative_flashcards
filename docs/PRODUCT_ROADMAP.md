@@ -181,7 +181,7 @@ Only after Android and iOS release criteria are met:
 - FSRS: deferred; not in the active backlog. Keep the existing scheduler unchanged.
 - AI-assisted content preparation, catalogue expansion and advanced analytics: deferred until after a stable release and evidence of user demand.
 
-## 5. Immediate GitHub backlog (state as of 2026-12-04)
+## 5. Immediate GitHub backlog (state as of 2026-12-05)
 
 | Issue | Scope | Current state | Notes |
 |---|---|---|---|
@@ -201,7 +201,7 @@ Only after Android and iOS release criteria are met:
 | #131 | Server-side UGC moderation schema/RLS/RPCs | Code merged; production database deployed and smoke-tested | Base migration plus two security-hardening migrations are live; 50 existing decks are pending review. |
 | #132 | In-app report/block/moderator workflows | Merged in PR #139; CI passed | Approved-only catalogue, author submission statuses, report/block flows, moderator queue/actions, PL/EN/ES labels and UI contract tests are on main. Physical-device and test-account verification remain in #124. |
 | #136 | Apply and verify UGC moderation migration in Supabase | Completed 2026-12-05 | Live preflight, migration apply, moderator grant, authorization checks and transactional smoke tests passed. |
-| #133 | Privacy policy, community rules and App Store data disclosures | Queued | Draft based on verified source inventory; legal/contact/provider unknowns remain owner inputs. |
+| #133 | Privacy policy, community rules and App Store data disclosures | Drafts prepared in PR #140; owner/provider inputs open | Trilingual privacy policy and community rules drafts plus a source-based App Store disclosure worksheet. Do not publish until controller/contact, legal bases, provider terms/retention, profile access and AI bridge are resolved. |
 | #134 | Authentication recovery and account deletion | Queued | Supabase email/deep-link flow and disposable-account deletion verification. |
 | #135 | Wikimedia Commons attribution metadata | Queued | File-level author/source/license information, preserved offline with each card. |
 
