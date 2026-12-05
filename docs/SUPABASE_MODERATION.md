@@ -1,9 +1,34 @@
 # Supabase UGC moderation — deployment and operations
 
-**Status:** implementation draft; not applied to the production Supabase project  
-**Migration:** `supabase/migrations/202612050001_ugc_moderation.sql`  
+**Status:** production database foundation deployed and verified on 2026-12-05; the moderation UI is still pending in Issue #132  
+**Migrations:** `supabase/migrations/202612050001_ugc_moderation.sql`, `supabase/migrations/202612050002_ugc_private_visibility_helper.sql`, `supabase/migrations/202612050003_ugc_deck_copies_private_visibility_helper.sql`  
 **Preflight:** `supabase/preflight/ugc_moderation_preflight.sql`  
 **Owner decision:** retain the public shared-deck library and require moderator approval before publication.
+
+## Production deployment record (2026-12-05)
+
+The production project `alternativeflashcardsDB` (project ref `icwmcoxscwpswrhmfiht`) has the moderation database foundation deployed. The deployment was preceded by a verified local logical export of roles, schema and data. The verified application-table row counts before deployment were 50 `shared_decks`, 8 `deck_copies` and 4 `profiles`.
+
+Applied migrations:
+- `ugc_moderation_202612050001` — moderation schema, functions, triggers and RLS guards
+- `ugc_private_visibility_helper_20261205` — moves the visibility policy helper behind a non-exposed `private` schema boundary and revokes direct public RPC execution
+- `ugc_deck_copy_guard_private_helper_20261205` — routes the deck-copy insert guard through the private helper
+
+The owner Auth account has been granted the moderator role. Runtime verification confirmed that the owner is recognized as a moderator and can read all 50 pending submissions; a regular authenticated account is not a moderator and cannot read another author's pending decks.
+
+A transactional live smoke test passed for:
+- new submissions defaulting to pending
+- non-moderator denial from the moderation queue
+- moderator approval and removal without deleting deck rows
+- reporting, report review and resolution
+- reciprocal user blocking and isolation from unrelated viewers
+- approved-deck copy insertion and `copy_count` trigger increment
+- author suspension preventing publication and hiding public decks, followed by restoration
+- audit-history creation
+
+All smoke-test fixtures were run inside a transaction ending in `ROLLBACK`; test accounts, decks, reports, blocks, copies, suspensions and audit rows were not persisted. Production data remains at 50 shared decks, 8 copies and 4 profiles. All 50 existing decks are now `pending` and require manual review before public visibility.
+
+**Important product status:** the database protections are active, but the client moderation UI has not yet been implemented. Until Issue #132 is delivered, ordinary users cannot see/copy pending shared decks and the owner must not treat the public library moderation workflow as complete. Do not claim App Store UGC readiness until reporting/blocking/queue UI, a published contact and an operational response process are in place.
 
 ## Moderation policy
 
@@ -46,8 +71,8 @@ The migration includes a schema preflight and stops if key existing table/column
 1. Open the Supabase project used by AltCards and run `supabase/preflight/ugc_moderation_preflight.sql` in the SQL Editor.
 2. Save/review the schema, RLS policies, foreign keys and row counts. Confirm `shared_decks.author_id`, `deck_copies.user_id` and `profiles.id` are UUIDs; confirm the fields referenced by the app exist. The live schema may currently allow NULL in the two ownership columns: verify their NULL counts are zero. The migration checks this again inside its transaction and then applies `NOT NULL`. Stop if any NULL is found or moderation columns/tables already exist.
 3. Review the migration SQL. Do not apply it if the preflight differs from the assumptions or an existing policy has an unexpected effect. The migration is not self-authorizing and has not been run against the production database from this repository.
-4. Apply `supabase/migrations/202612050001_ugc_moderation.sql` once, in a maintenance window. It runs in a transaction.
-5. In Supabase Dashboard → Authentication → Users, copy the owner account's UUID. Grant the moderator role in the SQL Editor:
+4. Production deployment completed on 2026-12-05: the base migration and the two follow-up private-helper migrations listed above were applied. For a fresh project, apply all three in filename order after the preflight.
+5. The production owner moderator grant was completed on 2026-12-05. For a fresh project, in Supabase Dashboard → Authentication → Users, copy the owner account's UUID and grant the moderator role in the SQL Editor:
 
    ```sql
    INSERT INTO public.ugc_moderators (user_id)
@@ -58,8 +83,8 @@ The migration includes a schema preflight and stops if key existing table/column
    ```
 
    Replace the placeholder with the owner's own Auth user UUID. Do not use an email address, place a user UUID in a migration, or expose moderator assignment in the ordinary client.
-6. Create three disposable non-moderator Auth accounts (A, B and C), one moderator account (the owner), and one fresh pending test deck owned by B. Ensure User A has no existing copy or open report for that test deck. Run `tests/sql/ugc_moderation_verification.sql` after replacing the UUID/deck placeholders; the transaction rolls back its test changes. Then complete the end-to-end checklist below.
-7. Only then proceed with the UI integration in Issue #132. Do not close #131 or claim moderation is active until the SQL has been applied and the checks pass.
+6. The production deployment was verified with authenticated role simulation and a transactional end-to-end smoke test using three existing non-moderator Auth accounts and the owner moderator account. All fixtures were rolled back. For a fresh project, create disposable test users A/B/C, one moderator account and a fresh pending deck, then run `tests/sql/ugc_moderation_verification.sql` after replacing its placeholders.
+7. The database gate is complete; proceed with Issue #132 UI integration. Do not claim App Store UGC readiness until the UI, published contact and real report-response process are operational.
 
 ## RPC contract for the shared app
 
@@ -79,7 +104,7 @@ The migration includes a schema preflight and stops if key existing table/column
 | `ugc_suspend_author(p_user_id, p_reason)` | Globally suspend an author's public contributions | Moderator only; reason required |
 | `ugc_restore_author(p_user_id, p_reason)` | Restore an author's public contributions | Moderator only |
 
-All moderation/private tables are denied direct access to `anon` and `authenticated`; clients use the RPCs. The RLS helper functions are not a substitute for the underlying policies.
+All moderation/private tables are denied direct access to `anon` and `authenticated`; clients use the RPCs. The visibility predicate used by RLS is `private.ugc_can_read_shared_deck` in the non-exposed `private` schema; do not call it as a client-facing RPC. Direct execution of the legacy public-schema implementation is revoked from `anon` and `authenticated`. The RLS helper functions are not a substitute for the underlying policies.
 
 ## Verification checklist
 
