@@ -195,6 +195,7 @@ function setLanguage(code){
   language.value = COPY[code] ? code : "en";
   document.documentElement.lang = language.value;
   const copy = currentCopy();
+  document.title = "AltCards — " + copy.title;
   document.querySelectorAll("[data-i18n]").forEach(node => {
     const value = copy[node.dataset.i18n];
     if(value) node.textContent = value;
