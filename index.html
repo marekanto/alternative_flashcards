@@ -394,14 +394,10 @@ const TR={
   'moderation.loadError':{pl:'Nie udało się załadować danych moderacji.',en:'Could not load moderation data.',es:'No se pudieron cargar los datos de moderación.'},
   'moderation.roleError':{pl:'Nie udało się potwierdzić uprawnień moderatora. Panel pozostaje ukryty.',en:'Moderator permissions could not be verified. The panel remains hidden.',es:'No se pudieron verificar los permisos de moderador. El panel permanece oculto.'},
   'moderation.moderator':{pl:'Panel moderatora',en:'Moderator panel',es:'Panel de moderación'},
-  'moderation.queue':{pl:'Talie oczekujące na zatwierdzenie',en:'Decks awaiting approval',es:'Mazos pendientes de aprobación'},
-  'moderation.queueEmpty':{pl:'Kolejka jest pusta.',en:'The review queue is empty.',es:'La cola de revisión está vacía.'},
   'moderation.reports':{pl:'Zgłoszenia użytkowników',en:'User reports',es:'Denuncias de usuarios'},
   'moderation.reportsEmpty':{pl:'Brak otwartych zgłoszeń.',en:'There are no open reports.',es:'No hay denuncias abiertas.'},
   'moderation.history':{pl:'Historia działań',en:'Action history',es:'Historial de acciones'},
   'moderation.historyEmpty':{pl:'Brak zapisanych działań.',en:'No recorded actions.',es:'No hay acciones registradas.'},
-  'moderation.approve':{pl:'Zatwierdź',en:'Approve',es:'Aprobar'},
-  'moderation.reject':{pl:'Odrzuć',en:'Reject',es:'Rechazar'},
   'moderation.remove':{pl:'Usuń z biblioteki',en:'Remove from library',es:'Retirar de la biblioteca'},
   'moderation.reasonRequired':{pl:'Powód (wymagany)',en:'Reason (required)',es:'Motivo (obligatorio)'},
   'moderation.approvedToast':{pl:'Talia zatwierdzona.',en:'Deck approved.',es:'Mazo aprobado.'},
@@ -1324,7 +1320,8 @@ async function shareDeck(id){
   if(!deck) return;
   if(deck.isCopied) { toast(t('cards.copyBlocked')); return; }
   if(deck.sharedId) { toast(t('cards.alreadyShared')); return; }
-  if(!confirm(t('cards.shareConfirm').replace('{n}', deck.name))) return;
+  const confirmation = t('moderation.rulesText') + '\n\n' + t('cards.shareConfirm').replace('{n}', deck.name);
+  if(!confirm(confirmation)) return;
   toast(t('cards.sharing'));
   if($('#md')) $('#md').remove();
   let err;
