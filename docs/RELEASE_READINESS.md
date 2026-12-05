@@ -32,7 +32,7 @@ The iOS bootstrap selects the first available iPhone Simulator. Run #47431639238
 | Import and export | Pending | Test CSV and TSV file import, pasted import, duplicates, quoted fields, clipboard backup and restore |
 | Platform interactions | Pending | Keyboard/safe areas, Android Back, iOS suspend/resume, file picker, clipboard, speech synthesis and external links |
 | Shared library and account deletion | Pending | Test sharing/copy/unshare with test accounts; test deletion only with a disposable account and verify backend cleanup |
-| User-generated content moderation (Apple 1.2) | Release blocker | Production moderation database/RLS/RPCs are deployed and transactional smoke-tested; owner moderator role is granted. The #132 shared UI implementation is in progress (approved-only browsing, report/block flows, own submission statuses and moderator queue/actions); CI, production UI verification, verified support contact and an operational response process remain required before App Store submission. |
+| User-generated content moderation (Apple 1.2) | Release blocker | Production moderation database/RLS/RPCs are deployed and transactional smoke-tested; owner moderator role is granted. #132 shared UI merged in PR #139 (approved-only browsing, report/block flows, own submission statuses and moderator queue/actions); UI contract tests and full CI runs #143/#144 passed. Production test-account/device verification, a verified publisher support contact and an operational response process remain required before App Store submission. |
 | Privacy policy and App Privacy | Release blocker | Complete #133 only after confirming publisher/contact, Supabase region and RLS/Auth settings, Web3Forms configuration/retention, Wikimedia/PONS flows and any shipped AI bridge |
 | Authentication recovery and deletion | Release blocker | Complete #134: email confirmation, password reset/deep links, and end-to-end deletion with a disposable account |
 | Wikimedia file attribution | Release blocker for Commons images | Complete #135: show and retain per-file author, source, credit and license details; legacy images must remain readable |
@@ -82,7 +82,7 @@ The release plan retains the public shared-deck library and implements full mode
 - #130: code merged in PR #130; account-scoped nickname cache, offline local workspace use and reconnect retry are covered by CI contract tests. Physical iPhone regression is still required.
 - #131: code merged to main: migration, preflight, server-side RLS/RPCs and SQL verification.
 - #136: production Supabase deployment and verification completed on 2026-12-05; the gate is passed and #132 UI implementation can proceed.
-- #132: moderation UI implementation is in progress on `feat/ugc-moderation-ui`; report/block/unblock, author submission status, moderator-only review/actions, community rules and an in-app support entry point are in the shared application. CI and end-to-end UI verification remain pending.
+- #132: moderation UI merged in PR #139; report/block/unblock, author submission status, moderator-only review/actions, community rules and an in-app support entry point are in the shared application. UI contract tests and full CI passed; production test-account/physical-device checks remain.
 - #133: prepare policy, community rules, contact route and App Store privacy inventory; do not invent missing legal/provider facts.
 - #134: verify password recovery, email confirmation/deep links and full account deletion.
 - #135: persist and display per-file Wikimedia Commons attribution and license metadata.
