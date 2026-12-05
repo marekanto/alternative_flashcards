@@ -1,6 +1,6 @@
 # Supabase UGC moderation — deployment and operations
 
-**Status:** base moderation schema deployed; in-app report/block UI also merged to main; new instant-publication model is prepared in migration `202612050004` on branch `feat/ugc-publish-with-report-first` and production deployment is pending CI and transactional verification  
+**Status:** production database foundation deployed and verified; base moderation schema and in-app report/block UI are on main; new instant-publication model is prepared in migration `202612050004` on branch `feat/ugc-publish-with-report-first` and production deployment is pending CI and transactional verification  
 **Migrations:** `supabase/migrations/202612050001_ugc_moderation.sql`, `supabase/migrations/202612050002_ugc_private_visibility_helper.sql`, `supabase/migrations/202612050003_ugc_deck_copies_private_visibility_helper.sql`, `supabase/migrations/202612050004_ugc_publish_without_manual_approval.sql` (pending deploy)  
 **Preflight:** `supabase/preflight/ugc_moderation_preflight.sql`  
 **Owner decision:** retain the public shared-deck library but remove routine human pre-publication approval. New/edited decks publish immediately after a limited server-side rules filter; users can report decks and block creators; moderators can remove reported content and suspend repeat abusers.
