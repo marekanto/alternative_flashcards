@@ -34,8 +34,12 @@ test("migration verifies the existing schema before changing it", () => {
   assert.match(migration, /'shared_decks', 'author_id', 'uuid'/);
   assert.match(migration, /'deck_copies', 'user_id', 'uuid'/);
   assert.match(migration, /'profiles', 'id', 'uuid'/);
-  assert.match(migration, /c\.is_nullable/);
-  assert.match(migration, /must be NOT NULL for moderation authorization/);
+  assert.match(migration, /FROM public\.shared_decks WHERE author_id IS NULL/);
+  assert.match(migration, /FROM public\.deck_copies WHERE user_id IS NULL/);
+  assert.match(migration, /ALTER COLUMN author_id SET NOT NULL/);
+  assert.match(migration, /ALTER COLUMN user_id SET NOT NULL/);
+  assert.match(migration, /'shared_decks', 'copy_count', 'integer'/);
+  assert.match(migration, /'shared_decks', 'created_at', 'timestamp with time zone'/);
   assert.match(migration, /p_moderation_status IS DISTINCT FROM 'approved'/);
   assert.match(migration, /must be json or jsonb/);
   assert.match(migration, /moderation columns already exist/);
@@ -43,6 +47,8 @@ test("migration verifies the existing schema before changing it", () => {
   assert.match(preflight, /ugc_moderation_actions/);
   assert.match(preflight, /FROM pg_policies/);
   assert.match(preflight, /relrowsecurity/);
+  assert.match(preflight, /shared_decks_null_author_id_count/);
+  assert.match(preflight, /deck_copies_null_user_id_count/);
   assert.match(preflight, /row_count/);
 });
 
@@ -80,6 +86,9 @@ test("all moderation operations are server-side SECURITY DEFINER RPCs", () => {
   assert.match(migration, /NEW\.moderated_by := NULL/);
   assert.match(migration, /NEW\.moderation_reason := NULL/);
   assert.match(migration, /NEW\.moderation_status := 'pending'/);
+  assert.match(migration, /pg_trigger_depth\(\) > 1/);
+  assert.match(migration, /Only a deck title, language, and card content may be edited/);
+  assert.match(migration, /REVOKE ALL ON FUNCTION public\.update_copy_count\(\) FROM PUBLIC, anon, authenticated/);
   assert.match(migration, /sd\.moderation_status = 'approved'/);
   assert.match(migration, /sd\.author_id <> auth\.uid\(\)/);
   assert.match(migration, /b\.blocker_id = p_author_id AND b\.blocked_user_id = auth\.uid\(\)/);
@@ -101,7 +110,9 @@ test("new policies are restrictive and existing policies are not dropped", () =>
   }
   assert.match(migration, /Restrictive policies narrow any pre-existing permissive policies/);
   assert.match(migration, /CREATE POLICY ugc_shared_decks_owner_select/);
+  assert.match(migration, /CREATE POLICY ugc_shared_decks_owner_update/);
   assert.match(migration, /author_id = auth\.uid\(\) OR public\.ugc_is_moderator\(\)/);
+  assert.match(migration, /WITH CHECK \(author_id = auth\.uid\(\) OR public\.ugc_is_moderator\(\)\)/);
 });
 
 test("private moderation tables deny direct client access", () => {
@@ -122,6 +133,7 @@ test("verification SQL rolls back its disposable-account changes", () => {
   assert.match(verification, /TEST_USER_B_UUID/);
   assert.match(verification, /ROLLBACK;/);
   assert.match(verification, /ugc_can_read_shared_deck/);
+  assert.match(verification, /copy_count = v_copy_count_before \+ 1/);
 });
 
 test("deployment docs do not claim that the production database is already migrated", () => {
