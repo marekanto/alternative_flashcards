@@ -66,7 +66,6 @@ test("all newly introduced moderation labels include Polish, English and Spanish
     "moderation.reportSent",
     "moderation.guidelines",
     "moderation.moderator",
-    "moderation.approve",
     "moderation.suspend",
     "moderation.restore",
     "moderation.status.pending",
@@ -105,6 +104,7 @@ test("sharing accepts the versioned Community Rules and describes immediate publ
   assert.match(app, /p_policy_version:'v1\.0-2026-12-05'/);
   assert.match(app, /Deck published in the public library\./);
   assert.match(app, /Publish \{n\} now\?/);
+  assert.match(app, /const confirmation = t\('moderation\.rulesText'\)/);
   assert.match(app, /Opublikować talię/);
   assert.match(app, /moderation\.filterBlocked/);
   assert.match(app, /moderation\.acceptRulesError/);
