@@ -262,6 +262,8 @@ body.reviewing .fbx-fab { bottom: calc(20px + env(safe-area-inset-bottom, 0px));
 .fbx-status { margin-top: 12px; font-size: 13px; min-height: 18px; color: #475569; }
 .fbx-status.ok { color: #15803d; font-weight: 600; }
 .fbx-status.err { color: #b91c1c; font-weight: 600; }
+.fbx-legal-link { margin: 14px 0 0; font-size: 13px; }
+.fbx-legal-link a { color: #4f46e5; text-decoration: underline; text-underline-offset: 3px; }
 
 @media (prefers-color-scheme: dark) {
   .fbx-modal { background: #1e293b; color: #e2e8f0; }
@@ -298,6 +300,7 @@ body.adding .add-grid textarea{margin:0;height:100%;min-height:90px;resize:none}
       </div>
       <div class="fbx-status" id="fbx-status"></div>
     </form>
+    <p class="fbx-legal-link"><a href="./dsa-notice.html"><span data-nav="dsaNotice">Formalne zgłoszenie treści nielegalnej (DSA)</span></a></p>
   </div>
 </div>
 
@@ -317,7 +320,7 @@ const L={
 const langName=code=>code==='other'?t('lang.other'):((L[code]?.name?.[UI])||code);
 
 const TR={
-  'nav.study':{pl:'Nauka',en:'Study',es:'Estudio'},'nav.cards':{pl:'Talie',en:'Decks',es:'Mazos'},'nav.library':{pl:'Biblioteka',en:'Library',es:'Biblioteca'},'nav.stats':{pl:'Postępy',en:'Progress',es:'Progreso'},'nav.feedback':{pl:'Opinia',en:'Feedback',es:'Comentario'},
+  'nav.study':{pl:'Nauka',en:'Study',es:'Estudio'},'nav.cards':{pl:'Talie',en:'Decks',es:'Mazos'},'nav.library':{pl:'Biblioteka',en:'Library',es:'Biblioteca'},'nav.stats':{pl:'Postępy',en:'Progress',es:'Progreso'},'nav.feedback':{pl:'Opinia',en:'Feedback',es:'Comentario'},'nav.dsaNotice':{pl:'Formalne zgłoszenie treści nielegalnej (DSA)',en:'Formal notice of allegedly illegal content (DSA)',es:'Notificación formal de contenido presuntamente ilícito (DSA)'},
   'study.title':{pl:'Nauka',en:'Study',es:'Estudio'},'study.allDecks':{pl:'Wszystkie talie',en:'All decks',es:'Todos los mazos'},'study.settings':{pl:'⚙️ Ustawienia',en:'⚙️ Settings',es:'⚙️ Ajustes'},'study.shuffle':{pl:'🔀 Losuj',en:'🔀 Shuffle',es:'🔀 Mezclar'},
   'study.due':{pl:'do powtórki',en:'to review',es:'para repasar'},'study.newCards':{pl:'nowe fiszki',en:'new cards',es:'tarjetas nuevas'},'study.newLimit':{pl:'dziś (limit: {n})',en:'today (limit: {n})',es:'hoy (límite: {n})'},'study.today':{pl:'fiszek dziś',en:'cards today',es:'tarjetas hoy'},
   'study.start':{pl:'Zacznij naukę',en:'Start studying',es:'Empezar a estudiar'},'study.noCards':{pl:'Brak fiszek.',en:'No cards.',es:'No hay tarjetas.'},'study.tooFewNew':{pl:'Za mało nowych.',en:'Not enough new.',es:'Muy pocas nuevas.'},'study.shuffled':{pl:'Wylosowano {n}.',en:'Shuffled {n}.',es:'Mezcladas {n}.'},'study.noLimit':{pl:'Limit osiągnięty!',en:'Limit reached!',es:'¡Límite alcanzado!'},
