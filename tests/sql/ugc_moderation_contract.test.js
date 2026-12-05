@@ -147,11 +147,11 @@ test("verification SQL rolls back its disposable-account changes", () => {
 
 test("visibility helper is private and no client can invoke the public implementation", () => {
   assert.match(privateHelper, /CREATE SCHEMA IF NOT EXISTS private/);
-  assert.match(privateHelper, /REVOKE ALL ON FUNCTION public\\.ugc_can_read_shared_deck\\(uuid, text\\)\\s+FROM PUBLIC, anon, authenticated/);
-  assert.match(privateHelper, /USING \\(private\\.ugc_can_read_shared_deck/);
-  assert.match(deckCopiesHelper, /private\\.ugc_can_read_shared_deck/);
-  assert.match(verification, /private\\.ugc_can_read_shared_deck/);
-  assert.doesNotMatch(verification, /public\\.ugc_can_read_shared_deck/);
+  assert.match(privateHelper, /REVOKE ALL ON FUNCTION public\.ugc_can_read_shared_deck\(uuid, text\)\s+FROM PUBLIC, anon, authenticated/);
+  assert.match(privateHelper, /USING \(private\.ugc_can_read_shared_deck/);
+  assert.match(deckCopiesHelper, /private\.ugc_can_read_shared_deck/);
+  assert.match(verification, /private\.ugc_can_read_shared_deck/);
+  assert.doesNotMatch(verification, /public\.ugc_can_read_shared_deck/);
 });
 
 test("deployment docs record live database status and retain release requirements", () => {
