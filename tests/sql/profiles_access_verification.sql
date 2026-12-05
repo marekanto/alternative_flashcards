@@ -5,6 +5,7 @@
 -- only account. The block test calls the existing RPC inside a transaction
 -- and rolls it back.
 --
+-- Expected policy: profiles_select_visible_deck_authors exposes only authors with an approved, currently visible deck.
 -- Expected privilege matrix: anon/authenticated can select id,nickname only;
 -- neither role has table-wide SELECT or access to created_at.
 
