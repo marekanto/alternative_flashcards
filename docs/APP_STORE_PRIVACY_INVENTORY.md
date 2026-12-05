@@ -6,7 +6,7 @@
 
 ## 1. Executive summary
 
-AltCards processes account data, learning records, profile nicknames, XP/leaderboard information, voluntarily shared public decks and moderation data. It also makes user-triggered requests to Web3Forms, Wikimedia Commons and PONS. The code contains an optional host-provided AI suggestion bridge; no matching native registration was found in the repository, but final-build/runtime verification remains open.
+AltCards processes account data, learning records, profile nicknames, XP/leaderboard information, voluntarily shared public decks and moderation data. It also makes user-triggered requests to Web3Forms, Wikimedia Commons and PONS. The legacy host-provided AI suggestion UI and bridge have been removed from the shared app source because AI features are deferred until after the initial mobile release. The current source contains no AI model client, AI SDK or request path that sends flashcard content to an AI provider.
 
 The production Supabase project's database region is eu-north-1. RLS is enabled on the main user-data and moderation tables. A material privacy concern was identified: the profiles table grants SELECT to anon and authenticated, and its SELECT policy is unconditionally true. The table contains profile ID, nickname and created_at, meaning all of those columns/rows can be read by clients with table SELECT privileges. This should be reviewed before public release.
 
@@ -30,7 +30,7 @@ No analytics or advertising SDK is declared in package.json. That alone is not e
 | Feedback message and email | submitFbx sends message + Sync.user.email (or literal “Anonim” if signed out) to api.web3forms.com/submit | Voluntary feedback and support contact | Direct source evidence. Confirm Web3Forms role, recipient, domain restrictions, retention, location, transfers, subprocessors and abuse controls. Do not expose the embedded access key in docs or UI. |
 | Image-search text | User-triggered Commons API search sends front text; then back text fallback; then first word of front in a later fallback | Find an image for a flashcard; thumbnail URL may be saved into card state | Direct source evidence. Confirm Wikimedia logging/retention/transfers. User text may be personal if they put personal data in a card. |
 | PONS query | Card front text placed in URL query only when user opens PONS link | External dictionary lookup | User-initiated external navigation, not an API call made by AltCards. Distinguish from app's direct storage/processor relationships. |
-| Optional AI bridge | suggest() checks window.webkit.messageHandlers.tr, else window.claude.use('sample'); forwards prompt / card text, lang and direction | Optional translation suggestions | Source has code path. Repo searches found no native implementation/registration (no WKScriptMessageHandler, addScriptMessageHandler, Capacitor plugin registration or Android/iOS handler). Still verify final web/native runtime and injected host objects. |
+| AI/model processing | No AI suggestion UI, host bridge, model client or AI SDK remains in the current shared app source/package | No first-party AI/model provider request is made by the current app source | Source-level verification; repeat dependency and final IPA/APK inventory before release. Do not reintroduce AI functionality before a separate product/privacy review. |
 | Network/request metadata | Standard requests to Supabase and third parties | Service delivery, security and operations | Provider-side IP, user-agent, log and cookie processing not confirmed; obtain provider docs/settings before describing. |
 
 ## 3. Production database access findings
@@ -82,7 +82,7 @@ Source package manifest currently declares:
 - @supabase/supabase-js 2.120.0
 - esbuild 0.28.2
 
-No analytics, advertising or AI SDK is declared in package.json. The application has a conditional host AI bridge in index.html, described above.
+No analytics, advertising or AI SDK is declared in package.json. The legacy host-based AI suggestion UI and bridge were removed from root index.html; the current application source has no AI model request path. Recheck the final signed iOS archive and Android release artifact for any additional SDKs or host-injected code.
 
 Apple's third-party SDK requirements explicitly list Capacitor as an SDK that requires a privacy manifest and signature when included in submitted apps. No app-level PrivacyInfo.xcprivacy was found by repository search. This is not conclusive proof that the final app bundle lacks a manifest, because an SDK/package can carry its own. Before submission:
 1. Inspect the final Xcode archive and App Store Connect privacy report.
@@ -106,7 +106,7 @@ Apple's third-party SDK requirements explicitly list Capacitor as an SDK that re
 - [ ] Supabase dashboard review: confirm whether custom SMTP is configured, email confirmation/recovery settings and templates, Auth log storage options, and any project-specific overrides. Region, organization Free plan, documented log/backup features, current DPA terms and the October 2026 subprocessor list have now been inspected; do not treat those as still wholly unknown. Confirm the DPA's applicability to the owner's account/terms and decide whether to subscribe to subprocessor-list update notices.
 - [ ] Web3Forms account settings, recipient, provider role/DPA, allowed domains, retention/deletion, subprocessors and transfer locations.
 - [ ] Wikimedia and PONS current privacy notices/terms and data transfer/retention information.
-- [ ] Runtime verification of optional host AI bridge in web, iOS and Android release builds. Disable it or identify provider and data terms.
+- [x] Removed the legacy optional AI suggestion UI and host bridge from root index.html. No AI SDK, model client, native handler or source request path remains; AI features stay deferred until after the mobile release.
 - [ ] Final archive review: Capacitor privacy manifest/signature, all bundled SDKs, required-reason APIs and Xcode report.
 - [ ] Review and restrict public read access to all profiles (id, nickname, created_at) to minimum required fields/rows.
 - [ ] Decide moderation-report and audit retention period and criteria; document handling of report details and copied content after account deletion.
@@ -186,7 +186,7 @@ Reference: https://en.pons.com/p/privacy-policy
 
 Before publication, explicitly disclose (or determine that an item is not applicable):
 - Whether providing email/password and nickname is a statutory or contractual requirement or a requirement to use a feature, and the consequences of not providing each. Core offline study may remain available without account sync; verify the exact current product flow.
-- The fact that the app calculates spaced-repetition intervals/review due dates automatically, and whether any other profiling or automated decision-making with legal or similarly significant effects exists. The audited SRS algorithm appears to assist study scheduling only; verify the shipped AI bridge separately.
+- The fact that the app calculates spaced-repetition intervals/review due dates automatically, and whether any other profiling or automated decision-making with legal or similarly significant effects exists. The audited SRS algorithm assists study scheduling only; the current shared app source contains no AI suggestion or model-provider request path.
 - Controller/representative identity, DPO contact if applicable, purposes and legal bases, legitimate interests, recipients, third-country transfers and safeguards, retention criteria, rights, complaint route, and data origin where not collected directly.
 
 GDPR Article 13 source: https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=celex:32016R0679.
