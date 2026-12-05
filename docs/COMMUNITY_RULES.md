@@ -1,14 +1,14 @@
 # AltCards — zasady społeczności
 
-**Wersja:** 0.1-draft  
+**Wersja:** 1.0-draft (planowana identyfikacja akceptacji: v1.0-2026-12-05)  
 **Status:** projekt do publikacji po uzupełnieniu kontaktu i zatwierdzeniu przez wydawcę.  
 **Dotyczy:** publicznych talii udostępnianych w bibliotece AltCards.
 
 ## 1. Cel i zakres
 
-Biblioteka publiczna ma pomagać użytkownikom dzielić się materiałami do nauki. Każda nowa talia i każda istotna zmiana zatwierdzonej talii trafia do ręcznej moderacji. Talia nie jest publiczna, dopóki moderator jej nie zatwierdzi. Zmiana tytułu, języka lub zawartości zatwierdzonej talii ponownie uruchamia weryfikację.
+Biblioteka publiczna pomaga użytkownikom dzielić się materiałami do nauki. Nowa lub zmieniona talia staje się publiczna od razu po przejściu ograniczonego automatycznego filtra regułowego. Administrator nie zatwierdza każdej talii przed publikacją. Filtr wykrywa tylko wybrane, jednoznaczne wzorce i nie gwarantuje wykrycia wszystkich naruszeń. Użytkownicy mogą zgłaszać talie, a moderator może sprawdzić zgłoszenie, ukryć lub usunąć treść oraz zawiesić możliwość publikacji.
 
-Zasady dotyczą nazw talii, tekstów fiszek, przykładów, kontekstu, obrazów i innych informacji dołączonych do talii.
+Zasady dotyczą nazw talii, tekstów fiszek, przykładów, kontekstu, obrazów i innych informacji dołączonych do talii. Klikając „Udostępnij” i potwierdzając publikację, użytkownik oświadcza, że zapoznał się z tą wersją zasad i ją akceptuje.
 
 ## 2. Dozwolone treści
 
@@ -39,13 +39,14 @@ Przed wysłaniem talii upewnij się, że posiadasz prawa lub zgodę niezbędną 
 
 **[DECYZJA WYDAWCY — WYMAGA AKCEPTACJI PRAWNEJ]** Przed publicznym uruchomieniem należy zatwierdzić regulaminową licencję udzielaną AltCards na hostowanie, przechowywanie, wyświetlanie i kopiowanie talii w zakresie niezbędnym do działania biblioteki. Nie należy traktować tej sekcji jako kompletnej umowy licencyjnej.
 
-## 5. Moderacja przed publikacją
+## 5. Publikacja i filtrowanie przed udostępnieniem
 
-- Nowa talia ma status oczekującej na weryfikację.
-- Tylko upoważniony moderator może ją zatwierdzić, odrzucić lub usunąć z biblioteki publicznej.
-- Zatwierdzona talia staje się publiczna.
-- Istotna edycja zatwierdzonej talii cofa ją do kolejki moderacji.
-- Odrzucenie lub usunięcie z biblioteki nie musi oznaczać natychmiastowego skasowania danych z bazy; status i historia decyzji mogą być zachowane ze względów bezpieczeństwa i audytu.
+- Przed pierwszym udostępnieniem użytkownik musi potwierdzić akceptację aktualnej wersji Zasad społeczności. Aplikacja zapisuje wersję zasad i czas akceptacji po stronie serwera.
+- Nowa talia jest sprawdzana przez ograniczony, automatyczny filtr regułowy po stronie serwera. Jeżeli filtr jej nie zablokuje, talia staje się publiczna bez ręcznej akceptacji moderatora.
+- Istotna edycja publicznej talii przechodzi ten sam filtr; jeśli przejdzie, pozostaje publiczna.
+- Filtr nie jest moderatorem, nie korzysta z AI i nie wykrywa wszystkich naruszeń. Użytkownicy powinni zgłaszać treści, które umknęły filtrowi.
+- Moderator może po zgłoszeniu ukryć lub usunąć talię z biblioteki, zamknąć zgłoszenie, zawiesić autora albo przywrócić mu możliwość publikacji.
+- Ukrycie lub usunięcie z biblioteki nie musi oznaczać natychmiastowego skasowania danych z bazy; status i ograniczona historia decyzji mogą być zachowane ze względów bezpieczeństwa i audytu.
 
 ## 6. Zgłaszanie i blokowanie
 
@@ -56,18 +57,18 @@ Użytkownik może zablokować autora. Blokada działa wzajemnie w publicznej bib
 ## 7. Działania moderatora
 
 W zależności od sprawy moderator może:
-- zatwierdzić, odrzucić lub usunąć talię z biblioteki;
-- oznaczyć zgłoszenie jako rozpatrywane, a następnie je rozwiązać lub odrzucić;
+- oznaczyć zgłoszenie jako rozpatrywane, a następnie je rozwiązać lub zamknąć;
+- ukryć albo usunąć zgłoszoną talię z biblioteki;
 - zawiesić możliwość publikowania przez autora albo przywrócić tę możliwość;
-- zapisać powód i działanie w historii moderacji.
+- zapisać powód i działanie w ograniczonej historii moderacji.
 
-Nadużycia, powtarzające się naruszenia lub próby obchodzenia moderacji mogą skutkować odrzucaniem kolejnych talii, usunięciem treści albo zawieszeniem możliwości publikacji.
+Nadużycia, powtarzające się naruszenia lub próby obchodzenia zasad mogą skutkować usunięciem treści albo zawieszeniem możliwości publikacji. Nie prowadzimy rutynowej ręcznej akceptacji każdej talii przed publikacją.
 
 ## 8. Zgłoszenia naruszeń prawa i odwołania
 
 **Kontakt do zgłaszania praw autorskich, naruszeń prawa i odwołań:** [DECYZJA WYDAWCY: opublikowany, monitorowany adres kontaktowy lub formularz i wymagane informacje].
 
-Dla spraw dotyczących praw autorskich procedura powinna umożliwiać wskazanie materiału, lokalizacji treści, podstawy zgłoszenia, danych zgłaszającego i oświadczenia o prawdziwości zgłoszenia. Nie publikować tej procedury jako aktywnej, dopóki kanał nie będzie działał i nie zostanie ustalona osoba odpowiedzialna za obsługę.
+Dla formalnych zgłoszeń dotyczących nielegalnych treści należy zapewnić osobny, łatwo dostępny kanał elektroniczny, który pozwala precyzyjnie wskazać treść i jej lokalizację, wyjaśnić podstawę zgłoszenia, podać wymagane dane kontaktowe i złożyć oświadczenie dobrej wiary. Zwykły przycisk „Zgłoś talię” w aplikacji nie jest automatycznie pełną procedurą z art. 16 DSA. Nie publikować takiej procedury jako aktywnej, dopóki wymagany formularz, potwierdzenia, informacja o decyzji i osoba odpowiedzialna nie będą działały.
 
 ## 9. Czas reakcji i kontakt
 
@@ -84,15 +85,15 @@ Zasady mogą być aktualizowane, gdy zmieni się aplikacja lub wymagania bezpiec
 
 # AltCards — Community Rules
 
-**Version:** 0.1-draft  
+**Version:** 1.0-draft (acceptance identifier planned: v1.0-2026-12-05)  
 **Status:** publication draft, subject to publisher contact details and approval.  
 **Applies to:** public decks shared in the AltCards library.
 
 ## 1. Purpose and scope
 
-The public library helps users share learning materials. Every new deck and every material change to an approved deck enters manual review. A deck is not public until a moderator approves it. Editing the title, language or content of an approved deck sends it back for review.
+The public library helps users share learning materials. A new or edited deck becomes public immediately after it passes a limited automatic rules-based filter. An administrator does not pre-approve every deck. The filter checks selected, clear patterns and cannot detect every violation. Users can report decks, and a moderator may review a report, hide or remove content, and suspend publishing access.
 
-These rules cover deck names, flashcard text, examples, context, images and other material submitted with a deck.
+These rules cover deck names, flashcard text, examples, context, images and other material submitted with a deck. By selecting “Share” and confirming publication, the user confirms that they have read and accept this version of the Community Rules.
 
 ## 2. Acceptable content
 
@@ -123,13 +124,14 @@ Before submitting a deck, make sure you have the rights or permission needed to 
 
 **[PUBLISHER DECISION — LEGAL APPROVAL REQUIRED]** Before public launch, approve the licence granted to AltCards to host, store, display and copy decks to the extent needed to operate the library. This section is not a complete content licence agreement.
 
-## 5. Pre-publication moderation
+## 5. Publication and pre-sharing filtering
 
-- A new deck is marked as awaiting review.
-- Only an authorized moderator can approve, reject or remove a deck from the public library.
-- An approved deck becomes public.
-- A material edit to an approved deck returns it to the moderation queue.
-- Rejection or removal from the public library does not necessarily mean immediate deletion from the database; status and decision history may be retained for safety and audit purposes.
+- Before first sharing, a user must confirm acceptance of the current Community Rules. The app records the accepted rules version and timestamp on the server.
+- A new deck is checked by a limited server-side rules-based filter. If the filter does not block it, the deck becomes public without manual moderator approval.
+- A material edit to a public deck passes through the same filter; if it passes, the deck remains public.
+- The filter is not a human moderator, does not use AI and cannot detect every violation. Users should report content that gets through the filter.
+- After a report, a moderator may hide or remove the deck, resolve the report, suspend the author or restore publishing access.
+- Hiding or removing a deck from the library does not necessarily mean immediate database deletion; status and limited decision history may be retained for safety and audit purposes.
 
 ## 6. Reporting and blocking
 
@@ -140,18 +142,18 @@ Users can block a creator. Blocking is reciprocal within the public library: nei
 ## 7. Moderator actions
 
 Depending on the case, a moderator may:
-- approve, reject or remove a deck from the library;
 - mark a report as under review and later resolve or dismiss it;
+- hide or remove a reported deck from the library;
 - suspend an author's ability to publish or restore that ability;
-- record the reason and action in moderation history.
+- record the reason and action in limited moderation history.
 
-Abuse, repeated violations or attempts to evade moderation may result in further deck rejections, content removal or suspension of publishing privileges.
+Abuse, repeated violations or attempts to evade the rules may result in content removal or suspension of publishing privileges. Decks are not routinely pre-approved by a human moderator.
 
 ## 8. Legal notices and appeals
 
 **Contact for copyright notices, legal complaints and appeals:** [PUBLISHER DECISION: published, monitored contact address or form and required information].
 
-A copyright process should allow a claimant to identify the work, locate the material, explain the basis of the claim, provide contact information and make a statement of accuracy. Do not publish this procedure as operational until the channel works and a person is assigned to handle it.
+Formal notices concerning allegedly illegal content require a separate, easy-to-access electronic channel that lets the notifier identify the content and its location, explain the legal basis, provide required contact information and make a good-faith statement. The ordinary in-app “Report deck” action is not automatically a complete notice mechanism under DSA Article 16. Do not publish such a procedure as operational until the required form, acknowledgements, decision notice and responsible contact are working.
 
 ## 9. Response target and contact
 
@@ -168,15 +170,15 @@ These rules may be updated when the app or safety requirements change. The publi
 
 # AltCards — Normas de la comunidad
 
-**Versión:** 0.1-draft  
+**Versión:** 1.0-draft (identificador de aceptación previsto: v1.0-2026-12-05)  
 **Estado:** borrador para publicación, sujeto a la inclusión de los datos de contacto del editor y a su aprobación.  
 **Se aplica a:** los mazos públicos compartidos en la biblioteca de AltCards.
 
 ## 1. Finalidad y alcance
 
-La biblioteca pública permite compartir materiales de aprendizaje. Cada mazo nuevo y cada cambio sustancial de un mazo aprobado pasan por una revisión manual. Un mazo no es público hasta que lo aprueba un moderador. Si se edita el título, el idioma o el contenido de un mazo aprobado, vuelve a la cola de revisión.
+La biblioteca pública permite compartir materiales de aprendizaje. Un mazo nuevo o editado se hace público inmediatamente después de superar un filtro automático limitado basado en reglas. Un administrador no aprueba previamente cada mazo. El filtro comprueba patrones seleccionados y claros, pero no puede detectar todas las infracciones. Los usuarios pueden denunciar mazos y un moderador puede revisar la denuncia, ocultar o retirar contenido y suspender los permisos de publicación.
 
-Estas normas cubren los nombres de los mazos, el texto de las tarjetas, los ejemplos, el contexto, las imágenes y otros materiales enviados con el mazo.
+Estas normas cubren los nombres de los mazos, el texto de las tarjetas, los ejemplos, el contexto, las imágenes y otros materiales enviados con el mazo. Al seleccionar «Compartir» y confirmar la publicación, el usuario declara que ha leído y acepta esta versión de las Normas de la comunidad.
 
 ## 2. Contenido permitido
 
@@ -207,13 +209,14 @@ Antes de enviar un mazo, asegúrate de tener los derechos o permisos necesarios 
 
 **[DECISIÓN DEL EDITOR — REQUIERE APROBACIÓN JURÍDICA]** Antes del lanzamiento público, debe aprobarse la licencia concedida a AltCards para alojar, almacenar, mostrar y copiar mazos en la medida necesaria para operar la biblioteca. Esta sección no constituye un acuerdo completo de licencia de contenido.
 
-## 5. Moderación antes de publicar
+## 5. Publicación y filtro previo a compartir
 
-- Los mazos nuevos quedan marcados como pendientes de revisión.
-- Solo un moderador autorizado puede aprobar, rechazar o retirar un mazo de la biblioteca pública.
-- Un mazo aprobado pasa a ser público.
-- Una modificación sustancial de un mazo aprobado lo devuelve a la cola de moderación.
-- El rechazo o la retirada de la biblioteca pública no implica necesariamente la eliminación inmediata de la base de datos; el estado y el historial de decisiones pueden conservarse por motivos de seguridad y auditoría.
+- Antes de compartir por primera vez, el usuario debe confirmar que acepta la versión vigente de estas Normas de la comunidad. La aplicación registra en el servidor la versión aceptada y la fecha/hora.
+- Un mazo nuevo pasa por un filtro automático limitado basado en reglas en el servidor. Si el filtro no lo bloquea, el mazo se publica sin aprobación manual de un moderador.
+- Una modificación sustancial de un mazo público pasa por el mismo filtro; si lo supera, el mazo sigue siendo público.
+- El filtro no es un moderador humano, no utiliza IA y no detecta todas las infracciones. Los usuarios deben denunciar el contenido que supere el filtro.
+- Tras una denuncia, un moderador puede ocultar o retirar el mazo, resolver la denuncia, suspender al autor o restablecer sus permisos de publicación.
+- Ocultar o retirar un mazo de la biblioteca no implica necesariamente su eliminación inmediata de la base de datos; el estado y un historial limitado pueden conservarse por motivos de seguridad y auditoría.
 
 ## 6. Denuncias y bloqueos
 
@@ -224,18 +227,18 @@ Los usuarios pueden bloquear a un creador. El bloqueo es recíproco en la biblio
 ## 7. Acciones de moderación
 
 Según el caso, un moderador puede:
-- aprobar, rechazar o retirar un mazo de la biblioteca;
 - marcar una denuncia como en revisión y después resolverla o descartarla;
+- ocultar o retirar un mazo denunciado de la biblioteca;
 - suspender la capacidad de publicar de un autor o restablecerla;
-- registrar el motivo y la acción en el historial de moderación.
+- registrar el motivo y la acción en un historial limitado de moderación.
 
-El abuso, las infracciones repetidas o los intentos de eludir la moderación pueden dar lugar a nuevos rechazos, retirada de contenido o suspensión de los permisos de publicación.
+El abuso, las infracciones repetidas o los intentos de eludir las normas pueden dar lugar a la retirada del contenido o a la suspensión de los permisos de publicación. Los mazos no se someten a una aprobación humana rutinaria antes de publicarse.
 
 ## 8. Avisos legales y apelaciones
 
 **Contacto para avisos de derechos de autor, reclamaciones legales y apelaciones:** [DECISIÓN DEL EDITOR: dirección de contacto o formulario publicado y supervisado, con la información requerida].
 
-Un procedimiento de derechos de autor debe permitir identificar la obra, localizar el material, explicar la base de la reclamación, facilitar datos de contacto y realizar una declaración de veracidad. No publiques este procedimiento como operativo hasta que el canal funcione y haya una persona responsable de atenderlo.
+Los avisos formales sobre contenido presuntamente ilegal requieren un canal electrónico separado y fácil de usar que permita identificar el contenido y su ubicación, explicar la base jurídica, facilitar los datos de contacto requeridos y realizar una declaración de buena fe. La acción habitual «Denunciar mazo» dentro de la aplicación no constituye automáticamente un mecanismo completo conforme al artículo 16 del DSA. No publiques este procedimiento como operativo hasta que funcionen el formulario requerido, los acuses de recibo, la notificación de la decisión y el contacto responsable.
 
 ## 9. Objetivo de respuesta y contacto
 
