@@ -71,8 +71,8 @@ The migration includes a schema preflight and stops if key existing table/column
 1. Open the Supabase project used by AltCards and run `supabase/preflight/ugc_moderation_preflight.sql` in the SQL Editor.
 2. Save/review the schema, RLS policies, foreign keys and row counts. Confirm `shared_decks.author_id`, `deck_copies.user_id` and `profiles.id` are UUIDs; confirm the fields referenced by the app exist. The live schema may currently allow NULL in the two ownership columns: verify their NULL counts are zero. The migration checks this again inside its transaction and then applies `NOT NULL`. Stop if any NULL is found or moderation columns/tables already exist.
 3. Review the migration SQL. Do not apply it if the preflight differs from the assumptions or an existing policy has an unexpected effect. The migration is not self-authorizing and has not been run against the production database from this repository.
-4. Apply `supabase/migrations/202612050001_ugc_moderation.sql` once, in a maintenance window. It runs in a transaction.
-5. In Supabase Dashboard → Authentication → Users, copy the owner account's UUID. Grant the moderator role in the SQL Editor:
+4. Production deployment completed on 2026-12-05: the base migration and the two follow-up private-helper migrations listed above were applied. For a fresh project, apply all three in filename order after the preflight.
+5. The production owner moderator grant was completed on 2026-12-05. For a fresh project, in Supabase Dashboard → Authentication → Users, copy the owner account's UUID and grant the moderator role in the SQL Editor:
 
    ```sql
    INSERT INTO public.ugc_moderators (user_id)
@@ -83,8 +83,8 @@ The migration includes a schema preflight and stops if key existing table/column
    ```
 
    Replace the placeholder with the owner's own Auth user UUID. Do not use an email address, place a user UUID in a migration, or expose moderator assignment in the ordinary client.
-6. Create three disposable non-moderator Auth accounts (A, B and C), one moderator account (the owner), and one fresh pending test deck owned by B. Ensure User A has no existing copy or open report for that test deck. Run `tests/sql/ugc_moderation_verification.sql` after replacing the UUID/deck placeholders; the transaction rolls back its test changes. Then complete the end-to-end checklist below.
-7. Only then proceed with the UI integration in Issue #132. Do not close #131 or claim moderation is active until the SQL has been applied and the checks pass.
+6. The production deployment was verified with authenticated role simulation and a transactional end-to-end smoke test using three existing non-moderator Auth accounts and the owner moderator account. All fixtures were rolled back. For a fresh project, create disposable test users A/B/C, one moderator account and a fresh pending deck, then run `tests/sql/ugc_moderation_verification.sql` after replacing its placeholders.
+7. The database gate is complete; proceed with Issue #132 UI integration. Do not claim App Store UGC readiness until the UI, published contact and real report-response process are operational.
 
 ## RPC contract for the shared app
 
