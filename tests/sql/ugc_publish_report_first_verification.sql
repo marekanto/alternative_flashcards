@@ -229,17 +229,21 @@ BEGIN
   END IF;
 
   IF NOT EXISTS (
-    SELECT 1 FROM public.ugc_deck_reports
-    WHERE id = v_report_id AND status = 'resolved'
+    SELECT 1
+    FROM public.ugc_get_moderation_actions(100) AS action_row
+    WHERE action_row.report_id = v_report_id
+      AND action_row.action = 'report_resolved'
   ) THEN
-    RAISE EXCEPTION 'Moderator did not resolve the test report.';
+    RAISE EXCEPTION 'Moderator report resolution was not written to the moderator-only audit RPC.';
   END IF;
 
   IF NOT EXISTS (
-    SELECT 1 FROM public.ugc_moderation_actions
-    WHERE target_deck_id = v_deck_id AND action = 'deck_removed'
+    SELECT 1
+    FROM public.ugc_get_moderation_actions(100) AS action_row
+    WHERE action_row.target_deck_id = v_deck_id
+      AND action_row.action = 'deck_removed'
   ) THEN
-    RAISE EXCEPTION 'Deck removal was not written to the moderation audit.';
+    RAISE EXCEPTION 'Deck removal was not written to the moderator-only audit RPC.';
   END IF;
 END;
 $moderation_checks$;
