@@ -354,7 +354,7 @@ const TR={
   'ui.lang':{pl:'Język interfejsu',en:'Interface language',es:'Idioma de la interfaz'},'ui.pet':{pl:'Wybierz zwierzaka',en:'Choose pet',es:'Elige mascota'},'ui.pet.dog':{pl:'🐕 Piesek',en:'🐕 Dog',es:'🐕 Perro'},'ui.pet.cat':{pl:'🐈 Kotek',en:'🐈 Cat',es:'🐈 Gato'},'ui.nick':{pl:'Pseudonim',en:'Nickname',es:'Apodo'},'ui.nick.change':{pl:'Zmień nick',en:'Change nickname',es:'Cambiar apodo'},
   'lang.other':{pl:'Inne (język systemowy)',en:'Other (system language)',es:'Otro (idioma del sistema)'},
   'library.title':{pl:'Biblioteka publiczna',en:'Public Library',es:'Biblioteca pública'},'library.desc':{pl:'Przeglądaj zatwierdzone talie. Możesz zgłaszać treści i blokować autorów.',en:'Browse approved decks. You can report content and block creators.',es:'Explora mazos aprobados. Puedes denunciar contenido y bloquear autores.'},
-  'library.copy':{pl:'Kopiuj',en:'Copy',es:'Copiar'},'library.copied':{pl:'Skopiowano! Sprawdź zakładkę Talie.',en:'Copied! Check the Decks tab.',es:'¡Copiado! Revisa la pestaña Mazos.'},'library.empty':{pl:'Brak udostępnionych talii.',en:'No shared decks.',es:'No hay mazos compartidos.'},'library.author':{pl:'Autor',en:'Author',es:'Autor'},'library.alreadyCopied':{pl:'Już skopiowałeś tę talię.',en:'Already copied this deck.',es:'Ya has copiado este mazo.'},'library.loading':{pl:'Ładowanie...',en:'Loading...',es:'Cargando...'},'library.copies':{pl:'kopii',en:'copies',es:'copias'},'library.suspicious':{pl:'Podejrzane zachowanie: skopiowałeś i usunąłeś tę talię dzisiaj. Spróbuj ponownie jutro.',en:'Suspicious behavior: you copied and deleted this deck today. Try again tomorrow.',es:'Comportamiento sospechoso: copiaste y eliminaste este mazo hoy. Inténtalo mañana.'},'library.notFound':{pl:'Nie znaleziono talii',en:'Deck not found',es:'Mazo no encontrado'},
+  'library.copyFailed':{pl:'Serwer nie zezwolił na skopiowanie talii',en:'The server did not allow this deck to be copied',es:'El servidor no permitió copiar este mazo'},'library.copy':{pl:'Kopiuj',en:'Copy',es:'Copiar'},'library.copied':{pl:'Skopiowano! Sprawdź zakładkę Talie.',en:'Copied! Check the Decks tab.',es:'¡Copiado! Revisa la pestaña Mazos.'},'library.empty':{pl:'Brak udostępnionych talii.',en:'No shared decks.',es:'No hay mazos compartidos.'},'library.author':{pl:'Autor',en:'Author',es:'Autor'},'library.alreadyCopied':{pl:'Już skopiowałeś tę talię.',en:'Already copied this deck.',es:'Ya has copiado este mazo.'},'library.loading':{pl:'Ładowanie...',en:'Loading...',es:'Cargando...'},'library.copies':{pl:'kopii',en:'copies',es:'copias'},'library.suspicious':{pl:'Podejrzane zachowanie: skopiowałeś i usunąłeś tę talię dzisiaj. Spróbuj ponownie jutro.',en:'Suspicious behavior: you copied and deleted this deck today. Try again tomorrow.',es:'Comportamiento sospechoso: copiaste y eliminaste este mazo hoy. Inténtalo mañana.'},'library.notFound':{pl:'Nie znaleziono talii',en:'Deck not found',es:'Mazo no encontrado'},
   'library.search':{pl:'Szukaj talii...',en:'Search decks...',es:'Buscar mazos...'},'library.catLangs':{pl:'Języki',en:'Languages',es:'Idiomas'},'library.catOther':{pl:'Inne',en:'Other',es:'Otros'},
   'moderation.mySubmissions':{pl:'Moje publikacje',en:'My submissions',es:'Mis publicaciones'},
   'moderation.submissionsEmpty':{pl:'Nie masz jeszcze udostępnionych talii.',en:'You have not submitted any decks yet.',es:'Aún no has enviado ningún mazo.'},
@@ -965,7 +965,14 @@ Sync = {
       const {error:e3} = await this.client.from('deck_copies').insert({user_id:this.user.id, deck_id:sharedId});
       if(e3) {
         console.warn('deck_copies INSERT:', e3.message);
-        if(/duplicate key|unique/i.test(e3.message)) return 'Błąd: konflikt UNIQUE w deck_copies';
+        // The server is authoritative: a block, suspension or moderation change
+        // may happen after the catalogue was loaded. Never keep a local copy
+        // when the server refuses to record it.
+        S.decks = S.decks.filter(deck => deck.id !== newDeckId);
+        S.cards = S.cards.filter(card => card.deck !== newDeckId);
+        save();
+        if(/duplicate key|unique/i.test(e3.message)) return t('library.alreadyCopied');
+        return t('library.copyFailed') + ': ' + e3.message;
       }
       const {data:sd} = await this.client.from('shared_decks').select('author_id').eq('id', sharedId).single();
       if(sd && sd.author_id !== this.user.id){
