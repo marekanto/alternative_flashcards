@@ -2,7 +2,7 @@
 
 **Status:** Not ready for public release; release candidate not tagged  
 **Last reviewed:** 2026-12-05  
-**Baseline:** `main` after PR #130 (offline profile recovery)  
+**Baseline:** `main` after PR #139 (in-app moderation UI), reviewed 2026-12-05  
 **Tracking issue:** [#124 — Prepare AltCards stable release candidate and app-store submission](https://github.com/marekanto/alternative_flashcards/issues/124)
 
 This document separates what CI has actually demonstrated from behavior that still needs end-to-end or physical-device verification. A successful native build or simulator launch is not evidence that every app feature works on a phone.
@@ -33,7 +33,7 @@ The iOS bootstrap selects the first available iPhone Simulator. Run #47431639238
 | Platform interactions | Pending | Keyboard/safe areas, Android Back, iOS suspend/resume, file picker, clipboard, speech synthesis and external links |
 | Shared library and account deletion | Pending | Test sharing/copy/unshare with test accounts; test deletion only with a disposable account and verify backend cleanup |
 | User-generated content moderation (Apple 1.2) | Release blocker | Production moderation database/RLS/RPCs are deployed and transactional smoke-tested; owner moderator role is granted. #132 shared UI merged in PR #139 (approved-only browsing, report/block flows, own submission statuses and moderator queue/actions); UI contract tests and full CI runs #143/#144 passed. Production test-account/device verification, a verified publisher support contact and an operational response process remain required before App Store submission. |
-| Privacy policy and App Privacy | Release blocker | Complete #133 only after confirming publisher/contact, Supabase region and RLS/Auth settings, Web3Forms configuration/retention, Wikimedia/PONS flows and any shipped AI bridge |
+| Privacy policy and App Privacy | Release blocker | Drafts and source inventory are prepared in PR #140: `docs/PRIVACY_POLICY_DRAFT.md`, `docs/COMMUNITY_RULES.md`, `docs/APP_STORE_PRIVACY_INVENTORY.md`. Do not publish until owner/legal/provider decisions, profile visibility remediation, AI-bridge verification, retention and final iOS SDK privacy report are complete. |
 | Authentication recovery and deletion | Release blocker | Complete #134: email confirmation, password reset/deep links, and end-to-end deletion with a disposable account |
 | Wikimedia file attribution | Release blocker for Commons images | Complete #135: show and retain per-file author, source, credit and license details; legacy images must remain readable |
 | Physical Android test | Blocked by device availability | Owner or tester needs to complete the Android device checklist |
@@ -52,28 +52,38 @@ This is a source-code inventory, not a legal policy. Confirm actual Supabase pro
 ### Account and learning data
 
 - **Authentication:** email/password registration and sign-in through Supabase Auth.
-- **Profile:** nickname stored/read through the `profiles` table.
+- **Profile:** nickname stored/read through the `profiles` table. Production RLS inspection on 2026-12-05 found that `profiles` has an unconditional public SELECT policy and anon/authenticated both have SELECT table privilege. The table contains `id`, `nickname` and `created_at`; all are publicly readable. Narrow this access to the minimum required before public launch.
 - **Learning state:** the app saves its full state locally under `localStorage` key `altcards-v1`. When signed in, the state is uploaded to and downloaded from Supabase `app_states`; this includes decks, cards, study history/progress and settings.
 - **Synchronization metadata:** a local `altcards-unsynced-at` marker is used to track pending upload state.
 - **XP and leaderboard:** XP events are written to `xp_logs`; the app calls `get_leaderboard` and displays nicknames and XP totals.
 - **Shared decks:** when a user explicitly shares a deck, the app sends its name, language and card front/back/context/image URL data to `shared_decks`. Copy relationships are recorded through `deck_copies`.
-- **Account deletion:** the app invokes the Supabase RPC `delete_user_account`, then signs out and removes the local `altcards-v1` state. Backend cascade/deletion behavior has not been independently verified.
+- **Account deletion:** the app invokes the Supabase RPC `delete_user_account`, then signs out and removes the local `altcards-v1` state. Read-only inspection of the production function and foreign keys indicates profile, app state, XP, owned shared decks, copy relationships, blocks and target suspensions are deleted/cascaded; report/audit content can remain with linked user IDs set NULL. Copies already embedded in other users' `app_states` are not automatically deleted by the source-deck foreign key. This is schema-level evidence only; a disposable-account end-to-end test remains in #134.
 
 ### Optional third-party requests
 
 - **Feedback:** an explicit feedback submission sends the message and the signed-in user's email (or the literal value `Anonim` when signed out) to Web3Forms.
 - **Image search:** when the app searches for a card image, it sends the card front text and, as a fallback, card back text to Wikimedia Commons' API. Returned image URLs may be stored in the user's learning state.
 - **Dictionary link:** when a user opens the PONS link from the add-card view, the card front text is included in the external query URL.
-- **AI suggestion bridge:** the source contains optional host-provided bridges (`window.webkit.messageHandlers.tr` or `window.claude`). Verify whether either bridge is present in the shipped web/native environment and identify its provider/data flow before claiming that no AI processing occurs.
-- No analytics or advertising SDK is declared in the inspected `package.json`; confirm the final native projects and store build configuration do not add one.
+- **AI suggestion bridge:** `suggest()` contains an optional host-provided bridge (`window.webkit.messageHandlers.tr` or `window.claude`) that can receive the card text, language and translation direction. Repository search found no matching native registration in Android/iOS sources, but the final build and host runtime still need verification. Do not claim that no AI processing occurs until verified.
+- **Packages:** `package.json` declares Capacitor 8.6.3, Supabase JS 2.120.0 and esbuild 0.28.2; no analytics, advertising or AI SDK is declared there. This is not a complete native archive or provider audit.
+- **Apple SDK privacy:** Capacitor is on Apple's list of SDKs requiring a privacy manifest and signature. A repository search did not find an app-level `PrivacyInfo.xcprivacy`; inspect the final iOS archive and Xcode privacy report because the SDK may bundle its own manifest.
 
 ### Privacy and security verification still required
 
-- Confirm Supabase region, Auth settings, email confirmation, password recovery, RLS policies and access rules for `app_states`, `profiles`, `xp_logs`, `shared_decks` and `deck_copies`.
-- Confirm the exact deletion behavior of `delete_user_account`, including Auth identity, profile, learning state, XP records and shared content; establish what happens to decks copied by other users.
-- Confirm Web3Forms configuration, permitted domains, retention and abuse controls.
-- Identify the legal publisher/controller, support contact, privacy-policy URL and the exact store disclosures required for each platform.
-- Do not publish a privacy policy based on assumptions about provider retention, location, legal basis or deletion guarantees.
+- Production database region confirmed as `eu-north-1`; this does not verify the locations of Auth services, logs, backups, support systems or provider subprocessors. Verify the full Supabase data-processing and transfer map.
+- RLS is enabled on `app_states`, `profiles`, `xp_logs`, `shared_decks`, `deck_copies` and UGC tables. The `profiles` SELECT policy is `USING (true)` and anon/authenticated have SELECT privilege; publicly readable columns include profile ID, nickname and creation date. Remediate or document the minimum public exposure before launch.
+- The current `delete_user_account()` function and FK actions were inspected. The expected cascade/nulling behavior is described in `docs/APP_STORE_PRIVACY_INVENTORY.md`; a disposable-user end-to-end test remains in #134.
+- Confirm Web3Forms account/recipient, provider role, allowed domains, retention, location, subprocessors, transfer mechanism and abuse controls.
+- Confirm Wikimedia request logs/retention and PONS transfer details; distinguish user-opened PONS navigation from app API calls.
+- Verify the optional AI host bridge in final web/native builds. No bridge registration was found in the repository's native code, but an injected host bridge is still possible.
+- Identify the legal publisher/controller, address, DPO status if applicable, support contact, policy URL, legal basis per purpose and data-retention criteria.
+- Decide retention/deletion treatment for moderation report details and audit history. Current schema retains report details after reporter ID is set NULL and retains audit rows with actor/target IDs detached.
+- Complete the App Store privacy-label worksheet and review Capacitor's manifest/signature in the final iOS archive.
+- Do not publish the drafts until all provider, legal and owner inputs are verified.
+
+### Draft privacy and community documents (PR #140)
+
+Internal trilingual drafts and an evidence-based App Store disclosure worksheet are in `docs/PRIVACY_POLICY_DRAFT.md`, `docs/COMMUNITY_RULES.md` and `docs/APP_STORE_PRIVACY_INVENTORY.md`. They are deliberately marked **do not publish** while the publisher identity/contact, legal bases, provider terms/retention, AI bridge runtime, and profile table exposure remain unresolved. The source inventory records the observed production `profiles` public SELECT policy and the schema-level account-deletion behavior. It also distinguishes a user-opened PONS link from requests directly made by AltCards.
 
 ## 4. UGC moderation model and implementation plan
 
@@ -83,11 +93,11 @@ The release plan retains the public shared-deck library and implements full mode
 - #131: code merged to main: migration, preflight, server-side RLS/RPCs and SQL verification.
 - #136: production Supabase deployment and verification completed on 2026-12-05; the gate is passed and #132 UI implementation can proceed.
 - #132: moderation UI merged in PR #139; report/block/unblock, author submission status, moderator-only review/actions, community rules and an in-app support entry point are in the shared application. UI contract tests and full CI passed; production test-account/physical-device checks remain.
-- #133: prepare policy, community rules, contact route and App Store privacy inventory; do not invent missing legal/provider facts.
+- #133: privacy-policy, community-rules and App Store inventory drafts are prepared in PR #140. Verified findings and unresolved publisher/provider/retention inputs are recorded in `docs/APP_STORE_PRIVACY_INVENTORY.md`; the documents remain internal drafts, not published policies.
 - #134: verify password recovery, email confirmation/deep links and full account deletion.
 - #135: persist and display per-file Wikimedia Commons attribution and license metadata.
 
-No AI moderation provider, analytics, advertisements or new recurring service is introduced. The moderation database/RLS/RPC foundation is now applied to production and smoke-tested. Repository UI work remains in #132; database deployment alone does not complete the user-facing moderation workflow or App Store UGC requirements.
+No AI moderation provider, analytics, advertisements or new recurring service is introduced. The moderation database/RLS/RPC foundation and UI are on main. The public contact route and operational response target still need owner confirmation.
 
 ## 5. Manual regression checklist
 
