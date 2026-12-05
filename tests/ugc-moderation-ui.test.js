@@ -36,11 +36,10 @@ test("users can report decks and manage reciprocal creator blocks through server
   assert.match(ui, /catch \(error\)[\s\S]*?ugc-report-error/);
 });
 
-test("moderator access and all moderation actions are server-authorized", () => {
+test("moderator UI is report-led and does not require a pre-publication approval queue", () => {
   assert.match(ui, /client\.rpc\('ugc_is_moderator'\)/);
   assert.match(ui, /_libIsModerator = !moderatorResult\.error && moderatorResult\.data === true/);
   for (const rpc of [
-    "ugc_get_moderation_queue",
     "ugc_get_moderation_reports",
     "ugc_get_moderation_actions",
     "ugc_moderate_shared_deck",
@@ -51,10 +50,13 @@ test("moderator access and all moderation actions are server-authorized", () => 
   ]) {
     assert.ok(app.includes("'" + rpc + "'") || app.includes("rpc('" + rpc + "'"), "missing " + rpc);
   }
-  assert.match(ui, /p_action:action/);
+  assert.doesNotMatch(ui, /client\.rpc\('ugc_get_moderation_queue'\)/);
+  assert.doesNotMatch(ui, /ugcButton\(t\('moderation\.approve'\)/);
+  assert.match(ui, /data-ugc-mod/);
+  assert.match(ui, /ugcModerateDeck\(id, 'removed'\)/);
+  assert.match(ui, /isPublished \? ugcButton\(t\('moderation\.remove'\)/);
   assert.match(ui, /p_resolution:resolution/);
   assert.match(ui, /p_user_id:userId/);
-  assert.match(ui, /data-ugc-mod/);
 });
 
 test("all newly introduced moderation labels include Polish, English and Spanish", () => {
@@ -64,7 +66,6 @@ test("all newly introduced moderation labels include Polish, English and Spanish
     "moderation.reportSent",
     "moderation.guidelines",
     "moderation.moderator",
-    "moderation.approve",
     "moderation.suspend",
     "moderation.restore",
     "moderation.status.pending",
@@ -79,7 +80,7 @@ test("all newly introduced moderation labels include Polish, English and Spanish
 
 test("user-generated content is escaped before it is inserted into moderation UI", () => {
   assert.match(ui, /esc\(deck\.name/);
-  assert.match(ui, /esc\(card\.front/);
+  assert.match(ui, /esc\(report\.deck_name/);
   assert.match(ui, /esc\(report\.details/);
   assert.match(ui, /esc\(action\.reason/);
 });
@@ -98,7 +99,20 @@ test("a server-side copy denial rolls back the optimistic local deck and cards",
   assert.match(app, /return t\(\x27library\.copyFailed\x27\) \+ \x27: \x27 \+ e3\.message/);
 });
 
-test("submission messaging does not claim that a pending deck is already public", () => {
-  assert.match(app, /Deck submitted for review\. It will be public after approval\./);
-  assert.match(app, /Wysłać talię/);
+test("sharing accepts the versioned Community Rules and describes immediate publication", () => {
+  assert.match(app, /ugc_accept_community_rules/);
+  assert.match(app, /p_policy_version:'v1\.0-2026-12-05'/);
+  assert.match(app, /Deck published in the public library\./);
+  assert.match(app, /Publish \{n\} now\?/);
+  assert.match(app, /const confirmation = t\('moderation\.rulesText'\)/);
+  assert.match(app, /Opublikować talię/);
+  assert.match(app, /moderation\.filterBlocked/);
+  assert.match(app, /moderation\.acceptRulesError/);
+  assert.match(app, /limited automatic rules-based filter/);
+});
+
+test("public sharing and edits are not described as requiring human pre-approval", () => {
+  assert.match(app, /becomes public immediately after a limited automatic rules-based filter/);
+  assert.doesNotMatch(app, /Every new or edited deck is manually reviewed/);
+  assert.doesNotMatch(app, /will be visible after approval/);
 });

@@ -35,7 +35,7 @@ Nie należy umieszczać w fiszkach haseł, danych logowania ani informacji poufn
 ### Publiczne talie i moderacja
 Udostępnienie talii jest działaniem dobrowolnym. Przekazywane są jej nazwa, język i zawartość fiszek, w tym tekst, kontekst i zapisane adresy obrazów, wraz z identyfikatorem autora i danymi technicznymi potrzebnymi do obsługi biblioteki.
 
-Nowe i edytowane talie trafiają do kolejki ręcznej moderacji. Talia jest widoczna dla innych użytkowników dopiero po zatwierdzeniu. Zatwierdzona talia może być wyświetlana i kopiowana w publicznej bibliotece; pseudonim autora może być pokazywany przy talii. Zgłoszenie użytkownika, blokada i dane kolejki moderacyjnej nie są publiczne.
+Nowe i edytowane talie przechodzą ograniczony, automatyczny filtr regułowy po stronie serwera. Jeśli filtr ich nie zablokuje, stają się publiczne od razu i mogą być wyświetlane oraz kopiowane w bibliotece; pseudonim autora może być pokazywany przy talii. Administrator nie zatwierdza każdej talii przed publikacją. Filtr nie wykrywa wszystkich naruszeń. Użytkownicy mogą zgłaszać publiczne talie i blokować autorów; moderator może po zgłoszeniu ukryć lub usunąć talię albo zawiesić możliwość publikowania. Zgłoszenia i historia działań moderatora nie są publiczne.
 
 W związku z bezpieczeństwem i moderacją przetwarzane mogą być:
 - identyfikatory autora, osoby zgłaszającej i moderatora;
@@ -81,7 +81,7 @@ Dane mogą być przetwarzane w celu:
 - zapisu, synchronizacji i przywracania nauki;
 - udostępniania i kopiowania publicznych talii;
 - wyświetlania pseudonimu i rankingu XP;
-- zapobiegania nadużyciom, ręcznej moderacji, rozpatrywania zgłoszeń i egzekwowania zasad społeczności;
+- zapobiegania nadużyciom za pomocą ograniczonego filtra regułowego, rozpatrywania zgłoszeń, blokowania autorów, usuwania treści i egzekwowania zasad społeczności;
 - odpowiedzi na dobrowolnie wysłane opinie;
 - realizacji wyszukiwania obrazów i słownika, gdy użytkownik uruchomi te funkcje.
 
@@ -183,7 +183,7 @@ Do not store passwords, credentials or confidential information in flashcards. U
 ### Public decks and moderation
 Sharing a deck is voluntary. The app sends its name, language and flashcard content, including text, context and stored image URLs, with the author identifier and technical fields needed to operate the library.
 
-New and edited decks enter a manual review queue. A deck is visible to other users only after approval. Approved decks may be displayed and copied in the public library; the author's nickname may be shown beside a deck. User reports, blocks and moderation queue data are not public.
+New and edited decks pass through a limited server-side rules-based filter. If the filter does not block them, they become public immediately and may be displayed and copied in the library; the author's nickname may be shown beside a deck. An administrator does not pre-approve every deck. The filter cannot detect every violation. Users can report public decks and block creators; a moderator may hide/remove a deck or suspend publishing after a report. Reports and moderator action history are not public.
 
 Safety and moderation may involve:
 - author, reporter and moderator identifiers;
@@ -229,7 +229,7 @@ Data may be processed to:
 - store, synchronize and restore learning progress;
 - share and copy public decks;
 - display nicknames and XP leaderboards;
-- prevent abuse, conduct manual moderation, handle reports and enforce community rules;
+- prevent abuse through a limited rules-based filter, handle reports, block creators, remove content and enforce community rules;
 - answer feedback submitted by users;
 - provide image search and dictionary features when the user activates them.
 
@@ -331,7 +331,7 @@ No guardes contraseñas, credenciales ni información confidencial en las tarjet
 ### Mazos públicos y moderación
 Compartir un mazo es voluntario. La aplicación envía su nombre, idioma y contenido de las tarjetas, incluidos textos, contexto y URL de imágenes guardadas, junto con el identificador del autor y los datos técnicos necesarios para operar la biblioteca.
 
-Los mazos nuevos y editados pasan por una revisión manual. Solo son visibles para otros usuarios después de su aprobación. Los mazos aprobados pueden mostrarse y copiarse en la biblioteca pública; el apodo del autor puede aparecer junto al mazo. Los informes de usuarios, bloqueos y datos de la cola de moderación no son públicos.
+Los mazos nuevos y editados pasan por un filtro automático limitado basado en reglas en el servidor. Si el filtro no los bloquea, se hacen públicos inmediatamente y pueden mostrarse y copiarse en la biblioteca; el apodo del autor puede aparecer junto al mazo. Un administrador no aprueba previamente cada mazo. El filtro no detecta todas las infracciones. Los usuarios pueden denunciar mazos públicos y bloquear a sus autores; un moderador puede ocultar o retirar un mazo o suspender los permisos de publicación después de una denuncia. Las denuncias y el historial de acciones de moderación no son públicos.
 
 Por motivos de seguridad y moderación pueden tratarse:
 - identificadores del autor, informante y moderador;
@@ -377,7 +377,7 @@ Los datos pueden tratarse para:
 - guardar, sincronizar y restaurar el progreso de aprendizaje;
 - compartir y copiar mazos públicos;
 - mostrar apodos y clasificaciones de XP;
-- prevenir abusos, realizar moderación manual, gestionar informes y aplicar las normas de la comunidad;
+- prevenir abusos mediante un filtro limitado basado en reglas, gestionar denuncias, bloquear autores, retirar contenido y aplicar las normas de la comunidad;
 - responder a comentarios enviados por los usuarios;
 - ofrecer búsqueda de imágenes y funciones de diccionario cuando el usuario las activa.
 

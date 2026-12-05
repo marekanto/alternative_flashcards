@@ -1,9 +1,9 @@
 # Supabase UGC moderation — deployment and operations
 
-**Status:** production database foundation deployed and verified on 2026-12-05; in-app moderation UI also merged to main via PR #139; contact and operational response process still pending  
-**Migrations:** `supabase/migrations/202612050001_ugc_moderation.sql`, `supabase/migrations/202612050002_ugc_private_visibility_helper.sql`, `supabase/migrations/202612050003_ugc_deck_copies_private_visibility_helper.sql`  
+**Status:** production database foundation deployed and verified; base moderation schema and in-app report/block UI are on main; new instant-publication model is prepared in migration `202612050004` on branch `feat/ugc-publish-with-report-first` and production deployment is pending CI and transactional verification  
+**Migrations:** `supabase/migrations/202612050001_ugc_moderation.sql`, `supabase/migrations/202612050002_ugc_private_visibility_helper.sql`, `supabase/migrations/202612050003_ugc_deck_copies_private_visibility_helper.sql`, `supabase/migrations/202612050004_ugc_publish_without_manual_approval.sql` (pending deploy)  
 **Preflight:** `supabase/preflight/ugc_moderation_preflight.sql`  
-**Owner decision:** retain the public shared-deck library and require moderator approval before publication.
+**Owner decision:** retain the public shared-deck library but remove routine human pre-publication approval. New/edited decks publish immediately after a limited server-side rules filter; users can report decks and block creators; moderators can remove reported content and suspend repeat abusers.
 
 ## Production deployment record (2026-12-05)
 
@@ -14,7 +14,7 @@ Applied migrations:
 - `ugc_private_visibility_helper_20261205` — moves the visibility policy helper behind a non-exposed `private` schema boundary and revokes direct public RPC execution
 - `ugc_deck_copy_guard_private_helper_20261205` — routes the deck-copy insert guard through the private helper
 
-The owner Auth account has been granted the moderator role. Runtime verification confirmed that the owner is recognized as a moderator and can read all 50 pending submissions; a regular authenticated account is not a moderator and cannot read another author's pending decks.
+The owner Auth account has been granted the moderator role. Runtime verification confirmed that the owner is recognized as a moderator; ordinary authenticated users cannot read private moderation data or invoke moderator-only RPCs.
 
 A transactional live smoke test passed for:
 - new submissions defaulting to pending
@@ -26,31 +26,31 @@ A transactional live smoke test passed for:
 - author suspension preventing publication and hiding public decks, followed by restoration
 - audit-history creation
 
-All smoke-test fixtures were run inside a transaction ending in `ROLLBACK`; test accounts, decks, reports, blocks, copies, suspensions and audit rows were not persisted. Production data remains at 50 shared decks, 8 copies and 4 profiles. All 50 existing decks are now `pending` and require manual review before public visibility.
+All smoke-test fixtures were run inside a transaction ending in `ROLLBACK`; test accounts, decks, reports, blocks, copies, suspensions and audit rows were not persisted. Production read-only verification on 5 Dec 2026 found 50 shared decks (all `approved`), 50 `deck_approved` audit actions, 8 copies and 4 profiles, with no report rows at that check. The new migration does not bulk-change these existing rows or card payloads.
 
-**Current product status (2026-12-05):** the database protections and in-app moderation UI are on `main` after PR #139; full CI runs #143 and #144 passed. Ordinary users see only approved public decks; pending/rejected/removed submissions are separated from the public catalogue. This does not complete App Store UGC readiness: production account/device verification, a published verified contact and an operational report-response process are still required. All 50 pre-existing decks were moved to `pending`; review them manually before treating the public library as populated.
+**Current product status before the instant-publish migration (5 Dec 2026):** the database protections and in-app report/block UI are deployed. Existing 50 decks are all public (`approved`). Branch `feat/ugc-publish-with-report-first` adds versioned Community Rules acceptance, a limited deterministic filter and automatic publication, but is not yet merged or deployed. Formal DSA Article 16 notice handling remains a separate release gate.
 
 ## Moderation policy
 
-AltCards uses a manual pre-publication review gate. A shared deck inserted after migration defaults to `pending`; it is not publicly visible or copyable until a moderator approves it. No automated moderation vendor, AI API, analytics, ads or recurring moderation cost is introduced.
+AltCards is moving to report-led moderation without routine human pre-publication approval. A new deck is published after the limited server-side rules filter passes and the author accepts the current Community Rules. A material edit is screened by the same filter. The filter is deterministic, local to the database, limited in scope and not an AI model or a guarantee that every violation is detected. No AI moderation vendor, API, analytics, ads or recurring moderation cost is introduced.
 
-All existing `shared_decks` rows and card payloads are preserved. When the migration adds the `moderation_status` column, existing rows receive `pending`; they appear in the moderator queue. The owner must review those rows and approve or reject them. The migration never silently republishes existing content and never deletes a deck.
+All existing `shared_decks` rows and card payloads are preserved. Follow-up migration `202612050004` changes the default and server trigger for new submissions/edits only; it performs no bulk update of existing rows.
 
 The controls are separate:
 - A user block is personal and reciprocal: once A blocks B, neither A nor B can see or copy the other's public decks. Other users remain unaffected; unblocking restores visibility for both accounts.
 - A moderator suspension is global: it prevents new public submissions and hides that author's public decks from everyone until a moderator restores the author.
 - Reports are private to moderators. Each report has a category, optional details, status and resolution; moderator actions are audit-logged.
-- Rejection and removal change the moderation status; they do not hard-delete the deck/card payload.
+- Removal changes the moderation status; it does not hard-delete the deck/card payload. Rejected status remains available for legacy rows but is no longer the normal publication workflow.
 
 ## Apple App Review Guideline 1.2
 
-Apple's current guideline requires UGC apps to provide a method for filtering objectionable material before it is posted, a reporting mechanism with timely response, the ability to block abusive users, and published developer contact information. The manual pending-review gate is the content-filtering mechanism; in-app reporting, personal blocking, the moderator queue/audit trail and a real published support contact must all be operational before submission.
+Apple's current guideline requires UGC apps to provide a method for filtering objectionable material before it is posted, a reporting mechanism with timely response, the ability to block abusive users, and published developer contact information. Apple does not state that a human must individually approve every deck. AltCards' selected mechanism is a limited deterministic server-side filter before publication, followed by user reporting, personal blocking, moderator removal/suspension and an operational response process. Filter sufficiency must be validated and remains subject to App Review; do not claim approval is guaranteed.
 
 Apple also has a separate **1.2.1 Creator Content** section. It says creator apps must let users identify content that exceeds the app's age rating and use verified or declared age to restrict underage users. It is not yet established whether AltCards' shared flashcard decks will be classified as creator content for this sub-rule. Until that is confirmed, the safe product boundary is to keep public decks within the app's final age rating. If higher-rated decks are to be allowed, add per-deck age labels and an age-based access gate before submission; do not silently ship mature content without that mechanism.
 
 Official reference: https://developer.apple.com/app-store/review/guidelines/#user-generated-content
 
-The repository cannot supply the actual publisher identity or support email. Those remain explicit owner inputs. A queue without an assigned person and a practical response process is not enough to claim timely moderation. The owner must also choose and publish an achievable report-response target and make sure someone actually monitors the queue; the code does not create an on-call process.
+Before release, AltCards must provide published developer contact information, including a verified support contact, and assign a person to monitor reports. The repository cannot supply the actual publisher identity or support email; those remain explicit owner inputs. A report button without an assigned person and a practical response process is not enough to claim timely moderation. The owner must publish a verified contact, choose an achievable response target and ensure that someone monitors and acts on reports; the code does not create an on-call process. The current generic report RPC also does not collect every DSA Article 16 notice field or send a decision notice/available redress. The owner must also choose and publish an achievable report-response target and make sure someone actually monitors the queue; the code does not create an on-call process.
 
 ## What this migration changes
 
@@ -61,14 +61,14 @@ The repository cannot supply the actual publisher identity or support email. Tho
 - Restricts public reads to approved, non-suspended creators; applies per-viewer blocks; lets authors see their own submissions and moderators see the moderation queue.
 - A database trigger prevents authors from forging moderator fields or self-approving. Editing the name, language or card payload of an approved deck automatically returns it to `pending` for another review. Authors cannot change technical fields such as the deck ID, creation timestamp or copy counter.
 - The existing `on_deck_copied` trigger remains responsible for incrementing `copy_count`; the migration hardens its function search path and explicitly permits only this nested counter-only update through the moderation guard.
-- A server-side copy guard allows copy relationships only for approved content owned by another user and visible to the current viewer; authors cannot copy their own pending submissions.
-- Prevents direct API clients from setting a new shared deck to `approved`.
+- A server-side copy guard allows copy relationships only for published content owned by another user and visible to the current viewer; authors cannot create a copy relationship for their own deck.
+- The follow-up publish migration lets only the server-side trigger set the published status after current rules acceptance and the deterministic filter; direct client-supplied moderation status remains overwritten by the trigger.
 
-The migration includes a schema preflight and stops if key existing table/column assumptions do not hold or any moderation columns/tables already exist. This ensures old shared-deck rows receive a first-time `pending` default instead of retaining unknown historical approval. The standalone preflight query is read-only. Review its output first.
+The base migration includes a schema preflight and stops if key existing table/column assumptions do not hold or moderation columns/tables already exist. The follow-up migration `202612050004` is additive and preflights that the base moderation objects exist and that the versioned acceptance table does not already exist. It does not reset or bulk-change existing deck statuses. Review the standalone read-only preflight and each migration before applying.
 
 ## Deployment sequence
 
-1. Open the Supabase project used by AltCards and run `supabase/preflight/ugc_moderation_preflight.sql` in the SQL Editor.
+1. Open the Supabase project used by AltCards and run `supabase/preflight/ugc_moderation_preflight.sql` in the SQL Editor. Review its output first; do not proceed if the live schema or row counts differ from the documented assumptions.
 2. Save/review the schema, RLS policies, foreign keys and row counts. Confirm `shared_decks.author_id`, `deck_copies.user_id` and `profiles.id` are UUIDs; confirm the fields referenced by the app exist. The live schema may currently allow NULL in the two ownership columns: verify their NULL counts are zero. The migration checks this again inside its transaction and then applies `NOT NULL`. Stop if any NULL is found or moderation columns/tables already exist.
 3. Review the migration SQL. Do not apply it if the preflight differs from the assumptions or an existing policy has an unexpected effect. The migration is not self-authorizing and has not been run against the production database from this repository.
 4. Production deployment completed on 2026-12-05: the base migration and the two follow-up private-helper migrations listed above were applied. For a fresh project, apply all three in filename order after the preflight.
@@ -86,11 +86,20 @@ The migration includes a schema preflight and stops if key existing table/column
 6. The production deployment was verified with authenticated role simulation and a transactional end-to-end smoke test using three existing non-moderator Auth accounts and the owner moderator account. All fixtures were rolled back. For a fresh project, create disposable test users A/B/C, one moderator account and a fresh pending deck, then run `tests/sql/ugc_moderation_verification.sql` after replacing its placeholders.
 7. The database gate and #132 in-app UI integration are complete on `main`; full CI passed. Continue with #133 privacy/community documentation and owner/provider inputs. Do not claim App Store UGC readiness until production account/device checks, a published verified contact and a real report-response process are operational.
 
+## Current publish flow (follow-up migration 202612050004)
+
+- Before first sharing, the client explicitly confirms the current Community Rules and calls `ugc_accept_community_rules('v1.0-2026-12-05')`. The acceptance table is private, with no direct client table privileges.
+- `ugc_can_publish()` returns true only for the signed-in user with this current acceptance and no active author suspension.
+- New submissions and material edits pass a deterministic database-side filter for a limited set of clearly unsafe markup and high-confidence prohibited patterns. It is not a comprehensive filter, not an AI classifier, and can produce false positives. A blocked submission must be corrected or raised via the support channel.
+- If the filter passes, the server trigger publishes the deck immediately; a content edit to an already published deck remains public. Existing production rows are not mass-updated by the migration.
+- The generic in-app report remains separate from the formal DSA Article 16 legal notice mechanism; see the outstanding gap below.
+
 ## RPC contract for the shared app
 
 | RPC | Purpose | Authorization |
 |---|---|---|
 | `ugc_is_moderator()` | Check whether the current signed-in user is a moderator | Returns only the caller's own role state |
+| `ugc_accept_community_rules(p_policy_version)` | Record acceptance of the current Community Rules version | Signed-in user; only current fixed version accepted; private acceptance table is not directly exposed |
 | `ugc_report_shared_deck(p_deck_id, p_reason, p_details)` | Submit a report; returns report UUID | Signed-in user; cannot report own deck; only approved public deck |
 | `ugc_block_user(p_blocked_user_id)` | Block a creator | Signed-in user; cannot self-block |
 | `ugc_unblock_user(p_blocked_user_id)` | Remove a personal block | Signed-in user; only their own block |
@@ -110,20 +119,24 @@ All moderation/private tables are denied direct access to `anon` and `authentica
 
 Use only disposable test decks and three disposable non-moderator accounts (A/B/C); use the owner account only as the temporary moderator fixture. Do not use the owner's only account to test account deletion.
 
-1. With no moderator role, `ugc_is_moderator()` is false and calls to `ugc_get_moderation_queue()`, `ugc_get_moderation_reports()` and moderation-action RPCs fail with authorization error.
-2. A signed-in author inserts a deck without a status. It receives `pending`; another non-moderator cannot read it through `shared_decks`.
-3. The author can see their own pending status; the moderator sees the pending deck and its card payload in the review queue.
-4. A client attempting to insert `moderation_status = 'approved'` is denied by RLS.
-5. A normal author attempting to set `moderated_by`, `moderated_at` or `moderation_reason` cannot forge moderator metadata; editing an approved deck changes its status back to `pending`.
-6. The moderator approves the deck. Other non-blocking users can read and copy it.
-7. A user reports the deck. The report does not appear in ordinary table reads; the moderator can see it, resolve/dismiss it, and the audit log records the action.
-8. User A blocks User B. B's approved decks disappear for A, A's approved decks disappear for B, and neither can create a `deck_copies` row for the other's deck. The same deck remains visible to User C. Unblocking restores visibility for both.
-9. The moderator suspends User B. B cannot create public submissions and all B's public decks are hidden from A and C. Restoring B makes approved decks visible again.
-10. Existing rows are all present, their card JSON is unchanged, and each starts as pending. The moderator reviews and approves only appropriate rows.
-11. Copying an approved deck increments the existing `copy_count` through the `on_deck_copied` trigger; the moderation guard must not block that database-managed counter update.
-12. A deck removed by moderation remains in the database with `moderation_status = 'removed'`; its content is no longer public.
-13. The moderator can read the audit history; ordinary users cannot read moderation tables or call moderator-only RPCs.
-14. RLS and RPC tests are repeated after any Supabase policy changes. Retain the preflight output and test result with the deployment record.
+1. With no moderator role, `ugc_is_moderator()` is false and calls to `ugc_get_moderation_reports()` and moderation-action RPCs fail with authorization error.
+2. A signed-in author without recorded acceptance cannot publish. After accepting the fixed current rules version, a normal valid deck passes the filter, is inserted as `approved` automatically and becomes visible/copyable to other permitted users.
+3. An unauthorised client cannot directly insert `moderation_status = 'approved'` to bypass the server filter; the trigger overwrites status and verifies acceptance.
+4. Unsafe markup, a high-confidence prohibited-content test string and a suspended author are rejected on insert. A benign educational/quoted example does not produce an unexpected false positive.
+5. A material edit to a public deck passes the same filter and stays public; a blocked edit fails without changing the existing shared row or removing its earlier public version.
+6. A user reports a public deck. The report is private; the moderator can see and resolve/dismiss it, and the audit log records the action. The moderator can remove the published deck with a reason.
+7. User A blocks User B. B's public decks disappear for A, A's public decks disappear for B, and neither can create a `deck_copies` row for the other's deck. The same deck remains visible to User C. Unblocking restores visibility for both.
+8. The moderator suspends User B. B cannot publish new decks or edit shared decks; all B's public decks are hidden from A and C. Restoring B makes previously public decks visible again.
+9. Existing rows and card JSON remain unchanged; current production rows are not mass-reset by the follow-up migration.
+10. Copying an approved deck increments the existing `copy_count` through the `on_deck_copied` trigger; the moderation guard must not block that database-managed counter update.
+11. A deck removed by moderation remains in the database with `moderation_status = 'removed'`; its content is no longer public.
+12. The moderator can read audit history; ordinary users cannot read moderation tables or call moderator-only RPCs.
+13. RLS and RPC tests are repeated after any Supabase policy changes. Retain the preflight output and test result with the deployment record.
+
+
+## Outstanding DSA Article 16 notice-and-action gap
+
+The current generic `ugc_report_shared_deck` RPC records a target deck, reason category, reporter account and optional details. This is a useful in-app community report, but it does not by itself collect all Article 16 DSA notice fields (a sufficiently precise explanation, exact electronic location, notifier name and email except the legal exception, and a good-faith statement), issue an electronic receipt acknowledgement, or guarantee a reasoned decision notification and available redress to the notifier. Do not claim full DSA Article 16 compliance until a formal notice channel and operational decision-notification process are implemented and monitored. Track completion in #133.
 
 ## Account deletion and moderation records
 
