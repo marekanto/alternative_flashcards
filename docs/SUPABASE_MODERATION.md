@@ -1,6 +1,6 @@
 # Supabase UGC moderation — deployment and operations
 
-**Status:** production database foundation deployed and verified; base moderation schema and in-app report/block UI are on main; new instant-publication model is prepared in migration `202612050004` on branch `feat/ugc-publish-with-report-first` and production deployment is pending CI and transactional verification  
+**Status:** base moderation database foundation is deployed and verified; report-led instant-publication code and migration `202612050004` are merged to main via PR #151 (`815d6c3`); required CI and transactional rollback verification passed; production deployment of `202612050004` remains pending explicit owner approval.  
 **Migrations:** `supabase/migrations/202612050001_ugc_moderation.sql`, `supabase/migrations/202612050002_ugc_private_visibility_helper.sql`, `supabase/migrations/202612050003_ugc_deck_copies_private_visibility_helper.sql`, `supabase/migrations/202612050004_ugc_publish_without_manual_approval.sql` (pending deploy)  
 **Preflight:** `supabase/preflight/ugc_moderation_preflight.sql`  
 **Owner decision:** retain the public shared-deck library but remove routine human pre-publication approval. New/edited decks publish immediately after a limited server-side rules filter; users can report decks and block creators; moderators can remove reported content and suspend repeat abusers.
@@ -28,7 +28,7 @@ A transactional live smoke test passed for:
 
 All smoke-test fixtures were run inside a transaction ending in `ROLLBACK`; test accounts, decks, reports, blocks, copies, suspensions and audit rows were not persisted. Production read-only verification on 5 Dec 2026 found 50 shared decks (all `approved`), 50 `deck_approved` audit actions, 8 copies and 4 profiles, with no report rows at that check. The new migration does not bulk-change these existing rows or card payloads.
 
-**Current product status before the instant-publish migration (5 Dec 2026):** the database protections and in-app report/block UI are deployed. Existing 50 decks are all public (`approved`). Branch `feat/ugc-publish-with-report-first` adds versioned Community Rules acceptance, a limited deterministic filter and automatic publication, but is not yet merged or deployed. Formal DSA Article 16 notice handling remains a separate release gate.
+**Current product status after PR #151 merge (5 Dec 2026):** the app code and migration for versioned Community Rules acceptance, limited deterministic filtering and automatic publication are on `main`; required CI and transactional rollback verification passed. The migration has not been applied to production, so the live database still uses the previous behavior. Existing 50 decks remain approved and must not be bulk-reset. Formal DSA Article 16 notice handling remains a separate release gate.
 
 ## Moderation policy
 
@@ -59,10 +59,10 @@ Before release, AltCards must provide published developer contact information, i
 - Uses SECURITY DEFINER RPCs with a fixed search path for user and moderator actions.
 - Adds **restrictive** RLS guards to narrow existing shared-deck reads/inserts/updates/deletes and deck-copy reads/inserts. It also adds narrowly scoped permissive SELECT and UPDATE policies for authenticated authors/moderators. Authors can see their own pending/rejected status and edit only their own deck content; the policies do not replace the project's existing policies.
 - Restricts public reads to approved, non-suspended creators; applies per-viewer blocks; lets authors see their own submissions and moderators see the moderation queue.
-- A database trigger prevents authors from forging moderator fields or self-approving. Editing the name, language or card payload of an approved deck automatically returns it to `pending` for another review. Authors cannot change technical fields such as the deck ID, creation timestamp or copy counter.
+- A database trigger prevents authors from forging moderator fields or bypassing the rules filter. A materially edited public deck is rechecked by the same filter; if it passes, it remains public. Authors cannot change technical fields such as the deck ID, creation timestamp or copy counter.
 - The existing `on_deck_copied` trigger remains responsible for incrementing `copy_count`; the migration hardens its function search path and explicitly permits only this nested counter-only update through the moderation guard.
 - A server-side copy guard allows copy relationships only for published content owned by another user and visible to the current viewer; authors cannot create a copy relationship for their own deck.
-- The follow-up publish migration lets only the server-side trigger set the published status after current rules acceptance and the deterministic filter; direct client-supplied moderation status remains overwritten by the trigger.
+- The follow-up publish migration lets only the server-side trigger set the published status after current rules acceptance and the deterministic filter; direct client-supplied moderation status remains overwritten by the trigger. This migration is merged but not yet deployed to the live project.
 
 The base migration includes a schema preflight and stops if key existing table/column assumptions do not hold or moderation columns/tables already exist. The follow-up migration `202612050004` is additive and preflights that the base moderation objects exist and that the versioned acceptance table does not already exist. It does not reset or bulk-change existing deck statuses. Review the standalone read-only preflight and each migration before applying.
 
@@ -84,7 +84,7 @@ The base migration includes a schema preflight and stops if key existing table/c
 
    Replace the placeholder with the owner's own Auth user UUID. Do not use an email address, place a user UUID in a migration, or expose moderator assignment in the ordinary client.
 6. The production deployment was verified with authenticated role simulation and a transactional end-to-end smoke test using three existing non-moderator Auth accounts and the owner moderator account. All fixtures were rolled back. For a fresh project, create disposable test users A/B/C, one moderator account and a fresh pending deck, then run `tests/sql/ugc_moderation_verification.sql` after replacing its placeholders.
-7. The database gate and #132 in-app UI integration are complete on `main`; full CI passed. Continue with #133 privacy/community documentation and owner/provider inputs. Do not claim App Store UGC readiness until production account/device checks, a published verified contact and a real report-response process are operational.
+7. The base moderation database gate and report-led UI code are on `main`; PR #151 required CI and transactional rollback verification passed. The follow-up migration `202612050004` is still not deployed to production. Apply only after explicit owner approval and a fresh preflight; then run the production verification and test report-led publication with disposable accounts. Do not claim App Store UGC readiness until production behavior, a published verified contact and a real report-response process are operational.
 
 ## Current publish flow (follow-up migration 202612050004)
 
