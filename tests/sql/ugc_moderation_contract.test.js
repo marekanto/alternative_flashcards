@@ -30,6 +30,7 @@ const publishVerification = await readFile(
   new URL("./ugc_publish_report_first_verification.sql", import.meta.url),
   "utf8",
 );
+const app = await readFile(new URL("../../index.html", import.meta.url), "utf8");
 const docs = await readFile(
   new URL("../../docs/SUPABASE_MODERATION.md", import.meta.url),
   "utf8",
@@ -190,7 +191,7 @@ test("instant publishing verification is disposable and tests user reports/remov
   assert.match(publishVerification, /TEST_USER_C_UUID/);
   assert.match(publishVerification, /TEST_MODERATOR_UUID/);
   assert.match(publishVerification, /ugc_accept_community_rules/);
-  assert.match(publishVerification, /moderation_status = 'approved'/);
+  assert.match(publishVerification, /v_status <> 'approved'/);
   assert.match(publishVerification, /UGC_FILTER_BLOCKED/);
   assert.match(publishVerification, /ugc_report_shared_deck/);
   assert.match(publishVerification, /ugc_block_user/);
