@@ -13,8 +13,9 @@ test("public library explicitly lists approved decks only", () => {
   assert.match(ui, /from\('shared_decks'\)[\s\S]*?\.eq\('moderation_status', 'approved'\)/);
   assert.match(ui, /from\('shared_decks'\)[\s\S]*?\.eq\('author_id', userId\)/);
   assert.match(ui, /function renderUgcSubmissions\(\)/);
-  assert.match(ui, /moderation\.status\.pending/);
-  assert.match(ui, /moderation\.status\.rejected/);
+  assert.match(ui, /function ugcStatusLabel\(status\)/);
+  assert.match(app, /moderation\.status\.pending/);
+  assert.match(app, /moderation\.status\.rejected/);
   assert.match(ui, /moderation\.reasonForDecision/);
 });
 
