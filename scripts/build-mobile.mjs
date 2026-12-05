@@ -37,4 +37,7 @@ await build({
 const mobileHtml = sourceHtml.replace(cdnScriptTag, localScriptTag);
 await writeFile(resolve(outputDir, "index.html"), mobileHtml, "utf8");
 
+const noticeHtml = await readFile(resolve(root, "dsa-notice.html"), "utf8");
+await writeFile(resolve(outputDir, "dsa-notice.html"), noticeHtml, "utf8");
+
 console.log("Mobile web assets generated in ./www");

@@ -52,6 +52,14 @@ Po świadomym wysłaniu opinii formularz przekazuje do Web3Forms treść wiadomo
 
 Formularz jest technicznie obsługiwany przez Web3Forms. Test produkcyjny z 5 grudnia 2026 r. potwierdził, że wiadomość wysłana z działającej wersji GitHub Pages dociera do skonfigurowanego odbiorcy. Właściciel potwierdził plan Free i retencję formularza 3 lata; 30-dniowa historia w panelu jest odrębnym limitem widoczności. Funkcja `Restrict to Domain` jest dostępna wyłącznie w planie Pro, a obecny przepływ z GitHub Pages działa bez niej. Przed publikacją pozostaje potwierdzić zastosowanie DPA do konkretnego konta oraz praktyczną procedurę eksportu i usunięcia zgłoszenia.
 
+### Formal notices of allegedly illegal content (Digital Services Act)
+
+AltCards provides a separate electronic form at `dsa-notice.html` for notices about specific items in the public deck library that the notifier believes are illegal. The form requests the exact electronic location, a sufficiently substantiated explanation, the notifier's name and email address except for the narrow exception in DSA Article 16(2)(b), and a good-faith statement that the information and allegations are accurate and complete. General Community Rules reports remain available through the in-app `Report deck` function.
+
+The form sends the submitted fields through Web3Forms to the publisher's monitored contact mailbox. The publisher manually reviews each notice, manually sends a receipt acknowledgement when electronic contact details are provided, and communicates a reasoned decision and available redress. Web3Forms Free does not send an automatic receipt email; the on-screen response only confirms that the form provider accepted the submission and is not an email acknowledgement. The publisher's internal target is no more than 14 calendar days for acknowledgement and decision/redress; this is not a statutory DSA deadline, and the obligation to act without undue delay means urgent matters must be handled sooner.
+
+The dedicated page and manual workflow are being implemented and must be tested end to end before public release. The legal basis, recordkeeping method, retention period, and the applicability of any further DSA online-platform duties remain open controller decisions. Do not publish this draft until those items and the actual public contact route have been completed.
+
 ## 3. Funkcje zewnętrzne uruchamiane przez użytkownika
 
 ### Wyszukiwanie obrazów — Wikimedia Commons
