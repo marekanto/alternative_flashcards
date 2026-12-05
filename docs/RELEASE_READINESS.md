@@ -33,7 +33,7 @@ The iOS bootstrap selects the first available iPhone Simulator. Run #47431639238
 | Platform interactions | Pending | Keyboard/safe areas, Android Back, iOS suspend/resume, file picker, clipboard, speech synthesis and external links |
 | Shared library and account deletion | Pending | Test sharing/copy/unshare with test accounts; test deletion only with a disposable account and verify backend cleanup |
 | User-generated content moderation (Apple 1.2) | Release blocker | Production moderation database/RLS/RPCs are deployed and transactional smoke-tested; owner moderator role is granted. #132 shared UI merged in PR #139 (approved-only browsing, report/block flows, own submission statuses and moderator queue/actions); UI contract tests and full CI runs #143/#144 passed. Production test-account/device verification, a verified publisher support contact and an operational response process remain required before App Store submission. |
-| Privacy policy and App Privacy | Release blocker | Complete #133 only after confirming publisher/contact, Supabase region and RLS/Auth settings, Web3Forms configuration/retention, Wikimedia/PONS flows and any shipped AI bridge |
+| Privacy policy and App Privacy | Release blocker | Drafts and source inventory are prepared in PR #140: `docs/PRIVACY_POLICY_DRAFT.md`, `docs/COMMUNITY_RULES.md`, `docs/APP_STORE_PRIVACY_INVENTORY.md`. Do not publish until owner/legal/provider decisions, profile visibility remediation, AI-bridge verification, retention and final iOS SDK privacy report are complete. |
 | Authentication recovery and deletion | Release blocker | Complete #134: email confirmation, password reset/deep links, and end-to-end deletion with a disposable account |
 | Wikimedia file attribution | Release blocker for Commons images | Complete #135: show and retain per-file author, source, credit and license details; legacy images must remain readable |
 | Physical Android test | Blocked by device availability | Owner or tester needs to complete the Android device checklist |
@@ -80,6 +80,10 @@ This is a source-code inventory, not a legal policy. Confirm actual Supabase pro
 - Decide retention/deletion treatment for moderation report details and audit history. Current schema retains report details after reporter ID is set NULL and retains audit rows with actor/target IDs detached.
 - Complete the App Store privacy-label worksheet and review Capacitor's manifest/signature in the final iOS archive.
 - Do not publish the drafts until all provider, legal and owner inputs are verified.
+
+### Draft privacy and community documents (PR #140)
+
+Internal trilingual drafts and an evidence-based App Store disclosure worksheet are in `docs/PRIVACY_POLICY_DRAFT.md`, `docs/COMMUNITY_RULES.md` and `docs/APP_STORE_PRIVACY_INVENTORY.md`. They are deliberately marked **do not publish** while the publisher identity/contact, legal bases, provider terms/retention, AI bridge runtime, and profile table exposure remain unresolved. The source inventory records the observed production `profiles` public SELECT policy and the schema-level account-deletion behavior. It also distinguishes a user-opened PONS link from requests directly made by AltCards.
 
 ## 4. UGC moderation model and implementation plan
 
