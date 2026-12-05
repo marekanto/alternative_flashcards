@@ -1,9 +1,34 @@
 # Supabase UGC moderation — deployment and operations
 
-**Status:** implementation draft; not applied to the production Supabase project  
-**Migration:** `supabase/migrations/202612050001_ugc_moderation.sql`  
+**Status:** production database foundation deployed and verified on 2026-12-05; the moderation UI is still pending in Issue #132  
+**Migrations:** `supabase/migrations/202612050001_ugc_moderation.sql`, `supabase/migrations/202612050002_ugc_private_visibility_helper.sql`, `supabase/migrations/202612050003_ugc_deck_copies_private_visibility_helper.sql`  
 **Preflight:** `supabase/preflight/ugc_moderation_preflight.sql`  
 **Owner decision:** retain the public shared-deck library and require moderator approval before publication.
+
+## Production deployment record (2026-12-05)
+
+The production project `alternativeflashcardsDB` (project ref `icwmcoxscwpswrhmfiht`) has the moderation database foundation deployed. The deployment was preceded by a verified local logical export of roles, schema and data. The verified application-table row counts before deployment were 50 `shared_decks`, 8 `deck_copies` and 4 `profiles`.
+
+Applied migrations:
+- `ugc_moderation_202612050001` — moderation schema, functions, triggers and RLS guards
+- `ugc_private_visibility_helper_20261205` — moves the visibility policy helper behind a non-exposed `private` schema boundary and revokes direct public RPC execution
+- `ugc_deck_copy_guard_private_helper_20261205` — routes the deck-copy insert guard through the private helper
+
+The owner Auth account has been granted the moderator role. Runtime verification confirmed that the owner is recognized as a moderator and can read all 50 pending submissions; a regular authenticated account is not a moderator and cannot read another author's pending decks.
+
+A transactional live smoke test passed for:
+- new submissions defaulting to pending
+- non-moderator denial from the moderation queue
+- moderator approval and removal without deleting deck rows
+- reporting, report review and resolution
+- reciprocal user blocking and isolation from unrelated viewers
+- approved-deck copy insertion and `copy_count` trigger increment
+- author suspension preventing publication and hiding public decks, followed by restoration
+- audit-history creation
+
+All smoke-test fixtures were run inside a transaction ending in `ROLLBACK`; test accounts, decks, reports, blocks, copies, suspensions and audit rows were not persisted. Production data remains at 50 shared decks, 8 copies and 4 profiles. All 50 existing decks are now `pending` and require manual review before public visibility.
+
+**Important product status:** the database protections are active, but the client moderation UI has not yet been implemented. Until Issue #132 is delivered, ordinary users cannot see/copy pending shared decks and the owner must not treat the public library moderation workflow as complete. Do not claim App Store UGC readiness until reporting/blocking/queue UI, a published contact and an operational response process are in place.
 
 ## Moderation policy
 
