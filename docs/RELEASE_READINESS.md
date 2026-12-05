@@ -32,7 +32,7 @@ The iOS bootstrap selects the first available iPhone Simulator. Run #47431639238
 | Import and export | Pending | Test CSV and TSV file import, pasted import, duplicates, quoted fields, clipboard backup and restore |
 | Platform interactions | Pending | Keyboard/safe areas, Android Back, iOS suspend/resume, file picker, clipboard, speech synthesis and external links |
 | Shared library and account deletion | Pending | Test sharing/copy/unshare with test accounts; test deletion only with a disposable account and verify backend cleanup |
-| User-generated content moderation (Apple 1.2) | Release blocker | PR #131 is merged to main. Complete #136: review live preflight, apply migration, grant moderator access and pass disposable-account verification before starting #132. |
+| User-generated content moderation (Apple 1.2) | Release blocker | Production moderation database/RLS/RPCs are deployed and transactional smoke-tested; owner moderator role is granted. Complete #132 UI, reporting/blocking flows, support contact and operational response process before App Store submission. |
 | Privacy policy and App Privacy | Release blocker | Complete #133 only after confirming publisher/contact, Supabase region and RLS/Auth settings, Web3Forms configuration/retention, Wikimedia/PONS flows and any shipped AI bridge |
 | Authentication recovery and deletion | Release blocker | Complete #134: email confirmation, password reset/deep links, and end-to-end deletion with a disposable account |
 | Wikimedia file attribution | Release blocker for Commons images | Complete #135: show and retain per-file author, source, credit and license details; legacy images must remain readable |
@@ -81,13 +81,13 @@ The release plan retains the public shared-deck library and implements full mode
 
 - #130: code merged in PR #130; account-scoped nickname cache, offline local workspace use and reconnect retry are covered by CI contract tests. Physical iPhone regression is still required.
 - #131: code merged to main: migration, preflight, server-side RLS/RPCs and SQL verification.
-- #136: owner-run production Supabase deployment and verification; required before #132 UI implementation.
+- #136: production Supabase deployment and verification completed on 2026-12-05; the gate is passed and #132 UI implementation can proceed.
 - #132: implement report/block/unblock, author status and moderator-only review UI in the shared application.
 - #133: prepare policy, community rules, contact route and App Store privacy inventory; do not invent missing legal/provider facts.
 - #134: verify password recovery, email confirmation/deep links and full account deletion.
 - #135: persist and display per-file Wikimedia Commons attribution and license metadata.
 
-No AI moderation provider, analytics, advertisements or new recurring service is introduced. The moderation database migration must be reviewed and applied to Supabase separately; repository code alone does not activate RLS or RPCs on the production project.
+No AI moderation provider, analytics, advertisements or new recurring service is introduced. The moderation database/RLS/RPC foundation is now applied to production and smoke-tested. Repository UI work remains in #132; database deployment alone does not complete the user-facing moderation workflow or App Store UGC requirements.
 
 ## 5. Manual regression checklist
 
