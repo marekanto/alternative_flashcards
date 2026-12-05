@@ -93,7 +93,7 @@ The release plan retains the public shared-deck library but no longer requires r
 - #130: code merged in PR #130; account-scoped nickname cache, offline local workspace use and reconnect retry are covered by CI contract tests. Physical iPhone regression is still required.
 - #131: code merged to main: migration, preflight, server-side RLS/RPCs and SQL verification.
 - #136: production Supabase deployment and verification completed on 2026-12-05; the gate is passed and #132 UI implementation can proceed.
-- #132: base reporting/block/moderator UI merged in PR #139. The current branch removes pending approval queue actions and retains moderator report review/removal/suspension; its UI and DB changes are not yet merged.
+- #132: report/block/moderator UI was first merged in PR #139; the report-led UI and publication flow then merged in PR #151. Versioned rules acceptance, the limited server filter, immediate publication, reports, reciprocal blocks and moderator removal/suspension are in main. The PR #151 database migration is not yet deployed to production.
 - #133: privacy-policy, community-rules and App Store inventory drafts were merged in PR #140. Verified findings and unresolved publisher/provider/retention inputs are recorded in `docs/APP_STORE_PRIVACY_INVENTORY.md`; the documents remain internal drafts, not published policies.
 - #141: PR #153 merged the least-privilege app query and migration; production DDL remains pending owner approval and post-deploy verification. Do not close the release gate until profile startup, author display, unrelated-profile denial and leaderboard are verified.
 - #134: verify password recovery, email confirmation/deep links and full account deletion.
