@@ -95,7 +95,7 @@ BEGIN
     ), '')
   )
   INTO v_content
-  FROM jsonb_array_elements(p_cards) AS element;
+  FROM jsonb_array_elements(p_cards) AS e(element);
 
   -- Reject executable markup and active URL schemes before a public deck is stored.
   IF v_content ~* '(<[[:space:]]*script|<[[:space:]]*iframe|javascript[[:space:]]*:|data[[:space:]]*:[[:space:]]*text/html|on[a-z0-9_]+[[:space:]]*=)' THEN
