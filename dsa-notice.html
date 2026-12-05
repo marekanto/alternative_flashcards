@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4f46e5">
+  <title>AltCards — formal notice of allegedly illegal content</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#f5f6fb;font-synthesis:none;text-rendering:optimizeLegibility}
+    *{box-sizing:border-box}
+    body{margin:0;padding:28px 16px 48px;line-height:1.55}
+    main{max-width:760px;margin:0 auto}
+    header{margin:0 auto 20px}
+    .eyebrow{margin:0 0 8px;color:#6257d9;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+    h1{font-size:clamp(25px,5vw,36px);line-height:1.16;margin:0 0 12px}
+    .intro,.note,.muted{color:#586174}
+    .toolbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:18px 0}
+    select,input,textarea,button{font:inherit}
+    select{padding:8px 10px;border:1px solid #cbd2e1;border-radius:9px;background:#fff;color:#172033}
+    .card{background:#fff;border:1px solid #e1e5ef;border-radius:18px;padding:24px;box-shadow:0 12px 35px rgba(30,41,59,.07)}
+    .scope{padding:12px 14px;background:#f4f3ff;border-radius:10px;color:#39336f;margin:0 0 22px}
+    .field{margin:0 0 18px}
+    label{display:block;font-weight:700;margin:0 0 6px}
+    input[type=text],input[type=email],textarea{display:block;width:100%;padding:11px 12px;border:1px solid #cbd2e1;border-radius:10px;background:#fff;color:#172033}
+    textarea{min-height:145px;resize:vertical}
+    input:focus,textarea:focus,select:focus,button:focus,a:focus{outline:3px solid rgba(79,70,229,.23);outline-offset:2px;border-color:#6257d9}
+    .hint{display:block;margin-top:5px;color:#667085;font-size:13px}
+    .check{display:flex;align-items:flex-start;gap:10px;margin:16px 0}
+    .check input{margin:5px 0 0;flex:0 0 auto;width:17px;height:17px}
+    .check label{font-weight:500;margin:0}
+    .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+    button{border:0;border-radius:10px;padding:11px 20px;background:#5146d8;color:#fff;font-weight:700;cursor:pointer}
+    button:disabled{opacity:.6;cursor:wait}
+    .status{min-height:24px;margin:16px 0 0;font-size:14px}
+    .status.success{color:#166534;font-weight:700}
+    .status.error{color:#b42318;font-weight:700}
+    .note{font-size:13px;margin:16px 0 0}
+    footer{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;margin-top:22px;font-size:14px}
+    a{color:#4338ca}
+    [hidden]{display:none!important}
+    @media(prefers-color-scheme:dark){
+      :root{color:#e5e7eb;background:#101827}
+      .card{background:#1b2638;border-color:#344156;box-shadow:none}
+      .intro,.note,.muted,.hint{color:#b7c1d1}
+      .scope{background:#29254a;color:#e5e1ff}
+      select,input[type=text],input[type=email],textarea{background:#111c2c;color:#e5e7eb;border-color:#45536a}
+      a{color:#c4bfff}
+      .status.success{color:#86efac}
+      .status.error{color:#fca5a5}
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">AltCards · Digital Services Act</p>
+    <h1 data-i18n="title">Formal notice of allegedly illegal content</h1>
+    <p class="intro" data-i18n="intro">Use this electronic form to notify AltCards about a specific item of content in the public deck library that you believe is illegal.</p>
+    <div class="toolbar">
+      <label for="language" data-i18n="languageLabel">Language</label>
+      <select id="language" aria-label="Language">
+        <option value="pl">Polski</option>
+        <option value="en" selected>English</option>
+        <option value="es">Español</option>
+      </select>
+    </div>
+  </header>
+
+  <section class="card" aria-labelledby="form-heading">
+    <h2 id="form-heading" data-i18n="formTitle">Submit a notice</h2>
+    <p class="scope" data-i18n="scope">This form is for allegedly illegal content, not general feedback. For other violations of the Community Rules, use the in-app “Report deck” function.</p>
+
+    <form id="dsa-form">
+      <div class="field">
+        <label for="content-location" data-i18n="locationLabel">Exact electronic location of the content *</label>
+        <input id="content-location" name="content_location" type="text" maxlength="1000" required autocomplete="off">
+        <span class="hint" data-i18n="locationHint">Provide the exact URL or deck identifier. Add details that help identify the specific item.</span>
+      </div>
+
+      <div class="field">
+        <label for="explanation" data-i18n="explanationLabel">Why do you believe this content is illegal? *</label>
+        <textarea id="explanation" name="illegal_content_explanation" maxlength="10000" required></textarea>
+        <span class="hint" data-i18n="explanationHint">Explain the relevant facts and, where possible, identify the law or legal provision you rely on. Be specific enough for the item to be assessed.</span>
+      </div>
+
+      <div id="identity-fields">
+        <div class="field">
+          <label for="notifier-name" data-i18n="nameLabel">Your name (or the name of the entity submitting the notice) *</label>
+          <input id="notifier-name" name="name" type="text" maxlength="250" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="notifier-email" data-i18n="emailLabel">Your email address *</label>
+          <input id="notifier-email" name="email" type="email" maxlength="254" autocomplete="email" required>
+        </div>
+      </div>
+
+      <div class="check">
+        <input id="statutory-exception" name="statutory_contact_exception" type="checkbox" value="yes">
+        <label for="statutory-exception" data-i18n="exceptionLabel">I am submitting a notice about information alleged to involve an offence referred to in Articles 3–7 of Directive 2011/93/EU and I am relying on the exception in Article 16(2)(b) DSA, so I am not providing my name or email address.</label>
+      </div>
+
+      <div class="check">
+        <input id="good-faith" name="good_faith" type="checkbox" value="confirmed" required>
+        <label for="good-faith" data-i18n="goodFaithLabel">I confirm that I have a good-faith belief that the information and allegations in this notice are accurate and complete. *</label>
+      </div>
+
+      <div class="field" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden">
+        <label for="botcheck">Leave this field empty</label>
+        <input id="botcheck" name="botcheck" type="text" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="actions">
+        <button id="submit-button" type="submit" data-i18n="submit">Send formal notice</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </form>
+
+    <p class="note" data-i18n="providerNote">The information you submit is sent through Web3Forms to the AltCards publisher’s monitored contact mailbox. Please include only information needed to identify and assess the content.</p>
+    <p class="note" data-i18n="responseTarget">The publisher’s internal target is to acknowledge the notice and communicate a reasoned decision and available redress within no more than 14 calendar days. This is not a statutory DSA deadline: the Regulation requires action and communications without undue delay, and urgent cases must be handled sooner. The on-screen confirmation is not an email receipt.</p>
+  </section>
+
+  <footer>
+    <a href="./index.html" data-i18n="back">Back to AltCards</a>
+    <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2065" target="_blank" rel="noopener noreferrer" data-i18n="law">Digital Services Act — Articles 16 and 17</a>
+  </footer>
+</main>
+
+<script>
+const WEB3FORMS_ACCESS_KEY = "2cbdf2f1-4b1f-41d2-883b-5a67d0489e8e";
+const COPY = {
+  pl: {
+    title:"Formalne zgłoszenie treści, która może być nielegalna",
+    intro:"Użyj tego formularza elektronicznego, aby zgłosić AltCards konkretną treść w publicznej bibliotece talii, którą uważasz za nielegalną.",
+    languageLabel:"Język",formTitle:"Wyślij zgłoszenie",
+    scope:"Ten formularz służy do zgłaszania treści, które mogą być nielegalne, a nie do ogólnych opinii. Inne naruszenia Zasad społeczności zgłaszaj w aplikacji przyciskiem „Zgłoś talię”.",
+    locationLabel:"Dokładna lokalizacja elektroniczna treści *",locationHint:"Podaj dokładny adres URL lub identyfikator talii. Dodaj informacje pozwalające wskazać konkretny element.",
+    explanationLabel:"Dlaczego uważasz, że ta treść jest nielegalna? *",explanationHint:"Opisz istotne fakty i — jeśli to możliwe — wskaż przepis lub podstawę prawną. Podaj wystarczająco konkretne informacje, aby można było ocenić treść.",
+    nameLabel:"Imię i nazwisko (lub nazwa podmiotu zgłaszającego) *",emailLabel:"Twój adres e-mail *",
+    exceptionLabel:"Zgłaszam informację, która może dotyczyć przestępstwa, o którym mowa w art. 3–7 dyrektywy 2011/93/UE, i korzystam z wyjątku przewidzianego w art. 16 ust. 2 lit. b DSA, dlatego nie podaję imienia, nazwiska ani adresu e-mail.",
+    goodFaithLabel:"Potwierdzam, że w dobrej wierze uważam informacje i zarzuty zawarte w zgłoszeniu za prawdziwe i kompletne. *",
+    submit:"Wyślij formalne zgłoszenie",sending:"Wysyłanie…",
+    success:"Formularz przyjął zgłoszenie. To potwierdzenie wyświetlone na ekranie nie jest potwierdzeniem e-mail. Jeśli podano adres e-mail, wydawca prześle osobne potwierdzenie odbioru. Wewnętrzny cel to przekazanie potwierdzenia, uzasadnionej decyzji i informacji o dostępnych środkach odwoławczych w ciągu maksymalnie 14 dni kalendarzowych; pilne sprawy są obsługiwane szybciej.",
+    error:"Nie udało się wysłać zgłoszenia. Sprawdź połączenie i spróbuj ponownie.",
+    providerNote:"Przesłane informacje są przekazywane przez Web3Forms do monitorowanej skrzynki kontaktowej wydawcy AltCards. Podaj wyłącznie informacje potrzebne do identyfikacji i oceny treści.",
+    responseTarget:"Wewnętrznym celem wydawcy jest potwierdzenie zgłoszenia oraz przekazanie uzasadnionej decyzji i informacji o dostępnych środkach odwoławczych w ciągu maksymalnie 14 dni kalendarzowych. Nie jest to ustawowy termin DSA: rozporządzenie wymaga działania i komunikacji bez zbędnej zwłoki, a pilne sprawy należy obsługiwać szybciej. Potwierdzenie na ekranie nie jest potwierdzeniem e-mail.",
+    back:"Wróć do AltCards",law:"Akt o usługach cyfrowych — art. 16 i 17"
+  },
+  en: {
+    title:"Formal notice of allegedly illegal content",
+    intro:"Use this electronic form to notify AltCards about a specific item of content in the public deck library that you believe is illegal.",
+    languageLabel:"Language",formTitle:"Submit a notice",
+    scope:"This form is for allegedly illegal content, not general feedback. For other violations of the Community Rules, use the in-app “Report deck” function.",
+    locationLabel:"Exact electronic location of the content *",locationHint:"Provide the exact URL or deck identifier. Add details that help identify the specific item.",
+    explanationLabel:"Why do you believe this content is illegal? *",explanationHint:"Explain the relevant facts and, where possible, identify the law or legal provision you rely on. Be specific enough for the item to be assessed.",
+    nameLabel:"Your name (or the name of the entity submitting the notice) *",emailLabel:"Your email address *",
+    exceptionLabel:"I am submitting a notice about information alleged to involve an offence referred to in Articles 3–7 of Directive 2011/93/EU and I am relying on the exception in Article 16(2)(b) DSA, so I am not providing my name or email address.",
+    goodFaithLabel:"I confirm that I have a good-faith belief that the information and allegations in this notice are accurate and complete. *",
+    submit:"Send formal notice",sending:"Sending…",
+    success:"The form provider accepted your notice. This on-screen message is not an email receipt. If you provided an email address, the publisher will send a separate manual acknowledgement. The internal target is to acknowledge the notice and communicate a reasoned decision and available redress within no more than 14 calendar days; urgent matters are handled sooner.",
+    error:"The notice could not be submitted. Check your connection and try again.",
+    providerNote:"The information you submit is sent through Web3Forms to the AltCards publisher’s monitored contact mailbox. Please include only information needed to identify and assess the content.",
+    responseTarget:"The publisher’s internal target is to acknowledge the notice and communicate a reasoned decision and available redress within no more than 14 calendar days. This is not a statutory DSA deadline: the Regulation requires action and communications without undue delay, and urgent cases must be handled sooner. The on-screen confirmation is not an email receipt.",
+    back:"Back to AltCards",law:"Digital Services Act — Articles 16 and 17"
+  },
+  es: {
+    title:"Notificación formal de contenido presuntamente ilícito",
+    intro:"Utiliza este formulario electrónico para comunicar a AltCards un contenido concreto de la biblioteca pública de mazos que consideras ilícito.",
+    languageLabel:"Idioma",formTitle:"Enviar una notificación",
+    scope:"Este formulario es para contenido presuntamente ilícito, no para comentarios generales. Para otras infracciones de las Normas de la comunidad, utiliza la función «Denunciar mazo» de la aplicación.",
+    locationLabel:"Ubicación electrónica exacta del contenido *",locationHint:"Indica la URL exacta o el identificador del mazo. Añade los datos necesarios para localizar el elemento concreto.",
+    explanationLabel:"¿Por qué consideras que este contenido es ilícito? *",explanationHint:"Explica los hechos relevantes y, cuando sea posible, identifica la ley o disposición jurídica en la que te basas. Sé lo bastante concreto para que pueda evaluarse el contenido.",
+    nameLabel:"Tu nombre (o el nombre de la entidad que presenta la notificación) *",emailLabel:"Tu dirección de correo electrónico *",
+    exceptionLabel:"Presento una notificación sobre información que presuntamente implica uno de los delitos contemplados en los artículos 3–7 de la Directiva 2011/93/UE y me acojo a la excepción del artículo 16(2)(b) del DSA, por lo que no facilito mi nombre ni mi correo electrónico.",
+    goodFaithLabel:"Confirmo que, de buena fe, considero que la información y las alegaciones de esta notificación son exactas y completas. *",
+    submit:"Enviar notificación formal",sending:"Enviando…",
+    success:"El proveedor del formulario ha aceptado tu notificación. Este mensaje en pantalla no es un acuse de recibo por correo electrónico. Si has facilitado una dirección, el editor enviará manualmente una confirmación aparte. El objetivo interno es confirmar la recepción y comunicar una decisión motivada y las vías de recurso disponibles en un máximo de 14 días naturales; los casos urgentes se tramitan antes.",
+    error:"No se pudo enviar la notificación. Comprueba tu conexión e inténtalo de nuevo.",
+    providerNote:"La información enviada se transmite mediante Web3Forms al buzón de contacto supervisado del editor de AltCards. Incluye únicamente los datos necesarios para identificar y evaluar el contenido.",
+    responseTarget:"El objetivo interno del editor es confirmar la notificación y comunicar una decisión motivada y las vías de recurso disponibles en un máximo de 14 días naturales. No es un plazo legal del DSA: el Reglamento exige actuar y comunicar sin demora indebida, y los casos urgentes deben tramitarse antes. La confirmación en pantalla no es un acuse de recibo por correo electrónico.",
+    back:"Volver a AltCards",law:"Reglamento de Servicios Digitales — artículos 16 y 17"
+  }
+};
+
+const language = document.getElementById("language");
+const form = document.getElementById("dsa-form");
+const identityFields = document.getElementById("identity-fields");
+const nameInput = document.getElementById("notifier-name");
+const emailInput = document.getElementById("notifier-email");
+const exceptionInput = document.getElementById("statutory-exception");
+const status = document.getElementById("status");
+const submitButton = document.getElementById("submit-button");
+
+function currentCopy(){ return COPY[language.value] || COPY.en; }
+function setLanguage(code){
+  language.value = COPY[code] ? code : "en";
+  document.documentElement.lang = language.value;
+  const copy = currentCopy();
+  document.querySelectorAll("[data-i18n]").forEach(node => {
+    const value = copy[node.dataset.i18n];
+    if(value) node.textContent = value;
+  });
+  submitButton.textContent = copy.submit;
+}
+function updateIdentityRequirement(){
+  const useException = exceptionInput.checked;
+  identityFields.hidden = useException;
+  nameInput.disabled = useException;
+  emailInput.disabled = useException;
+  nameInput.required = !useException;
+  emailInput.required = !useException;
+}
+language.addEventListener("change", () => setLanguage(language.value));
+exceptionInput.addEventListener("change", updateIdentityRequirement);
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  if(!form.reportValidity()) return;
+
+  const copy = currentCopy();
+  const useException = exceptionInput.checked;
+  const location = document.getElementById("content-location").value.trim();
+  const explanation = document.getElementById("explanation").value.trim();
+  const goodFaith = document.getElementById("good-faith").checked;
+  if(!location || !explanation || !goodFaith || (!useException && (!nameInput.value.trim() || !emailInput.value.trim()))){
+    status.textContent = copy.error;
+    status.className = "status error";
+    return;
+  }
+
+  submitButton.disabled = true;
+  submitButton.textContent = copy.sending;
+  status.textContent = "";
+  status.className = "status";
+
+  const submittedAt = new Date().toISOString();
+  const details = [
+    "Formal DSA Article 16 notice — AltCards",
+    "Exact electronic location: " + location,
+    "Explanation of alleged illegality: " + explanation,
+    "Notifier name: " + (useException ? "[not provided — statutory exception claimed]" : nameInput.value.trim()),
+    "Notifier email: " + (useException ? "[not provided — statutory exception claimed]" : emailInput.value.trim()),
+    "Statutory contact-details exception claimed: " + (useException ? "yes" : "no"),
+    "Good-faith statement: confirmed",
+    "Submission timestamp (UTC): " + submittedAt
+  ].join("\n\n");
+
+  const payload = new FormData(form);
+  payload.set("access_key", WEB3FORMS_ACCESS_KEY);
+  payload.set("subject", "Formal DSA Article 16 notice — AltCards");
+  payload.set("from_name", "AltCards formal notice");
+  payload.set("message", details);
+
+  try{
+    const response = await fetch("https://api.web3forms.com/submit", {method:"POST",body:payload});
+    const result = await response.json();
+    if(!response.ok || !result.success) throw new Error("Form submission failed");
+    status.textContent = copy.success;
+    status.className = "status success";
+    form.reset();
+    updateIdentityRequirement();
+    submitButton.disabled = false;
+    submitButton.textContent = copy.submit;
+  }catch(error){
+    status.textContent = copy.error;
+    status.className = "status error";
+    submitButton.disabled = false;
+    submitButton.textContent = copy.submit;
+  }
+});
+
+const browserLanguage = (navigator.language || "en").slice(0,2).toLowerCase();
+setLanguage(COPY[browserLanguage] ? browserLanguage : "en");
+updateIdentityRequirement();
+</script>
+</body>
+</html>
