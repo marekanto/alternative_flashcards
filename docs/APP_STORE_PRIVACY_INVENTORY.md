@@ -1,0 +1,130 @@
+# AltCards — source inventory and App Store privacy disclosure worksheet
+
+**Audit date:** 2026-12-05  
+**Source baseline:** main after PR #139, including root index.html, Capacitor 8.6.3, Supabase JS 2.120.0 and production database metadata.  
+**Status:** evidence worksheet, not a completed App Store Connect submission or legal assessment.
+
+## 1. Executive summary
+
+AltCards processes account data, learning records, profile nicknames, XP/leaderboard information, voluntarily shared public decks and moderation data. It also makes user-triggered requests to Web3Forms, Wikimedia Commons and PONS. The code contains an optional host-provided AI suggestion bridge; no matching native registration was found in the repository, but final-build/runtime verification remains open.
+
+The production Supabase project's database region is eu-north-1. RLS is enabled on the main user-data and moderation tables. A material privacy concern was identified: the profiles table grants SELECT to anon and authenticated, and its SELECT policy is unconditionally true. The table contains profile ID, nickname and created_at, meaning all of those columns/rows can be read by clients with table SELECT privileges. This should be reviewed before public release.
+
+No analytics or advertising SDK is declared in package.json. That alone is not enough to sign off tracking or App Store disclosures: audit the final IPA, all included SDKs, provider configurations and privacy manifests.
+
+## 2. Observed data-flow inventory
+
+| Data / operation | Source evidence and destination | Purpose / visibility | Confidence and follow-up |
+|---|---|---|---|
+| Account email | Supabase Auth email/password signup, sign-in and session | Account access and authentication; not part of public profile table | Source use observed. Confirm Auth settings, confirmation/reset, region, logs, providers and retention. |
+| Account identifier | Supabase Auth UUID used across profiles, app_states, xp_logs, shared_decks and moderation tables | Links account to account, state, XP and content | Observed. Linked to the user. |
+| Profile nickname and created_at | public.profiles(id, nickname, created_at) | Nickname displayed in library/leaderboard | Production RLS SELECT policy is USING(true); anon and authenticated have SELECT privileges. Therefore profile ID, nickname and creation date are public-readable. Review/limit this before launch. |
+| Learning records | localStorage key altcards-v1; authenticated sync to public.app_states.state JSONB | Deck/card management, SRS, progress, preferences, offline use and sync | Source/table confirmed; app_states RLS owner policies present. Confirm backup/log/retention provider detail. |
+| XP records | public.xp_logs (user_id, amount, date, created_at), read/insert via client and leaderboard RPC | Progress and leaderboard totals | RLS enabled with owner read/insert policies. Leaderboard RPC returns display data; inspect exact output and policy before final label. |
+| Private decks/cards | stored locally; synchronized within app_states | Personal learning workspace | Contents may include any free-form text entered by user. Linked to account after sync. |
+| Shared deck submission | public.shared_decks: author_id, name, lang, cards JSONB, status, timestamps; public copies via deck_copies | Voluntary public sharing and copying | New/edit submissions require manual approval; normal viewers see approved content only. Author sees own submission statuses. Deck content may contain user-provided text/images. |
+| Moderation reports | public.ugc_deck_reports: target deck, reporter ID, reason, details, status, resolution notes, reviewer/time | Safety, policy enforcement, handling reports | Private table, direct client privileges revoked; moderator RPCs. Retention not yet selected. Reporter ID becomes NULL on account deletion; report/details remain. |
+| User blocks | public.ugc_user_blocks: blocker ID, blocked user ID, created_at | Reciprocal hiding of public content | Private table; direct account deletion cascades blocks. |
+| Author suspension | public.ugc_author_suspensions: target user, reason, suspended/lifted by/at/reason | Moderation enforcement | Private table; target account deletion cascades suspension. Moderator references may be set NULL. |
+| Moderation audit | public.ugc_moderation_actions: actor, action, target deck/user/report, reason, metadata, created_at | Audit and accountability | Private table; history retained; actor/target/report IDs become NULL when related user/report is deleted. Retention period unresolved. |
+| Feedback message and email | submitFbx sends message + Sync.user.email (or literal “Anonim” if signed out) to api.web3forms.com/submit | Voluntary feedback and support contact | Direct source evidence. Confirm Web3Forms role, recipient, domain restrictions, retention, location, transfers, subprocessors and abuse controls. Do not expose the embedded access key in docs or UI. |
+| Image-search text | User-triggered Commons API search sends front text; then back text fallback; then first word of front in a later fallback | Find an image for a flashcard; thumbnail URL may be saved into card state | Direct source evidence. Confirm Wikimedia logging/retention/transfers. User text may be personal if they put personal data in a card. |
+| PONS query | Card front text placed in URL query only when user opens PONS link | External dictionary lookup | User-initiated external navigation, not an API call made by AltCards. Distinguish from app's direct storage/processor relationships. |
+| Optional AI bridge | suggest() checks window.webkit.messageHandlers.tr, else window.claude.use('sample'); forwards prompt / card text, lang and direction | Optional translation suggestions | Source has code path. Repo searches found no native implementation/registration (no WKScriptMessageHandler, addScriptMessageHandler, Capacitor plugin registration or Android/iOS handler). Still verify final web/native runtime and injected host objects. |
+| Network/request metadata | Standard requests to Supabase and third parties | Service delivery, security and operations | Provider-side IP, user-agent, log and cookie processing not confirmed; obtain provider docs/settings before describing. |
+
+## 3. Production database access findings
+
+Read-only review of production metadata on 2026-12-05:
+- Project: alternativeflashcardsDB; database region eu-north-1; Postgres 17.11.
+- RLS is enabled on app_states, profiles, xp_logs, shared_decks, deck_copies and the UGC moderation tables.
+- app_states has owner-scoped select/insert/update/delete policies.
+- xp_logs has owner-scoped read/insert policies.
+- deck_copies has owner-scoped policies, plus restrictive guard that only permits eligible copies of approved decks visible to the current viewer.
+- shared_decks has legacy permissive public SELECT, narrowed by restrictive moderation visibility guard. Public viewers may read approved decks; pending/rejected/removed, suspended or reciprocally blocked authors' decks are hidden, while authors can read their own status.
+- UGC reports, blocks, suspensions, moderators and audit tables have RLS enabled, no direct client policies and direct client privileges revoked; clients use controlled RPCs.
+- profiles has a public SELECT policy with USING(true), and both anon and authenticated currently have table SELECT privilege. This exposes all profile rows and the accessible columns id, nickname and created_at. Recommend narrowing public access to the minimum needed (for example, only approved-deck authors and leaderboard display) before launch, without breaking app behavior.
+- Production account deletion function and foreign-key behavior were inspected, but a disposable-account end-to-end deletion test has not yet been completed. That belongs to #134.
+
+### Account deletion: observed database consequences
+
+Current public.delete_user_account() deletes the caller's app_states row and then the auth.users row for auth.uid(). The foreign keys inspected show:
+- CASCADE: profiles, app_states, xp_logs, bonus_grants, shared_decks where author_id is the deleted user, deck_copies where user_id or source deck is deleted, ugc_user_blocks (either side), ugc_author_suspensions (target), ugc_moderators (moderator account).
+- SET NULL: shared_decks.moderated_by, ugc_deck_reports.reporter_id/reviewed_by, ugc_moderation_actions.actor_id/target_user_id/report_id, moderation grant/reviewer references.
+- Shared source deck deletion cascades the deck_copies relationship, but copies already stored in another user's app_states are not directly removed by those foreign keys.
+- All of the above is schema-level evidence, not proof of completed end-to-end behavior. Test in #134 with a disposable user only. Never delete the owner account as a test.
+
+## 4. App Store Connect privacy-label worksheet
+
+These are candidate categories for review, not final labels. Apple requires developers to disclose data collected by the app and third-party partners unless a defined exception applies. Even data used only for app functionality may need to be declared. Determine whether each recipient retains data beyond the real-time request needed to service it.
+
+| Candidate Apple category | Data in AltCards | Likely linked to user? | Purpose candidate | Notes / not yet final |
+|---|---|---:|---|---|
+| Contact Info — Email Address | Supabase Auth email; feedback email field | Yes | App Functionality; Customer Support | Confirm provider retention and whether optional feedback meets every Apple optional-disclosure criterion before excluding anything. |
+| Identifiers — User ID | Supabase Auth UUID, profile/app-state/XP/content references | Yes | App Functionality; Security | Internal account identifier; profile API currently public-reads it alongside nickname/created_at. |
+| User Content — Other User Content | Deck names, flashcard fronts/backs/context, image URLs, report text, feedback text | Usually yes | App Functionality; User safety/moderation; Customer Support | Publicly shared decks intentionally become public after approval. Private decks remain in the account's learning state. |
+| User Content — Other User Content / Customer Support | Report category/details and feedback text | Yes when reporter/account is known | App Functionality; Customer Support | Reports are private to moderators. Feedback is sent to Web3Forms. Verify exact category mapping in App Store Connect. |
+| Usage Data — Product Interaction | Study progress, learning history, settings, XP events and leaderboard values | Yes | App Functionality; Product Personalization | Stored locally and synced to app_states; XP in xp_logs. Do not label Analytics merely because the app records study progress. |
+| Diagnostics — Other Diagnostic Data | Provider/network logs, crash reports, SDK diagnostics | Unknown | App Functionality / Security | No first-party diagnostics SDK identified in package.json; provider/OS SDK collection not verified. Do not claim none without final build inventory. |
+| Location | No location feature or location permission found in reviewed app source/config | Not observed | — | Recheck final IPA/APK permissions and SDKs. |
+| Financial Info / Purchases | No purchase/subscription integration in reviewed source/package | Not observed | — | Recheck store billing configuration before submission. |
+| Tracking / advertising | No analytics/ad SDK declared in package.json | Not observed in inspected dependency manifest | — | Must verify native archives, remote-hosted JS and each provider. Do not infer this from package.json alone. |
+
+Apple's App Privacy definition of “collect” depends on sending data off-device and the app/provider being able to access it longer than needed to service the request in real time. For each optional external request, confirm provider logs and retention. Do not assume search terms are excluded just because the user triggers the request.
+
+## 5. SDK, privacy manifest and build inventory
+
+Source package manifest currently declares:
+- @capacitor/core 8.6.3
+- @capacitor/android 8.6.3
+- @capacitor/ios 8.6.3
+- @capacitor/cli 8.6.3
+- @supabase/supabase-js 2.120.0
+- esbuild 0.28.2
+
+No analytics, advertising or AI SDK is declared in package.json. The application has a conditional host AI bridge in index.html, described above.
+
+Apple's third-party SDK requirements explicitly list Capacitor as an SDK that requires a privacy manifest and signature when included in submitted apps. No app-level PrivacyInfo.xcprivacy was found by repository search. This is not conclusive proof that the final app bundle lacks a manifest, because an SDK/package can carry its own. Before submission:
+1. Inspect the final Xcode archive and App Store Connect privacy report.
+2. Confirm Capacitor's manifest and required signature are present and valid.
+3. Review all SDK privacy manifests and required-reason API declarations.
+4. Create an app-level manifest only after reviewing actual APIs and data collection; never invent Required Reason API declarations.
+5. Re-run the report after dependency or native build changes.
+
+## 6. Apple policy assessment
+
+- **Guideline 1.2 — User-Generated Content:** applies to apps where users create, upload, share or otherwise contribute content. Requirements include pre-publication filtering, reporting with timely response, ability to block abusive users and published contact information. AltCards has server-enforced pending review, reporting, reciprocal user blocking and moderator actions. It still needs a verified public contact and an assigned, operational response target/process before submission.
+- **Guideline 1.2.1 — Creator Content:** AltCards shared decks add user-created material to the app's structured learning experience. The exact Apple classification is uncertain: the guideline describes a community of creators using tools/programs to author, share and monetize creator experiences. AltCards does not currently include creator monetization or creator programs. Keep public content within the final age rating and ask App Review/assess carefully before deciding that 1.2.1 applies or does not apply. If the app permits content above its age rating, Apple specifies age-content identification and verified/declared-age restrictions. Do not add DOB collection without separate necessity and privacy review.
+- **Guideline 5.1.1 — Privacy Policies:** the store metadata and app need an accessible policy explaining collection, uses, third parties, retention/deletion and how users can request deletion/revoke consent where applicable. Add public URLs only after owner/provider facts are verified.
+
+## 7. Open verification and owner decisions
+
+### Required before publication
+- [ ] Legal controller/publisher identity, address and monitored contact.
+- [ ] DPO status/contact (if applicable).
+- [ ] Legal basis by purpose; legitimate-interest assessment where relevant.
+- [ ] Supabase Auth settings, confirmation/reset flow, all service regions, subprocessors, DPA, transfer safeguards, logs and backup retention.
+- [ ] Web3Forms account settings, recipient, provider role/DPA, allowed domains, retention/deletion, subprocessors and transfer locations.
+- [ ] Wikimedia and PONS current privacy notices/terms and data transfer/retention information.
+- [ ] Runtime verification of optional host AI bridge in web, iOS and Android release builds. Disable it or identify provider and data terms.
+- [ ] Final archive review: Capacitor privacy manifest/signature, all bundled SDKs, required-reason APIs and Xcode report.
+- [ ] Review and restrict public read access to all profiles (id, nickname, created_at) to minimum required fields/rows.
+- [ ] Decide moderation-report and audit retention period and criteria; document handling of report details and copied content after account deletion.
+- [ ] Test account deletion with disposable user in #134; do not use owner's primary account.
+- [ ] Final age rating and written 1.2.1 assessment.
+- [ ] Set moderation response target, assign queue monitoring and publish contact route.
+- [ ] Publish localized privacy policy and community rules; add accessible in-app links only after URLs/contact are live.
+- [ ] Complete App Store Connect and Google Play privacy/data safety declarations based on final production build and provider confirmations.
+
+### Evidence references
+- Source: root index.html, package.json, package-lock.json, capacitor.config.json, src/supabase-global.js, scripts/build-mobile.mjs and native Android/iOS source/config.
+- Backend: production project metadata, table/column metadata, RLS policies, grants, delete_user_account function and foreign-key deletion rules queried read-only on 2026-12-05.
+- Official Apple references are linked below. Recheck at submission time because App Store requirements change.
+
+## 8. Official references
+
+- Apple App Review Guidelines: https://developer.apple.com/app-store/review/guidelines/
+- Apple App Privacy Details: https://developer.apple.com/app-store/app-privacy-details/
+- Apple third-party SDK requirements: https://developer.apple.com/support/third-party-SDK-requirements/
+- Apple privacy manifest documentation: https://developer.apple.com/documentation/bundleresources/privacy-manifest-files
+- GDPR consolidated text / Article 13: https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=celex:32016R0679
