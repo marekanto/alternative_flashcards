@@ -2,7 +2,7 @@
 
 **Status:** Not ready for public release; release candidate not tagged  
 **Last reviewed:** 2026-12-05  
-**Baseline:** `main` after PR #143 (verified Supabase/Web3Forms privacy facts in PR #142 and legacy AI suggestion bridge removal in PR #143); reviewed 2026-12-05  
+**Baseline:** `main` after PR #145 (verified Supabase/Web3Forms privacy facts in PR #142, legacy AI suggestion bridge removal in PR #143, and Apple age-rating / Creator Content assessment in PR #145); reviewed 2026-12-05  
 **Tracking issue:** [#124 — Prepare AltCards stable release candidate and app-store submission](https://github.com/marekanto/alternative_flashcards/issues/124)
 
 This document separates what CI has actually demonstrated from behavior that still needs end-to-end or physical-device verification. A successful native build or simulator launch is not evidence that every app feature works on a phone.
@@ -28,7 +28,7 @@ The iOS bootstrap selects the first available iPhone Simulator. Run #47431639238
 | Existing-account data preservation | Pending | Test with an existing account containing a non-empty deck; compare cards, progress, review dates and settings before/after install, upgrade and sync |
 | Local persistence and restart | Pending | Force-close/reopen each app and verify decks, cards, SRS state, preferences and pending sync survive |
 | Offline study and reconnect | Code mitigation merged; physical test pending | PR #130 caches the confirmed profile per account, skips remote profile/state downloads offline and retries after connectivity returns. Repeat the airplane-mode cold-start/edit/reconnect test on a physical iPhone and verify no data loss. |
-| Authentication and recovery | Release blocker | Verify email confirmation and password recovery links from both mobile platforms. The current source uses email/password sign-up and sign-in; no explicit auth redirect/deep-link configuration or password-reset flow was found in `index.html` |
+| Authentication and recovery | Release blocker | Owner-verified Supabase settings (5 Dec 2026): Confirm email OFF; Custom SMTP OFF (default mailer only sends to pre-authorized team addresses, 2 emails/hour, best-effort); Reset Password template default; Site URL `http://localhost:3000`; Redirect URLs empty; Auth Audit Log database writes OFF. Confirm email OFF does not verify ownership of signup addresses. The current `index.html` has no password-reset request/recovery handler, and native deep-link return routes are not configured. Do not enable confirmation or change production redirects until #134 implements and tests an email-delivery path and browser/iOS/Android recovery callbacks. See #134. |
 | Import and export | Pending | Test CSV and TSV file import, pasted import, duplicates, quoted fields, clipboard backup and restore |
 | Platform interactions | Pending | Keyboard/safe areas, Android Back, iOS suspend/resume, file picker, clipboard, speech synthesis and external links |
 | Shared library and account deletion | Pending | Test sharing/copy/unshare with test accounts; test deletion only with a disposable account and verify backend cleanup |
