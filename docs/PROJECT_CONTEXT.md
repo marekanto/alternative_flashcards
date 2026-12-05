@@ -73,3 +73,8 @@ Do not reimplement features already present in `index.html`. The roadmap records
 - The live Web3Forms feedback path from GitHub Pages to the configured recipient passed an owner-run smoke test on the Free plan. No paid upgrade or vendor contact is currently planned. The DPA's authorised subprocessor list is documented conservatively; account-level DPA presentation/acceptance and practical deletion/export remain open.
 - The mandatory-DPO screening is documented as preliminary and does not indicate a mandatory appointment on the currently inspected small-scale facts; voluntary appointment remains the controller's choice. Article 6 legal bases and any legitimate-interest assessment still require controller approval.
 - Apple's Guideline 1.2.1 risk assessment is documented; final App Store Connect age-rating answers and App Review classification remain open.
+
+
+### Legitimate-interest assessment progress (5 Dec 2026)
+- The inventory now contains a draft LIA for manual UGC moderation, explicitly marked NOT APPROVED. It scopes only pre-publication deck review, reports, reciprocal blocks, publishing suspensions and moderation audit. The proposed safety/enforcement interest is plausible, but Article 6(1)(f) must not be used until the controller signs off a specific interest, field-level necessity, retention, human review/appeal route and balancing test.
+- The draft applies EDPB Guidelines 1/2024 Version 2.0 adopted 10 November 2026 and keeps the separate Article 6(1)(b) account/sync, public-sharing, leaderboard, support and third-party feature purposes open for controller-specific assessment. No legal basis has been selected on the owner's behalf.
