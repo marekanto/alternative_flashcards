@@ -84,7 +84,7 @@ The migration includes a schema preflight and stops if key existing table/column
 
    Replace the placeholder with the owner's own Auth user UUID. Do not use an email address, place a user UUID in a migration, or expose moderator assignment in the ordinary client.
 6. The production deployment was verified with authenticated role simulation and a transactional end-to-end smoke test using three existing non-moderator Auth accounts and the owner moderator account. All fixtures were rolled back. For a fresh project, create disposable test users A/B/C, one moderator account and a fresh pending deck, then run `tests/sql/ugc_moderation_verification.sql` after replacing its placeholders.
-7. The database gate is complete; proceed with Issue #132 UI integration. Do not claim App Store UGC readiness until the UI, published contact and real report-response process are operational.
+7. The database gate and #132 in-app UI integration are complete on `main`; full CI passed. Continue with #133 privacy/community documentation and owner/provider inputs. Do not claim App Store UGC readiness until production account/device checks, a published verified contact and a real report-response process are operational.
 
 ## RPC contract for the shared app
 
