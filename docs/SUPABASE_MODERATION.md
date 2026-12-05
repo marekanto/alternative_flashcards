@@ -165,3 +165,18 @@ If there is a release-blocking problem:
 6. If moderation is later re-enabled, first review retained content, explicitly approve only appropriate rows, reapply the safeguards, and rerun the RLS verification before enabling the public-library UI.
 
 The connected organization currently uses the Supabase Free plan. Free plan projects do not receive automatic daily database backups and cannot enable PITR. Before the first schema change, create a manual logical backup with the [Supabase CLI `db dump` command](https://supabase.com/docs/reference/cli/supabase-db-dump): export roles, schema and data to separate SQL files, keep the files off-project, and verify that they are readable. The CLI dump covers database roles/schema/data but not object bytes in Supabase Storage; check whether this project uses Storage and export those objects separately if relevant. Do not upgrade the plan or enable paid PITR for this task.
+
+
+## Dedicated formal notice page — implementation prepared, verification pending
+
+A standalone public electronic-notice page, `dsa-notice.html`, has been added in the current implementation branch. The app links to it from the always-available feedback/contact dialog, so a person can open it without signing in. The mobile build also copies the page into the Capacitor web assets.
+
+The form requests:
+- exact electronic location (URL or deck identifier);
+- a sufficiently substantiated explanation of the alleged illegality;
+- notifier name and email, except for the narrow statutory exception in DSA Article 16(2)(b) for information alleged to involve an offence referred to in Articles 3–7 of Directive 2011/93/EU;
+- a good-faith statement that the information and allegations are accurate and complete.
+
+It reuses the already configured Web3Forms Free endpoint. The Free plan does not send an automatic acknowledgement email. On successful provider acceptance, the page displays an on-screen message explaining that it is not an email receipt; the owner must manually acknowledge notices when an email address is supplied and send the reasoned decision/redress. The selected internal target remains no more than 14 calendar days for acknowledgement and decision/redress, without delaying urgent cases or replacing the DSA standard of acting without undue delay.
+
+This is implementation evidence only, not a compliance conclusion. Do not mark the DSA gate complete until the current branch passes CI, the public GitHub Pages submission is manually tested with non-sensitive test data, mailbox receipt is confirmed, and the owner verifies that the complete manual acknowledgement/decision/uploader-reasons workflow can be performed. Article 20/21 applicability, legal basis, recordkeeping and retention remain open in #133.
