@@ -83,9 +83,11 @@ WHERE con.contype = 'f'
        OR parent.relname IN ('shared_decks', 'deck_copies'))
 ORDER BY child.relname, con.conname;
 
--- 6) Row counts only: the migration keeps these rows and their card payloads.
-SELECT 'shared_decks' AS table_name, count(*)::bigint AS row_count
-FROM public.shared_decks
-UNION ALL
-SELECT 'deck_copies', count(*)::bigint
-FROM public.deck_copies;
+-- 6) Row counts and ownership NULL counts. The migration stops if ownership
+-- NULLs exist and tightens these columns to NOT NULL transactionally.
+SELECT
+  (SELECT count(*)::bigint FROM public.shared_decks) AS shared_decks_row_count,
+  (SELECT count(*)::bigint FROM public.shared_decks WHERE author_id IS NULL) AS shared_decks_null_author_id_count,
+  (SELECT count(*)::bigint FROM public.deck_copies) AS deck_copies_row_count,
+  (SELECT count(*)::bigint FROM public.deck_copies WHERE user_id IS NULL) AS deck_copies_null_user_id_count,
+  (SELECT count(*)::bigint FROM public.deck_copies WHERE deck_id IS NULL) AS deck_copies_null_deck_id_count;
