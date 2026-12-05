@@ -2,7 +2,7 @@
 
 **Status:** Not ready for public release; release candidate not tagged  
 **Last reviewed:** 2026-12-05  
-**Baseline:** `main` after PR #142 (verified Supabase/Web3Forms privacy facts), with the deferred AI suggestion bridge removal recorded in this change; reviewed 2026-12-05  
+**Baseline:** `main` after PR #143 (verified Supabase/Web3Forms privacy facts in PR #142 and legacy AI suggestion bridge removal in PR #143); reviewed 2026-12-05  
 **Tracking issue:** [#124 — Prepare AltCards stable release candidate and app-store submission](https://github.com/marekanto/alternative_flashcards/issues/124)
 
 This document separates what CI has actually demonstrated from behavior that still needs end-to-end or physical-device verification. A successful native build or simulator launch is not evidence that every app feature works on a phone.
@@ -33,7 +33,7 @@ The iOS bootstrap selects the first available iPhone Simulator. Run #47431639238
 | Platform interactions | Pending | Keyboard/safe areas, Android Back, iOS suspend/resume, file picker, clipboard, speech synthesis and external links |
 | Shared library and account deletion | Pending | Test sharing/copy/unshare with test accounts; test deletion only with a disposable account and verify backend cleanup |
 | User-generated content moderation (Apple 1.2) | Release blocker | Production moderation database/RLS/RPCs are deployed and transactional smoke-tested; owner moderator role is granted. #132 shared UI merged in PR #139 (approved-only browsing, report/block flows, own submission statuses and moderator queue/actions); UI contract tests and full CI runs #143/#144 passed. Production test-account/device verification, a verified publisher support contact and an operational response process remain required before App Store submission. |
-| Privacy policy and App Privacy | Release blocker | Internal trilingual drafts and source inventory merged in PR #140: `docs/PRIVACY_POLICY_DRAFT.md`, `docs/COMMUNITY_RULES.md`, `docs/APP_STORE_PRIVACY_INVENTORY.md`. Do not publish until owner/legal/provider decisions, profile visibility remediation, AI-bridge verification, retention and final iOS SDK privacy report are complete. |
+| Privacy policy and App Privacy | Release blocker | Internal trilingual drafts and source inventory merged in PR #140: `docs/PRIVACY_POLICY_DRAFT.md`, `docs/COMMUNITY_RULES.md`, `docs/APP_STORE_PRIVACY_INVENTORY.md`. Do not publish until legal-basis/retention decisions, remaining provider/account checks, monitored support/moderation response coverage, profile visibility remediation, age-rating/1.2.1 assessment and final iOS SDK privacy report are complete. Owner identity and contact have been confirmed privately; insert them into the public version only at publication. |
 | Profile data exposure | Release blocker | Complete #141: remove broad public SELECT access to profiles; keep only minimal, policy-approved nickname reads for own profile and visible public-deck authors; verify leaderboard and author UI | 
 | Authentication recovery and deletion | Release blocker | Complete #134: email confirmation, password reset/deep links, and end-to-end deletion with a disposable account |
 | Wikimedia file attribution | Release blocker for Commons images | Complete #135: show and retain per-file author, source, credit and license details; legacy images must remain readable |

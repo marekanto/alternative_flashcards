@@ -1,7 +1,7 @@
 # AltCards — source inventory and App Store privacy disclosure worksheet
 
 **Audit date:** 2026-12-05  
-**Source baseline:** main after PR #139, including root index.html, Capacitor 8.6.3, Supabase JS 2.120.0 and production database metadata.  
+**Source baseline:** main after PR #143, including root index.html, Capacitor 8.6.3, Supabase JS 2.120.0 and production database metadata; reviewed 5 December 2026.  
 **Status:** evidence worksheet, not a completed App Store Connect submission or legal assessment.
 
 ## 1. Executive summary
@@ -100,12 +100,14 @@ Apple's third-party SDK requirements explicitly list Capacitor as an SDK that re
 ## 7. Open verification and owner decisions
 
 ### Required before publication
-- [ ] Legal controller/publisher identity, address and monitored contact.
+- [x] Owner confirmed the controller's Polish sole-proprietorship identity and supplied/approved the business address and privacy contact privately. Insert those values into the final public policy immediately before publication; they are intentionally omitted from this internal repository draft.
+- [ ] Verify that the contact channel is actively monitored and has a named operational response owner before public release.
 - [ ] DPO status/contact (if applicable).
 - [ ] Legal basis by purpose; legitimate-interest assessment where relevant.
 - [ ] Supabase dashboard review: confirm whether custom SMTP is configured, email confirmation/recovery settings and templates, Auth log storage options, and any project-specific overrides. Region, organization Free plan, documented log/backup features, current DPA terms and the October 2026 subprocessor list have now been inspected; do not treat those as still wholly unknown. Confirm the DPA's applicability to the owner's account/terms and decide whether to subscribe to subprocessor-list update notices.
 - [ ] Web3Forms account settings, recipient, provider role/DPA, allowed domains, retention/deletion, subprocessors and transfer locations.
-- [ ] Wikimedia and PONS current privacy notices/terms and data transfer/retention information.
+- [x] Reviewed the current Wikimedia Privacy Policy/Data Retention Guidelines and PONS privacy declaration; endpoint-specific query logging/retention findings are recorded below.
+- [ ] Obtain direct confirmation of API/dictionary query retention and relevant transfers from Wikimedia/PONS if they can provide it; do not infer endpoint behavior from general website or search-box rules.
 - [x] Removed the legacy optional AI suggestion UI and host bridge from root index.html. No AI SDK, model client, native handler or source request path remains; AI features stay deferred until after the mobile release.
 - [ ] Final archive review: Capacitor privacy manifest/signature, all bundled SDKs, required-reason APIs and Xcode report.
 - [ ] Review and restrict public read access to all profiles (id, nickname, created_at) to minimum required fields/rows.
@@ -171,14 +173,14 @@ References:
 - Older FAQ with contradictory legacy statements: https://docs.web3forms.com/getting-started/faq
 
 ### Wikimedia Commons
-Wikimedia's current policy says that request metadata may include IP address, browser/device details and other access information; its general policy says most personal information is deleted, aggregated or de-identified after 90 days, with exceptions and category-specific schedules. The privacy policy does not prove that the exact query string sent by AltCards' API search is retained for 90 days. Treat the query string as data transmitted to Wikimedia, and verify any request-specific logging if necessary.
+Wikimedia's current Privacy Policy says most Personal Information is deleted, aggregated or de-identified after 90 days, subject to exceptions. Its Data Retention Guidelines specifically assign up to 90 days to automatically collected visitor IP addresses and identifying user-agent data, and to logs of terms entered into the Wikimedia site's search box or prefilled search-engine links followed by navigation. AltCards sends its image-search term directly in an API request; the public guidance does not expressly classify that API query string under the site-search-box entry. Therefore, do not state that AltCards' exact API query is retained for 90 days. The query text is still transmitted to Wikimedia, and provider-specific API logging/retention remains unconfirmed.
 
 References:
 - https://foundation.wikimedia.org/wiki/Policy:Privacy_policy/en
 - https://foundation.wikimedia.org/wiki/Legal:Wikimedia_Foundation_Data_Retention_Guidelines/en
 
 ### PONS
-PONS' privacy declaration includes technical request information such as IP address, access date/time, browser version/type, operating system, referrer and accessed page for certain services. Its endpoint-specific provisions for PONS Translate must not be generalized to AltCards' dictionary query URL. The exact retention and processing for that dictionary endpoint remain unverified.
+PONS' current privacy declaration lists general website request information including IP address, access date/time, browser version/type, operating system, referrer and accessed page. It also describes general deletion rules and different retention provisions for particular services, but those provisions do not identify the exact treatment or retention of the dictionary search query opened by AltCards. Do not apply PONS Translate or unrelated form/service retention terms to this dictionary URL. Endpoint-specific handling of the query string remains unverified.
 
 Reference: https://en.pons.com/p/privacy-policy
 

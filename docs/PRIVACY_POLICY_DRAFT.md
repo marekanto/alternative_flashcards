@@ -4,8 +4,8 @@
 
 **Wersja:** 0.1-draft  
 **Data wejścia w życie:** [DECYZJA WYDAWCY: data publikacji]  
-**Administrator / wydawca:** [DECYZJA WYDAWCY: pełna nazwa osoby lub podmiotu, forma prawna i adres kontaktowy]  
-**Kontakt w sprawach prywatności:** [DECYZJA WYDAWCY: działający adres e-mail lub formularz; nie używać placeholdera]  
+**Administrator / wydawca:** [DANE POTWIERDZONE PRYWATNIE — wstawić do publicznej wersji przed publikacją; wartości celowo pominięte w roboczym repozytorium]  
+**Kontakt w sprawach prywatności:** [KONTAKT POTWIERDZONY I ZATWIERDZONY PRYWATNIE — wstawić do publicznej wersji przed publikacją; wartość pominięta w roboczym repozytorium]  
 **Inspektor ochrony danych:** [WERYFIKACJA: dane kontaktowe, jeżeli wyznaczenie IOD jest wymagane lub nastąpiło]  
 **Publiczny adres tej polityki:** [DECYZJA WYDAWCY: stabilny URL]
 
@@ -13,7 +13,7 @@
 
 Ta polityka opisuje przetwarzanie danych w aplikacji AltCards — narzędziu do nauki z fiszek, zapisywania postępów i opcjonalnego udostępniania talii innym użytkownikom. Dotyczy wersji internetowej oraz aplikacji mobilnych opartych na Capacitor, o ile dana funkcja jest w nich dostępna.
 
-Administratorem danych jest [DECYZJA WYDAWCY]. Przed publikacją należy potwierdzić, kto faktycznie określa cele i sposoby przetwarzania danych. Dostawcy infrastruktury i usług zewnętrznych nie są automatycznie administratorami ani podmiotami przetwarzającymi w rozumieniu RODO tylko dlatego, że aplikacja wysyła do nich żądania — ich role i warunki umowne wymagają weryfikacji.
+Administratorem jest właściciel AltCards prowadzący potwierdzoną przez siebie polską jednoosobową działalność gospodarczą. Właściciel przekazał prywatnie dane firmy i adres oraz zatwierdził ich publikację w finalnej polityce; wartości celowo pominięto w tym wewnętrznym pliku repozytorium i należy je wstawić do wersji publicznej przed publikacją. Rzeczywisty sposób określania celów i środków przetwarzania należy jeszcze potwierdzić przy finalnej ocenie administratora. Dostawcy infrastruktury i usług zewnętrznych nie są automatycznie administratorami ani podmiotami przetwarzającymi w rozumieniu RODO tylko dlatego, że aplikacja wysyła do nich żądania — ich role i warunki umowne wymagają weryfikacji.
 
 ## 2. Dane przetwarzane przez AltCards
 
@@ -132,7 +132,7 @@ Aktualizacje polityki będą publikowane pod adresem [DECYZJA WYDAWCY: publiczny
 
 ## 12. Elementy do uzupełnienia przed publikacją
 
-1. Tożsamość administratora/wydawcy, forma prawna, adres i działający kontakt.
+1. Wstawić do publicznej wersji tożsamość administratora, adres i kontakt zatwierdzone prywatnie przez właściciela; przed publikacją potwierdzić monitorowanie kanału kontaktowego.
 2. Ewentualny IOD i jego kontakt.
 3. Podstawa prawna dla każdego celu oraz udokumentowany uzasadniony interes, jeśli dotyczy.
 4. Supabase: pełne regiony/usługi, podwykonawcy, transfery, DPA, ustawienia Auth, logi i backupy.
@@ -152,8 +152,8 @@ Aktualizacje polityki będą publikowane pod adresem [DECYZJA WYDAWCY: publiczny
 
 **Version:** 0.1-draft  
 **Effective date:** [PUBLISHER DECISION: publication date]  
-**Controller / publisher:** [PUBLISHER DECISION: full legal name, legal form and contact address]  
-**Privacy contact:** [PUBLISHER DECISION: monitored email address or contact route]  
+**Controller / publisher:** [IDENTITY AND ADDRESS CONFIRMED PRIVATELY — insert into the public version before publication; values intentionally omitted from this internal repository draft]  
+**Privacy contact:** [CONTACT CONFIRMED AND APPROVED PRIVATELY — insert into the public version before publication; value intentionally omitted from this internal repository draft]  
 **Data Protection Officer:** [VERIFICATION: contact details if a DPO is appointed or required]  
 **Public policy URL:** [PUBLISHER DECISION: stable public URL]
 
@@ -161,7 +161,7 @@ Aktualizacje polityki będą publikowane pod adresem [DECYZJA WYDAWCY: publiczny
 
 This policy describes data processing in AltCards, a flashcard learning app that stores learning progress and optionally allows users to share decks. It covers the web app and Capacitor-based mobile apps to the extent each feature is available.
 
-The controller is [PUBLISHER DECISION]. Before publication, confirm which person or entity actually determines the purposes and means of processing. A provider is not automatically a processor or independent controller merely because the app sends it a request; contractual roles and provider terms must be checked.
+The controller is the owner of AltCards operating through the Polish sole proprietorship confirmed by the owner. The owner has privately supplied the business identity/address and approved their publication in the final policy; values are intentionally omitted from this internal repository draft and must be inserted into the public version before publication. Confirm the factual allocation of purposes and means as part of the final controller assessment. A provider is not automatically a processor or independent controller merely because the app sends it a request; contractual roles and provider terms must be checked.
 
 ## 2. Data processed by AltCards
 
@@ -280,7 +280,7 @@ Policy updates will be published at [PUBLISHER DECISION: public URL]. Add an upd
 
 ## 12. Publication checklist
 
-1. Controller/publisher identity, legal form, address and monitored contact.
+1. Insert the controller identity, address and contact privately confirmed and approved by the owner into the public version; verify contact monitoring before publication.
 2. DPO information, if applicable.
 3. Legal basis for each purpose and documented legitimate interests, if relied upon.
 4. Supabase: all regions/services, subprocessors, transfers, DPA, Auth settings, logs and backups.
@@ -300,8 +300,8 @@ Policy updates will be published at [PUBLISHER DECISION: public URL]. Add an upd
 
 **Versión:** 0.1-draft  
 **Fecha de entrada en vigor:** [DECISIÓN DEL EDITOR: fecha de publicación]  
-**Responsable / editor:** [DECISIÓN DEL EDITOR: nombre legal completo, forma jurídica y dirección de contacto]  
-**Contacto de privacidad:** [DECISIÓN DEL EDITOR: correo o canal de contacto supervisado]  
+**Responsable / editor:** [IDENTIDAD Y DIRECCIÓN CONFIRMADAS PRIVADAMENTE — insertar en la versión pública antes de su publicación; valores omitidos intencionalmente de este borrador interno del repositorio]  
+**Contacto de privacidad:** [CONTACTO CONFIRMADO Y APROBADO PRIVADAMENTE — insertar en la versión pública antes de su publicación; valor omitido intencionalmente de este borrador interno del repositorio]  
 **Delegado de protección de datos:** [VERIFICACIÓN: datos de contacto, si se ha designado o es obligatorio]  
 **URL pública de esta política:** [DECISIÓN DEL EDITOR: URL estable]
 
@@ -309,7 +309,7 @@ Policy updates will be published at [PUBLISHER DECISION: public URL]. Add an upd
 
 Esta política describe el tratamiento de datos en AltCards, una aplicación de aprendizaje con tarjetas que guarda el progreso y permite compartir mazos de forma opcional. Se aplica a la aplicación web y a las aplicaciones móviles basadas en Capacitor en la medida en que cada función esté disponible.
 
-El responsable del tratamiento es [DECISIÓN DEL EDITOR]. Antes de publicar, debe confirmarse qué persona o entidad determina realmente los fines y medios del tratamiento. Un proveedor no es automáticamente encargado o responsable independiente por el mero hecho de recibir solicitudes de la aplicación; deben comprobarse sus funciones contractuales y condiciones.
+El responsable es el titular de AltCards, que opera mediante la empresa individual polaca confirmada por el titular. El titular ha facilitado y aprobado privadamente la publicación de la identidad empresarial y la dirección en la política definitiva; los valores se omiten intencionadamente de este borrador interno del repositorio y deben incorporarse a la versión pública antes de publicarla. La determinación efectiva de los fines y medios debe confirmarse en la evaluación final del responsable. Un proveedor no es automáticamente encargado o responsable independiente por el mero hecho de recibir solicitudes de la aplicación; deben comprobarse sus funciones contractuales y condiciones.
 
 ## 2. Datos tratados por AltCards
 
@@ -428,7 +428,7 @@ Las actualizaciones de esta política se publicarán en [DECISIÓN DEL EDITOR: U
 
 ## 12. Lista de comprobación antes de publicar
 
-1. Identidad del responsable/editor, forma jurídica, dirección y contacto supervisado.
+1. Incorporar en la versión pública la identidad, dirección y contacto confirmados y aprobados privadamente por el titular; verificar que el canal esté supervisado antes de publicar.
 2. Datos del DPO, si procede.
 3. Base jurídica para cada finalidad e intereses legítimos documentados, si se utilizan.
 4. Supabase: todas las regiones/servicios, subencargados, transferencias, DPA, Auth, registros y copias de seguridad.
