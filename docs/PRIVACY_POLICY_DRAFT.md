@@ -62,8 +62,7 @@ Nie ustalono retencji żądań ani metadanych technicznych po stronie Wikimedia.
 ### Słownik PONS
 W widoku tworzenia fiszki znajduje się link do PONS. Dopiero po jego otwarciu przez użytkownika tekst strony przedniej fiszki jest umieszczany w parametrze zapytania adresu PONS. Aplikacja nie wykonuje w tym miejscu własnego zapytania API. Po przejściu użytkownik korzysta z zewnętrznej strony i jej polityki prywatności.
 
-### Opcjonalny most do sugestii AI
-Kod źródłowy zawiera warunkową ścieżkę, która może wysłać tekst fiszki, język i kierunek tłumaczenia do obiektu udostępnionego przez hosta: window.webkit.messageHandlers.tr lub window.claude. W sprawdzonym repozytorium nie znaleziono rejestracji takiego mostu w natywnych plikach Android/iOS, ale nie jest to dowód, że nie może go wstrzyknąć środowisko zewnętrzne. Przed publikacją należy sprawdzić gotowy build i działające środowiska. **Nie deklarować „braku przetwarzania AI” do czasu tej weryfikacji.** Jeśli most jest obecny, należy ustalić dostawcę, dane wysyłane, lokalizację, retencję i podstawę prawną albo usunąć/wyłączyć tę ścieżkę w wydaniu.
+W obecnej wersji AltCards nie oferuje sugestii AI i nie wysyła treści fiszek do dostawcy modeli AI. Funkcje AI są odłożone do czasu zakończenia podstawowego wydania mobilnego. Każda przyszła funkcja AI będzie wymagała osobnej oceny dostawcy, danych, podstawy prawnej i aktualizacji tej polityki przed wdrożeniem.
 
 ## 4. Dostawcy i lokalizacja danych
 
@@ -139,12 +138,11 @@ Aktualizacje polityki będą publikowane pod adresem [DECYZJA WYDAWCY: publiczny
 4. Supabase: pełne regiony/usługi, podwykonawcy, transfery, DPA, ustawienia Auth, logi i backupy.
 5. Web3Forms: rola, odbiorca, retencja, lokalizacja, transfery, podwykonawcy, zabezpieczenie formularza.
 6. Wikimedia i PONS: aktualne warunki, polityki, lokalizacje/transfery i retencja.
-7. Decyzja o moście AI i jego obecności w wydaniu.
-8. Okresy retencji i harmonogram przeglądu danych moderacyjnych/raportów.
-9. Rozwiązanie kwestii publicznego odczytu całej tabeli profili.
-10. Test usunięcia konta testowego i zasada dotycząca kopii fiszek zachowanych w stanie innych użytkowników.
-11. Końcowa ocena wiekowa, ocena Apple 1.2.1 i wymagania privacy manifest/signature dla Capacitor.
-12. Publiczny URL polityki, link w aplikacji i teksty w App Store Connect.
+7. Okresy retencji i harmonogram przeglądu danych moderacyjnych/raportów.
+8. Rozwiązanie kwestii publicznego odczytu całej tabeli profili.
+9. Test usunięcia konta testowego i zasada dotycząca kopii fiszek zachowanych w stanie innych użytkowników.
+10. Końcowa ocena wiekowa, ocena Apple 1.2.1 i wymagania privacy manifest/signature dla Capacitor.
+11. Publiczny URL polityki, link w aplikacji i teksty w App Store Connect.
 
 ---
 
@@ -212,8 +210,7 @@ Request retention and technical metadata handling by Wikimedia have not been ver
 ### PONS dictionary
 The add-card view contains a link to PONS. Only when the user opens it, the card's front text is included in the PONS URL query. The app does not make its own API request for this action. After opening the link, the user interacts with an external website and its privacy policy.
 
-### Optional AI suggestion bridge
-The source contains a conditional code path that may send the flashcard text, language and translation direction to a host-provided object: window.webkit.messageHandlers.tr or window.claude. No registration of such a bridge was found in the repository's native Android/iOS files, but this does not prove that an external host cannot inject it. Verify the final build and runtime environments before release. **Do not state that no AI processing occurs until this is verified.** If the bridge is present, identify the provider, transmitted data, location, retention and legal basis, or remove/disable the path in the release build.
+The current AltCards version does not offer AI suggestions and does not send flashcard content to an AI model provider. AI features are postponed until after the initial mobile release. Any future AI feature will require a separate assessment of the provider, data, legal basis and an updated privacy notice before implementation.
 
 ## 4. Providers and data locations
 
@@ -289,12 +286,11 @@ Policy updates will be published at [PUBLISHER DECISION: public URL]. Add an upd
 4. Supabase: all regions/services, subprocessors, transfers, DPA, Auth settings, logs and backups.
 5. Web3Forms: role, recipient, retention, location, transfers, subprocessors and form-abuse safeguards.
 6. Wikimedia and PONS: current terms, privacy notices, locations/transfers and retention.
-7. Decision about AI bridge and its presence in the release.
-8. Retention periods and review schedule for moderation reports/actions.
-9. Remediation decision for public read access to the entire profiles table.
-10. Disposable-account deletion test and decision on copied decks retained by other users.
-11. Final age rating, Apple 1.2.1 assessment and Capacitor privacy manifest/signature requirements.
-12. Public policy URL, in-app link and App Store Connect privacy answers.
+7. Retention periods and review schedule for moderation reports/actions.
+8. Remediation decision for public read access to the entire profiles table.
+9. Disposable-account deletion test and decision on copied decks retained by other users.
+10. Final age rating, Apple 1.2.1 assessment and Capacitor privacy manifest/signature requirements.
+11. Public policy URL, in-app link and App Store Connect privacy answers.
 
 ---
 
@@ -362,8 +358,7 @@ No se han verificado la conservación de las solicitudes ni el tratamiento de me
 ### Diccionario PONS
 La vista de creación de tarjetas contiene un enlace a PONS. Solo cuando el usuario lo abre se incluye el texto del anverso en el parámetro de consulta de la URL de PONS. La aplicación no realiza una solicitud API propia para esta acción. Tras abrir el enlace, el usuario interactúa con un sitio externo y su política de privacidad.
 
-### Puente opcional de sugerencias de IA
-El código fuente contiene una ruta condicional que puede enviar el texto de la tarjeta, el idioma y la dirección de traducción a un objeto proporcionado por el host: window.webkit.messageHandlers.tr o window.claude. No se encontró el registro de dicho puente en los archivos nativos de Android/iOS del repositorio, pero esto no demuestra que un host externo no pueda inyectarlo. Verifica la compilación final y los entornos de ejecución antes del lanzamiento. **No afirmes que no existe tratamiento mediante IA hasta completar esta verificación.** Si el puente está presente, identifica el proveedor, los datos transmitidos, la ubicación, la conservación y la base jurídica, o elimina/desactiva la ruta en la versión publicada.
+La versión actual de AltCards no ofrece sugerencias de IA ni envía el contenido de las tarjetas a un proveedor de modelos de IA. Las funciones de IA se aplazan hasta después del lanzamiento móvil inicial. Cualquier futura función de IA requerirá una evaluación independiente del proveedor, los datos, la base jurídica y una actualización del aviso de privacidad antes de su implementación.
 
 ## 4. Proveedores y ubicación de datos
 
@@ -439,12 +434,11 @@ Las actualizaciones de esta política se publicarán en [DECISIÓN DEL EDITOR: U
 4. Supabase: todas las regiones/servicios, subencargados, transferencias, DPA, Auth, registros y copias de seguridad.
 5. Web3Forms: función, destinatario, conservación, ubicación, transferencias, subencargados y medidas contra el abuso del formulario.
 6. Wikimedia y PONS: condiciones actuales, avisos de privacidad, ubicaciones/transferencias y conservación.
-7. Decisión sobre el puente de IA y su presencia en la versión publicada.
-8. Períodos de conservación y calendario de revisión de informes/acciones de moderación.
-9. Decisión correctiva para el acceso de lectura público a toda la tabla de perfiles.
-10. Prueba de eliminación con una cuenta desechable y decisión sobre mazos copiados que conservan otros usuarios.
-11. Clasificación final por edad, evaluación Apple 1.2.1 y requisitos de manifiesto/firma de privacidad de Capacitor.
-12. URL pública de la política, enlace dentro de la aplicación y respuestas de privacidad de App Store Connect.
+7. Períodos de conservación y calendario de revisión de informes/acciones de moderación.
+8. Decisión correctiva para el acceso de lectura público a toda la tabla de perfiles.
+9. Prueba de eliminación con una cuenta desechable y decisión sobre mazos copiados que conservan otros usuarios.
+10. Clasificación final por edad, evaluación Apple 1.2.1 y requisitos de manifiesto/firma de privacidad de Capacitor.
+11. URL pública de la política, enlace dentro de la aplicación y respuestas de privacidad de App Store Connect.
 
 ## Uzupełnienie audytu przejrzystości (2026-12-05)
 
@@ -457,7 +451,7 @@ Las actualizaciones de esta política se publicarán en [DECISIÓN DEL EDITOR: U
 
 ### Zautomatyzowane przetwarzanie
 
-Kod aplikacji wyznacza terminy kolejnych powtórek i kolejkę nauki na podstawie ocen odpowiedzi oraz parametrów fiszki. Jest to automatyczne wsparcie procesu nauki, a nie decyzja o skutkach prawnych lub podobnie istotnych dla użytkownika. Nie stwierdzono w audytowanym kodzie profilowania prowadzącego do takich skutków. Opcjonalny most sugestii AI wymaga osobnej weryfikacji w finalnym środowisku; nie należy opisywać go jako nieaktywnego, dopóki nie zostanie przetestowany.
+Kod aplikacji wyznacza terminy kolejnych powtórek i kolejkę nauki na podstawie ocen odpowiedzi oraz parametrów fiszki. Jest to automatyczne wsparcie procesu nauki, a nie decyzja o skutkach prawnych lub podobnie istotnych dla użytkownika. Nie stwierdzono w audytowanym kodzie profilowania prowadzącego do takich skutków. W obecnej wersji aplikacja nie oferuje funkcji AI ani nie przekazuje treści fiszek do dostawcy modeli AI.
 
 ### Dodatkowe ustalenia dotyczące dostawców (nie są deklaracją konfiguracji konta AltCards)
 
@@ -477,7 +471,7 @@ Kod aplikacji wyznacza terminy kolejnych powtórek i kolejkę nauki na podstawie
 
 ### Automated processing
 
-The app calculates review due dates and the study queue from answer ratings and flashcard parameters. This is automated support for learning, not a decision with legal or similarly significant effects on the user. No profiling producing such effects was identified in the audited code. The optional AI suggestion bridge needs separate verification in the final runtime; do not describe it as inactive until it has been tested.
+The app calculates review due dates and the study queue from answer ratings and flashcard parameters. This is automated support for learning, not a decision with legal or similarly significant effects on the user. No profiling producing such effects was identified in the audited code. The current version does not offer AI features or send flashcard content to an AI model provider.
 
 ### Additional provider findings (not a statement of AltCards account configuration)
 
@@ -497,7 +491,7 @@ The app calculates review due dates and the study queue from answer ratings and 
 
 ### Tratamiento automatizado
 
-La aplicación calcula las fechas de los próximos repasos y la cola de estudio a partir de las valoraciones de las respuestas y de los parámetros de las tarjetas. Se trata de asistencia automatizada al aprendizaje, no de una decisión con efectos jurídicos o efectos significativamente similares para el usuario. En el código auditado no se identificó un perfilado que produzca dichos efectos. El puente opcional de sugerencias de IA requiere una verificación independiente en el entorno final; no lo describas como inactivo hasta haberlo probado.
+La aplicación calcula las fechas de los próximos repasos y la cola de estudio a partir de las valoraciones de las respuestas y de los parámetros de las tarjetas. Se trata de asistencia automatizada al aprendizaje, no de una decisión con efectos jurídicos o efectos significativamente similares para el usuario. En el código auditado no se identificó un perfilado que produzca dichos efectos. La versión actual no ofrece funciones de IA ni envía el contenido de las tarjetas a un proveedor de modelos de IA.
 
 ### Hallazgos adicionales sobre proveedores (no constituyen una declaración de la configuración de la cuenta AltCards)
 

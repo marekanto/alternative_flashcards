@@ -2,7 +2,7 @@
 
 **Status:** Not ready for public release; release candidate not tagged  
 **Last reviewed:** 2026-12-05  
-**Baseline:** `main` after PR #139 (in-app moderation UI), reviewed 2026-12-05  
+**Baseline:** `main` after PR #142 (verified Supabase/Web3Forms privacy facts), with the deferred AI suggestion bridge removal recorded in this change; reviewed 2026-12-05  
 **Tracking issue:** [#124 — Prepare AltCards stable release candidate and app-store submission](https://github.com/marekanto/alternative_flashcards/issues/124)
 
 This document separates what CI has actually demonstrated from behavior that still needs end-to-end or physical-device verification. A successful native build or simulator launch is not evidence that every app feature works on a phone.
@@ -65,7 +65,7 @@ This is a source-code inventory, not a legal policy. Confirm actual Supabase pro
 - **Feedback:** an explicit feedback submission sends the message and the signed-in user's email (or the literal value `Anonim` when signed out) to Web3Forms.
 - **Image search:** when the app searches for a card image, it sends the card front text and, as a fallback, card back text to Wikimedia Commons' API. Returned image URLs may be stored in the user's learning state.
 - **Dictionary link:** when a user opens the PONS link from the add-card view, the card front text is included in the external query URL.
-- **AI suggestion bridge:** `suggest()` contains an optional host-provided bridge (`window.webkit.messageHandlers.tr` or `window.claude`) that can receive the card text, language and translation direction. Repository search found no matching native registration in Android/iOS sources, but the final build and host runtime still need verification. Do not claim that no AI processing occurs until verified.
+- **AI features:** the legacy suggestion button and host bridge were removed from root `index.html` in line with the roadmap's decision to defer AI features until after the initial mobile release. Current source has no AI model-provider request path and `package.json` declares no AI SDK. Recheck the final signed archives for undeclared SDKs or injected runtime code.
 - **Packages:** `package.json` declares Capacitor 8.6.3, Supabase JS 2.120.0 and esbuild 0.28.2; no analytics, advertising or AI SDK is declared there. This is not a complete native archive or provider audit.
 - **Apple SDK privacy:** Capacitor is on Apple's list of SDKs requiring a privacy manifest and signature. A repository search did not find an app-level `PrivacyInfo.xcprivacy`; inspect the final iOS archive and Xcode privacy report because the SDK may bundle its own manifest.
 
@@ -76,7 +76,6 @@ This is a source-code inventory, not a legal policy. Confirm actual Supabase pro
 - The current `delete_user_account()` function and FK actions were inspected. The expected cascade/nulling behavior is described in `docs/APP_STORE_PRIVACY_INVENTORY.md`; a disposable-user end-to-end test remains in #134.
 - Confirm Web3Forms account/recipient, provider role, allowed domains, retention, location, subprocessors, transfer mechanism and abuse controls.
 - Confirm Wikimedia request logs/retention and PONS transfer details; distinguish user-opened PONS navigation from app API calls.
-- Verify the optional AI host bridge in final web/native builds. No bridge registration was found in the repository's native code, but an injected host bridge is still possible.
 - Identify the legal publisher/controller, address, DPO status if applicable, support contact, policy URL, legal basis per purpose and data-retention criteria.
 - Decide retention/deletion treatment for moderation report details and audit history. Current schema retains report details after reporter ID is set NULL and retains audit rows with actor/target IDs detached.
 - Complete the App Store privacy-label worksheet and review Capacitor's manifest/signature in the final iOS archive.
@@ -84,7 +83,7 @@ This is a source-code inventory, not a legal policy. Confirm actual Supabase pro
 
 ### Draft privacy and community documents (PR #140)
 
-Internal trilingual drafts and an evidence-based App Store disclosure worksheet are in `docs/PRIVACY_POLICY_DRAFT.md`, `docs/COMMUNITY_RULES.md` and `docs/APP_STORE_PRIVACY_INVENTORY.md`. They are deliberately marked **do not publish** while the publisher identity/contact, legal bases, provider terms/retention, AI bridge runtime, and profile table exposure remain unresolved. The source inventory records the observed production `profiles` public SELECT policy and the schema-level account-deletion behavior. It also distinguishes a user-opened PONS link from requests directly made by AltCards.
+Internal trilingual drafts and an evidence-based App Store disclosure worksheet are in `docs/PRIVACY_POLICY_DRAFT.md`, `docs/COMMUNITY_RULES.md` and `docs/APP_STORE_PRIVACY_INVENTORY.md`. They remain **do not publish** while controller/legal decisions, provider terms/retention, and profile-table exposure remain unresolved. The legacy AI suggestion UI/host bridge has been removed because AI features are deferred until after the initial mobile release; the current source has no AI model-provider request path. Final signed-archive/SDK review remains part of the store privacy check. The source inventory records the observed production `profiles` public SELECT policy and schema-level account-deletion behavior, and distinguishes a user-opened PONS link from requests directly made by AltCards.
 
 ## 4. UGC moderation model and implementation plan
 

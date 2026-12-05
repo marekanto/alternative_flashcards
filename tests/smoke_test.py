@@ -268,63 +268,30 @@ def test_issue70_dialog_scroll_css() -> None:
             "dialog rules must preserve the base -> .mb.long -> later dvh override order")
 
 
-def test_issue79_suggest_direction_and_empty_input() -> None:
-    from agent.context_builder import extract_named, extract_translation_entry
+def test_issue133_ai_suggestion_bridge_removed_and_add_card_retained() -> None:
+    from agent.context_builder import extract_named
 
-    suggest = extract_named(SOURCE, "suggest")
-    _assert(suggest is not None, "suggest() source could not be extracted")
-    guard_box = suggest.index("if(!box) return;")
-    guard_empty = suggest.index("if(!f){ box.innerHTML = ''; toast(t('add.sg.empty')); return; }")
-    search_state = suggest.index("box.innerHTML = `<span class=\"mu\">${t('add.sg.search')}</span>`;")
-    _assert(guard_box < guard_empty < search_state,
-            "missing #sg and empty #fr must be handled before any request or search UI")
-    _assert("if(!f) return;" not in suggest,
-            "empty front input must not silently return")
-    _assert("const rev = !!d?.reverse;" in suggest,
-            "suggestion direction must follow the selected deck's reverse flag")
-    _assert("`Słownik polsko-${ln.name.pl}. Hasło: „${f}”. Podaj do 4 tłumaczeń. JSON array stringów.`" in suggest,
-            "reverse decks must retain Polish-to-foreign suggestions")
-    _assert("`Słownik ${ln.name.pl}-polski. Hasło: „${f}”. Podaj do 4 polskich tłumaczeń. JSON array stringów.`" in suggest,
-            "default decks must request Polish translations for foreign headwords")
-    _assert("await nb.postMessage({q:f,lang:d.lang,rev})" in suggest,
-            "the native bridge payload must include the additive reverse flag")
-    _assert("await sm.json(prompt)" in suggest,
-            "the non-native suggestion client must use the direction-aware prompt")
-    _assert("k.value=k.value?k.value+', '+tn:tn" in suggest,
-            "suggestion chips must continue appending to the back field")
-    _assert("L[d?.lang]||L.es" in suggest,
-            "the existing silent Spanish fallback must remain unchanged")
-    _assert(suggest.count("catch(e)") == 1,
-            "suggest() must retain its single catch block")
+    add_form = extract_named(SOURCE, "vAdd")
+    add_card = extract_named(SOURCE, "addCard")
+    _assert(add_form is not None, "the add-card form must remain available")
+    _assert(add_card is not None, "manual card creation must remain available")
 
-    empty_key = extract_translation_entry(SOURCE, "add.sg.empty")
-    _assert(empty_key is not None, "add.sg.empty translation entry is missing")
-    for language in ("pl:'Wpisz słowo'", "en:'Type a word'", "es:'Escribe una palabra'"):
-        _assert(language in empty_key, f"add.sg.empty is missing locale value {language}")
+    for legacy in (
+        "window.claude",
+        "claude.use('sample')",
+        "messageHandlers.tr",
+        "async function suggest()",
+        "add.suggest",
+        "add.sg.",
+    ):
+        _assert(legacy not in SOURCE, f"deferred AI suggestion path remains in source: {legacy}")
 
-
-def test_issue79_targeted_suggest_and_translation_context() -> None:
-    from agent.context_builder import extract_named, extract_translation_entry
-
-    suggest = extract_named(SOURCE, "suggest")
-    translation = extract_translation_entry(SOURCE, "add.sg.unavailable")
-    _assert(suggest is not None and "async function suggest()" in suggest,
-            "targeted context must include the current async suggest() implementation")
-    _assert(translation is not None and "Użyj PONS." in translation,
-            "targeted context must include the existing unavailable translation anchor")
-    result = build_context(
-        "Honor reverse deck direction in add-card suggestions",
-        SOURCE,
-        extra_names=["suggest", "add.sg.unavailable"],
-    )
-    _assert(result["ok"],
-            f"Issue #79 targeted context failed: missing={result['missing']} over={result['over_limit']}")
-    _assert("expanded:suggest" in result["included"],
-            "Issue #79 suggest() was not included in targeted context")
-    _assert("expanded:TR:add.sg.unavailable" in result["included"],
-            "Issue #79 translation entry was not included in targeted context")
-    _assert("add.sg.unavailable" in result["context"] and "async function suggest()" in result["context"],
-            "Issue #79 exact patch anchors are absent from recovered context")
+    for required in ('id="fr"', 'id="bk"', 'id="cs"', 'onclick="addCard()"', 'id="pl"'):
+        _assert(required in add_form, f"add-card workflow lost {required}")
+    _assert("https://pl.pons.com/tłumaczenie?q=" in SOURCE,
+            "the user-triggered PONS dictionary link must be preserved")
+    _assert("S.cards.push(card)" in add_card and "save()" in add_card,
+            "manual flashcard creation and persistence must remain unchanged")
 
 
 def test_issue69_add_form_responsive_markup_and_css() -> None:
@@ -336,14 +303,15 @@ def test_issue69_add_form_responsive_markup_and_css() -> None:
     grid_end = add_form.index("</div>", grid_start)
     front = add_form.index('<textarea id="fr"', grid_start)
     back = add_form.index('<textarea id="bk"', front)
-    suggest_row = add_form.index('<div class="row"', grid_end)
-    suggestions = add_form.index('<div id="sg" class="chips"></div>', suggest_row)
-    _assert(front < back < grid_end < suggest_row < suggestions,
-            "front/back must share the grid; Suggest/PONS and #sg must remain below it")
-    _assert('onchange="suggest()"' in add_form and 'oninput="plink()"' in add_form,
-            "front-field suggest/plink handlers must remain unchanged")
-    _assert('id="pl"' in add_form and 'id="sg"' in add_form,
-            "PONS and Suggest containers must remain present")
+    pons_row = add_form.index('<div class="row"', grid_end)
+    _assert(front < back < grid_end < pons_row,
+            "front/back must share the grid and the PONS row must remain below it")
+    _assert('oninput="plink()"' in add_form,
+            "front-field PONS link update handler must remain available")
+    _assert('onchange="suggest()"' not in add_form,
+            "the retired AI suggestion handler must remain absent")
+    _assert('id="pl"' in add_form and 'id="sg"' not in add_form,
+            "the PONS link must remain and the retired suggestion container must stay absent")
 
     _assert("textarea { min-height: 90px; resize: vertical; }" in SOURCE,
             "the global textarea minimum height must stay unchanged")
@@ -630,10 +598,12 @@ def test_issue69_context_recovery_finds_vadd_and_main_css() -> None:
             "Issue #69 did not include the current vAdd implementation")
     _assert("expanded:css:main" in result["included"],
             "Issue #69 did not include the current main CSS rule")
-    for token in ('id="fr"', 'id="bk"', 'onchange="suggest()"', 'oninput="plink()"',
+    for token in ('id="fr"', 'id="bk"', 'oninput="plink()"',
                   "padding: clamp(16px, 4vw, 32px)", "max-width: 600px"):
         _assert(token in result["context"],
                 f"Issue #69 context is missing current-source token: {token}")
+    _assert('onchange="suggest()"' not in result["context"],
+            "Issue #69 context must not require the retired AI suggestion handler")
 
 def test_need_context_symbol_extraction() -> None:
     import orchestrator
@@ -662,22 +632,22 @@ def test_need_context_symbol_extraction() -> None:
             and "expanded:css:.mb.long" in css_context["included"],
             f"requested CSS context was not supplied to the agent: {css_context}")
 
-    translation_proposal = {
+    add_form_proposal = {
         "status": "need_context",
-        "reason": "Need current `suggest()` body and `add.sg.unavailable` translation entry.",
-        "missing_context": ["suggest", "add.sg.unavailable"],
+        "reason": "Need the current add-card form and its front-field translation entry.",
+        "missing_context": ["vAdd", "add.front"],
     }
-    translation_names = orchestrator._requested_context_names(translation_proposal, "Fix suggestion hints")
-    _assert(set(translation_names) >= {"suggest", "add.sg.unavailable"},
-            f"translation entry key was not recovered from need_context: {translation_names}")
-    translation_context = build_context(
-        "Fix suggestion hints",
+    add_form_names = orchestrator._requested_context_names(add_form_proposal, "Review add-card form")
+    _assert(set(add_form_names) >= {"vAdd", "add.front"},
+            f"add-card context identifiers were not recovered from need_context: {add_form_names}")
+    add_form_context = build_context(
+        "Review add-card form",
         SOURCE,
-        extra_names=translation_names,
+        extra_names=add_form_names,
     )
-    _assert(translation_context["ok"] and "expanded:suggest" in translation_context["included"]
-            and "expanded:TR:add.sg.unavailable" in translation_context["included"],
-            f"orchestrator did not deliver the requested translation context: {translation_context}")
+    _assert(add_form_context["ok"] and "expanded:vAdd" in add_form_context["included"]
+            and "expanded:TR:add.front" in add_form_context["included"],
+            f"orchestrator did not deliver the requested add-card context: {add_form_context}")
 
     sync_method_proposal = {
         "status": "need_context",
@@ -1493,8 +1463,7 @@ def main() -> int:
         test_polish_scope_heading_excludes_restrictions_from_context_classification,
         test_issue63_translation_literals_do_not_activate_card_context,
         test_login_task,
-        test_issue79_suggest_direction_and_empty_input,
-        test_issue79_targeted_suggest_and_translation_context,
+        test_issue133_ai_suggestion_bridge_removed_and_add_card_retained,
         test_issue70_dialog_scroll_css,
         test_card_management_context_has_full_dependencies,
         test_agent_prompts_receive_complete_task,
