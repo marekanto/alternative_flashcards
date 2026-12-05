@@ -128,3 +128,40 @@ Apple's third-party SDK requirements explicitly list Capacitor as an SDK that re
 - Apple third-party SDK requirements: https://developer.apple.com/support/third-party-SDK-requirements/
 - Apple privacy manifest documentation: https://developer.apple.com/documentation/bundleresources/privacy-manifest-files
 - GDPR consolidated text / Article 13: https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=celex:32016R0679
+
+## 9. Provider-document verification (2026-12-05)
+
+### Supabase location
+The production project database is in eu-north-1. Supabase's current DPA says the selected region is used for the primary database and database backups, while project metadata, system logs, telemetry and support records may be processed elsewhere. Do not equate the database region with end-to-end regional residency. The connected project is on Free plan; verify actual backup capability/retention separately, rather than assuming the DPA's general scheduled-backup statement is active for this plan. See https://supabase.com/legal/customer-resources/data-processing-addendum.
+
+### Web3Forms — unresolved public documentation conflict
+The current provider privacy policy (updated 13 July 2026) describes Web3Creative as processor for customer form submissions; lists AWS, Cloudflare and Hetzner infrastructure; says the service operates from India and may process in multiple regions; describes SCC safeguards for EEA transfers; says form submission data may be retained up to three years unless a shorter plan period applies; lists IP/browser/ISP/time/referrer log data; and says IP/email may be sent to CleanTalk and Akismet for spam prevention. Optional integrations (Google Sheets, Telegram, Discord, Slack) are listed as conditional on configuration.
+
+The public pricing page separately shows 30-day form-submission history on Free and a maximum data-retention period of up to three years across plans. The public FAQ has different/ambiguous statements about form content not being stored and logs being removed on a periodic basis. This conflict means that the public website alone cannot prove how long the AltCards form submission is retained, whether spam providers are active, or whether the form's current configuration stores any messages. Inspect the actual Web3Forms account/form settings, allowed domains, recipient, DPA/subprocessor version, integrations and data deletion controls. Do not state a definite retention period or active spam vendor in the public policy until confirmed.
+
+References:
+- https://web3forms.com/privacy
+- https://web3forms.com/pricing
+- https://docs.web3forms.com/getting-started/faq
+
+### Wikimedia Commons
+Wikimedia's current policy says that request metadata may include IP address, browser/device details and other access information; its general policy says most personal information is deleted, aggregated or de-identified after 90 days, with exceptions and category-specific schedules. The privacy policy does not prove that the exact query string sent by AltCards' API search is retained for 90 days. Treat the query string as data transmitted to Wikimedia, and verify any request-specific logging if necessary.
+
+References:
+- https://foundation.wikimedia.org/wiki/Policy:Privacy_policy/en
+- https://foundation.wikimedia.org/wiki/Legal:Wikimedia_Foundation_Data_Retention_Guidelines/en
+
+### PONS
+PONS' privacy declaration includes technical request information such as IP address, access date/time, browser version/type, operating system, referrer and accessed page for certain services. Its endpoint-specific provisions for PONS Translate must not be generalized to AltCards' dictionary query URL. The exact retention and processing for that dictionary endpoint remain unverified.
+
+Reference: https://en.pons.com/p/privacy-policy
+
+## 10. GDPR Article 13 transparency checklist
+
+Before publication, explicitly disclose (or determine that an item is not applicable):
+- Whether providing email/password and nickname is a statutory or contractual requirement or a requirement to use a feature, and the consequences of not providing each. Core offline study may remain available without account sync; verify the exact current product flow.
+- The fact that the app calculates spaced-repetition intervals/review due dates automatically, and whether any other profiling or automated decision-making with legal or similarly significant effects exists. The audited SRS algorithm appears to assist study scheduling only; verify the shipped AI bridge separately.
+- Controller/representative identity, DPO contact if applicable, purposes and legal bases, legitimate interests, recipients, third-country transfers and safeguards, retention criteria, rights, complaint route, and data origin where not collected directly.
+
+GDPR Article 13 source: https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=celex:32016R0679.
+
