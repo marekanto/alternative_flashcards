@@ -326,6 +326,6 @@ AltCards' public shared-deck library is a hosting feature for user-provided cont
 - **Google Play UGC policy:** expects users to accept terms/policies before uploading, clear rules prohibiting objectionable content, ongoing moderation appropriate to the content and tools to report and block. The versioned server-side Community Rules acceptance, deterministic screening, reports/blocks and moderator removal/suspension are intended to address these requirements; store acceptance is not guaranteed by a code test.
 
 Sources (official):
-- DSA Regulation (EU) 2022/2065, Articles 8, 16 and 19: https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng/
+- DSA Regulation (EU) 2022/2065, Articles 8, 16, 17 and 19: https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng/
 - Apple App Store Review Guidelines, section 1.2: https://developer.apple.com/app-store/review/guidelines/
 - Google Play Developer Program Policy, User Generated Content: https://support.google.com/googleplay/android-developer/answer/18265346?hl=en
