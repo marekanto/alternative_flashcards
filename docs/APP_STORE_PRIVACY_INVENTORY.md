@@ -113,7 +113,7 @@ Apple's third-party SDK requirements explicitly list Capacitor as an SDK that re
 - [x] Removed the legacy optional AI suggestion UI and host bridge from root index.html. No AI SDK, model client, native handler or source request path remains; AI features stay deferred until after the mobile release.
 - [ ] Final archive review: Capacitor privacy manifest/signature, all bundled SDKs, required-reason APIs and Xcode report.
 - [x] PR #153 merged (`d98e71d`): app startup now selects only `id,nickname`; a preflighted transactional migration limits direct profile reads to the user's own profile and authors with currently visible approved decks. **Production deployment is still pending**; keep this release gate open until the owner approves the live migration, the post-deploy privilege/policy checks pass, and author/leaderboard/profile behavior is verified.
-- [ ] Decide moderation-report and audit retention period and criteria; document handling of report details and copied content after account deletion.
+- [ ] Review and approve/change/reject the proposed moderation-report and audit retention schedule in Section 13; document the final criteria, legal-hold exceptions and handling of copied content after account deletion.
 - [ ] Test account deletion with disposable user in #134; do not use owner's primary account.
 - [x] Documented the Guideline 1.2.1 Creator Content risk and conservative rule that public decks must stay within the final app age rating (Section 12 / PR #145).
 - [ ] Complete the final App Store Connect age-rating questionnaire and reflect Apple's generated rating; raise the 1.2.1 classification question in App Review notes rather than asserting the app is exempt.
