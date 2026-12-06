@@ -66,16 +66,17 @@ Nadużycia, powtarzające się naruszenia lub próby obchodzenia zasad mogą sku
 
 ## 8. Zgłoszenia naruszeń prawa i odwołania
 
-**Kontakt do zgłaszania praw autorskich, naruszeń prawa i odwołań:** [DECYZJA WYDAWCY: opublikowany, monitorowany adres kontaktowy lub formularz i wymagane informacje].
+**Formalne zgłoszenia dotyczące nielegalnych treści:** skorzystaj z [formularza zgłoszenia DSA](https://marekanto.github.io/alternative_flashcards/dsa-notice.html). Formularz pozwala wskazać dokładną lokalizację treści, uzasadnić, dlaczego jest ona nielegalna, podać wymagane dane zgłaszającego (z wąskim wyjątkiem przewidzianym w art. 16 ust. 2 lit. c DSA) i złożyć oświadczenie dobrej wiary.
 
-Dla formalnych zgłoszeń dotyczących nielegalnych treści należy zapewnić osobny, łatwo dostępny kanał elektroniczny, który pozwala precyzyjnie wskazać treść i jej lokalizację, wyjaśnić podstawę zgłoszenia, podać wymagane dane kontaktowe i złożyć oświadczenie dobrej wiary. Zwykły przycisk „Zgłoś talię” w aplikacji nie jest automatycznie pełną procedurą z art. 16 DSA. Nie publikować takiej procedury jako aktywnej, dopóki wymagany formularz, potwierdzenia, informacja o decyzji i osoba odpowiedzialna nie będą działały.
+Zwykły przycisk „Zgłoś talię” służy do zgłoszeń naruszeń Zasad społeczności i nie zastępuje formalnego formularza DSA. Zgłoszenia z formularza trafiają do monitorowanej skrzynki wydawcy. Komunikat na stronie potwierdza przyjęcie techniczne przez dostawcę formularza, ale nie jest automatycznym potwierdzeniem e-mail dla zgłaszającego. Wydawca wysyła osobno potwierdzenie odbioru oraz informację o decyzji i dostępnych środkach zaskarżenia. W przypadkach objętych art. 17 DSA wydawca przekazuje także autorowi treści uzasadnienie ograniczenia lub usunięcia.
+
+**Kontakt w sprawach praw autorskich i innych odwołań:** [DECYZJA WYDAWCY: opublikowany kontakt wydawcy].
 
 ## 9. Czas reakcji i kontakt
 
-Zgłoszenia moderacyjne powinny być regularnie monitorowane i obsługiwane bez nieuzasadnionej zwłoki. **[DECYZJA WYDAWCY]** Przed uruchomieniem publicznym należy ustalić realny cel czasu pierwszej reakcji, osobę odpowiedzialną, częstotliwość monitorowania kolejki i tryb eskalacji spraw pilnych. Nie wolno obiecywać czasu obsługi, który nie jest zapewniony operacyjnie.
+Wydawca osobiście monitoruje skrzynkę zgłoszeń. Zwykłe zgłoszenia moderacyjne są sprawdzane regularnie i obsługiwane bez nieuzasadnionej zwłoki; nie obiecujemy dla nich odrębnego terminu SLA. Dla formalnych zgłoszeń DSA przyjęto wewnętrzny cel: potwierdzenie odbioru oraz przekazanie uzasadnionej decyzji i informacji o dostępnych środkach zaskarżenia w ciągu maksymalnie **14 dni kalendarzowych**. Nie jest to termin ustawowy ani zgoda na zwłokę — sprawy pilne są traktowane priorytetowo i obsługiwane szybciej.
 
-**Kontakt publiczny:** [DECYZJA WYDAWCY: zweryfikowany kontakt wydawcy].  
-Przycisk kontaktu w obecnej aplikacji otwiera istniejący formularz opinii Web3Forms; sam ten przycisk nie zastępuje zweryfikowanych danych kontaktowych wymaganych do publikacji.
+**Kontakt publiczny:** [DECYZJA WYDAWCY: zweryfikowany kontakt wydawcy].
 
 ## 10. Zmiany zasad
 
@@ -151,16 +152,17 @@ Abuse, repeated violations or attempts to evade the rules may result in content 
 
 ## 8. Legal notices and appeals
 
-**Contact for copyright notices, legal complaints and appeals:** [PUBLISHER DECISION: published, monitored contact address or form and required information].
+**Formal notices about allegedly illegal content:** use the [DSA notice form](https://marekanto.github.io/alternative_flashcards/dsa-notice.html). It allows the notifier to identify the exact electronic location, explain why the content is alleged to be illegal, provide the required notifier details (subject to the narrow exception in DSA Article 16(2)(c)) and make a good-faith statement.
 
-Formal notices concerning allegedly illegal content require a separate, easy-to-access electronic channel that lets the notifier identify the content and its location, explain the legal basis, provide required contact information and make a good-faith statement. The ordinary in-app “Report deck” action is not automatically a complete notice mechanism under DSA Article 16. Do not publish such a procedure as operational until the required form, acknowledgements, decision notice and responsible contact are working.
+The ordinary in-app “Report deck” action is for Community Rules reports and does not replace the formal DSA notice form. Submissions reach the publisher's monitored mailbox. The on-page message confirms technical acceptance by the form provider; it is not an automatic email acknowledgement to the notifier. The publisher separately sends a receipt acknowledgement and the decision with available redress. Where DSA Article 17 applies, the affected uploader also receives a statement of reasons for a restriction or removal.
+
+**Contact for copyright notices and other appeals:** [PUBLISHER DECISION: verified public publisher contact].
 
 ## 9. Response target and contact
 
-Moderation reports should be monitored regularly and handled without undue delay. **[PUBLISHER DECISION]** Before public launch, set a realistic first-response target, responsible person, queue-monitoring frequency and escalation path for urgent reports. Do not promise a response time that is not operationally supported.
+The publisher personally monitors the notice mailbox. Ordinary moderation reports are checked regularly and handled without undue delay; no separate SLA is promised for them. For formal DSA notices, the publisher has selected an internal target of no more than **14 calendar days** to acknowledge receipt and communicate a reasoned decision and available redress. This is not a statutory deadline and does not permit undue delay; urgent matters are prioritised and handled sooner.
 
-**Public contact:** [PUBLISHER DECISION: verified publisher contact].  
-The current in-app contact button opens the existing Web3Forms feedback form; that button alone does not replace verified publisher contact information required for publication.
+**Public contact:** [PUBLISHER DECISION: verified public publisher contact].
 
 ## 10. Changes
 
@@ -236,16 +238,17 @@ El abuso, las infracciones repetidas o los intentos de eludir las normas pueden 
 
 ## 8. Avisos legales y apelaciones
 
-**Contacto para avisos de derechos de autor, reclamaciones legales y apelaciones:** [DECISIÓN DEL EDITOR: dirección de contacto o formulario publicado y supervisado, con la información requerida].
+**Avisos formales sobre contenido presuntamente ilegal:** utiliza el [formulario de avisos del DSA](https://marekanto.github.io/alternative_flashcards/dsa-notice.html). Permite identificar la ubicación electrónica exacta, explicar por qué se considera ilegal el contenido, facilitar los datos requeridos del notificante (salvo la excepción limitada del artículo 16(2)(c) del DSA) y realizar una declaración de buena fe.
 
-Los avisos formales sobre contenido presuntamente ilegal requieren un canal electrónico separado y fácil de usar que permita identificar el contenido y su ubicación, explicar la base jurídica, facilitar los datos de contacto requeridos y realizar una declaración de buena fe. La acción habitual «Denunciar mazo» dentro de la aplicación no constituye automáticamente un mecanismo completo conforme al artículo 16 del DSA. No publiques este procedimiento como operativo hasta que funcionen el formulario requerido, los acuses de recibo, la notificación de la decisión y el contacto responsable.
+La acción habitual «Denunciar mazo» sirve para informar de infracciones de las Normas de la comunidad y no sustituye al formulario formal del DSA. Los envíos llegan al buzón supervisado por el editor. El mensaje en pantalla confirma la aceptación técnica por parte del proveedor del formulario; no constituye un acuse automático por correo electrónico al notificante. El editor envía por separado el acuse de recibo y la decisión con información sobre las vías de recurso disponibles. Cuando se aplique el artículo 17 del DSA, el autor afectado también recibe una exposición de motivos de la restricción o retirada.
+
+**Contacto para avisos de derechos de autor y otras apelaciones:** [DECISIÓN DEL EDITOR: contacto público verificado del editor].
 
 ## 9. Objetivo de respuesta y contacto
 
-Las denuncias de moderación deben supervisarse con regularidad y tramitarse sin demoras indebidas. **[DECISIÓN DEL EDITOR]** Antes del lanzamiento público, establece un objetivo realista de primera respuesta, una persona responsable, la frecuencia de revisión de la cola y un procedimiento de escalado para casos urgentes. No prometas un plazo que no pueda cumplirse operativamente.
+El editor supervisa personalmente el buzón de avisos. Las denuncias ordinarias de moderación se revisan periódicamente y se tramitan sin demoras indebidas; no se promete un SLA independiente para ellas. Para los avisos formales del DSA, el objetivo interno elegido es acusar recibo y comunicar una decisión motivada y las vías de recurso disponibles en un máximo de **14 días naturales**. No es un plazo legal ni permite demoras indebidas; los asuntos urgentes se priorizan y se tramitan antes.
 
-**Contacto público:** [DECISIÓN DEL EDITOR: contacto verificado del editor].  
-El botón de contacto actual de la aplicación abre el formulario de comentarios existente de Web3Forms; ese botón por sí solo no sustituye los datos de contacto verificados del editor que se necesitan para publicar.
+**Contacto público:** [DECISIÓN DEL EDITOR: contacto público verificado del editor].
 
 ## 10. Cambios
 
