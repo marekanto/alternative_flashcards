@@ -21,8 +21,21 @@ candidates AS (
     AND r.reviewed_at < now() - interval '12 months'
     AND (r.details IS NOT NULL OR r.resolution_notes IS NOT NULL)
     AND NOT EXISTS (
-      SELECT 1 FROM manual_holds h
-      WHERE h.record_type = 'report' AND h.record_id = r.id::text
+      SELECT 1
+      FROM manual_holds h
+      WHERE (h.record_type = 'report' AND h.record_id = r.id::text)
+         OR (h.record_type = 'deck' AND h.record_id = r.target_deck_id)
+         OR (
+           h.record_type = 'suspension_user'
+           AND (
+             h.record_id = r.reporter_id::text
+             OR EXISTS (
+               SELECT 1 FROM public.shared_decks d
+               WHERE d.id::text = r.target_deck_id
+                 AND d.author_id::text = h.record_id
+             )
+           )
+         )
     )
 
   UNION ALL
@@ -35,8 +48,21 @@ candidates AS (
     AND r.reviewed_at IS NOT NULL
     AND r.reviewed_at < now() - interval '24 months'
     AND NOT EXISTS (
-      SELECT 1 FROM manual_holds h
-      WHERE h.record_type = 'report' AND h.record_id = r.id::text
+      SELECT 1
+      FROM manual_holds h
+      WHERE (h.record_type = 'report' AND h.record_id = r.id::text)
+         OR (h.record_type = 'deck' AND h.record_id = r.target_deck_id)
+         OR (
+           h.record_type = 'suspension_user'
+           AND (
+             h.record_id = r.reporter_id::text
+             OR EXISTS (
+               SELECT 1 FROM public.shared_decks d
+               WHERE d.id::text = r.target_deck_id
+                 AND d.author_id::text = h.record_id
+             )
+           )
+         )
     )
 
   UNION ALL
@@ -70,8 +96,18 @@ candidates AS (
       WHERE s.user_id = a.target_user_id AND s.lifted_at IS NULL
     )
     AND NOT EXISTS (
-      SELECT 1 FROM manual_holds h
-      WHERE h.record_type = 'action' AND h.record_id = a.id::text
+      SELECT 1
+      FROM manual_holds h
+      WHERE (h.record_type = 'action' AND h.record_id = a.id::text)
+         OR (h.record_type = 'report' AND h.record_id = a.report_id::text)
+         OR (h.record_type = 'deck' AND h.record_id = a.target_deck_id)
+         OR (
+           h.record_type = 'suspension_user'
+           AND (
+             h.record_id = a.target_user_id::text
+             OR h.record_id = a.actor_id::text
+           )
+         )
     )
 
   UNION ALL
@@ -95,8 +131,18 @@ candidates AS (
       WHERE s.user_id = a.target_user_id AND s.lifted_at IS NULL
     )
     AND NOT EXISTS (
-      SELECT 1 FROM manual_holds h
-      WHERE h.record_type = 'action' AND h.record_id = a.id::text
+      SELECT 1
+      FROM manual_holds h
+      WHERE (h.record_type = 'action' AND h.record_id = a.id::text)
+         OR (h.record_type = 'report' AND h.record_id = a.report_id::text)
+         OR (h.record_type = 'deck' AND h.record_id = a.target_deck_id)
+         OR (
+           h.record_type = 'suspension_user'
+           AND (
+             h.record_id = a.target_user_id::text
+             OR h.record_id = a.actor_id::text
+           )
+         )
     )
 
   UNION ALL
@@ -157,8 +203,18 @@ candidates AS (
         AND r.status IN ('open', 'in_review')
     )
     AND NOT EXISTS (
-      SELECT 1 FROM manual_holds h
-      WHERE h.record_type = 'deck' AND h.record_id = d.id::text
+      SELECT 1
+      FROM manual_holds h
+      WHERE (h.record_type = 'deck' AND h.record_id = d.id::text)
+         OR (
+           h.record_type = 'report'
+           AND EXISTS (
+             SELECT 1 FROM public.ugc_deck_reports r
+             WHERE r.id::text = h.record_id
+               AND r.target_deck_id = d.id::text
+           )
+         )
+         OR (h.record_type = 'suspension_user' AND h.record_id = d.author_id::text)
     )
 )
 SELECT
