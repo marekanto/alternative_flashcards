@@ -21,7 +21,7 @@ test("account deletion migration fails closed on schema drift", () => {
 
 test("account deletion requires an authenticated caller and a fixed search path", () => {
   assert.match(migration, /SECURITY DEFINER/);
-  assert.match(migration, /SET search_path = pg_catalog, public, auth, pg_temp/);
+  assert.match(migration, /SET search_path = pg_catalog, pg_temp/);
   assert.match(migration, /v_user_id uuid := auth\.uid\(\)/);
   assert.match(migration, /IF v_user_id IS NULL THEN[\s\S]*?ERRCODE = '42501'/);
   assert.match(migration, /DELETE FROM public\.app_states[\s\S]*?user_id = v_user_id/);
