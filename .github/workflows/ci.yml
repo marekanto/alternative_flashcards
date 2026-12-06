@@ -102,6 +102,8 @@ jobs:
         run: node tests/ugc-moderation-ui.test.js
       - name: Test DSA formal notice form contract
         run: node tests/dsa-notice.test.js
+      - name: Test UGC retention cleanup safety contract
+        run: node tests/sql/ugc_retention_contract.test.js
 
       - name: Compile Python sources
         run: python -B -m py_compile agent/*.py tests/*.py
