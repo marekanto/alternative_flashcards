@@ -212,8 +212,12 @@ test("report-led UI has no approval queue and exposes report removal only to mod
   assert.doesNotMatch(app, /Deck submitted for review\. It will be public after approval/);
 });
 
-test("runbook records the DSA notice-and-action gap rather than overstating compliance", () => {
-  assert.match(docs, /does not by itself collect all Article 16 DSA notice fields/);
+test("runbook records the formal DSA notice route and remaining operational gates", () => {
+  assert.match(docs, /does not itself collect all Article 16 notice fields or replace the separate formal channel/);
+  assert.match(docs, /The owner confirmed on 6 Dec 2026 that a test from the deployed GitHub Pages form reached the approved mailbox/);
+  assert.match(docs, /manual receipt acknowledgement/);
+  assert.match(docs, /must still operationally test manual receipt acknowledgement/);
+  assert.match(docs, /Article 16\(2\)\(c\) exception/);
   assert.match(docs, /server trigger publishes the deck immediately/);
   assert.match(docs, /limited server-side rules filter/);
 });

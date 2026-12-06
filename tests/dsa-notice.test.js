@@ -27,7 +27,12 @@ test("the notice form collects the Article 16(2) information", () => {
   assert.match(notice, /nameInput\.disabled = useException/);
   assert.match(notice, /emailInput\.disabled = useException/);
   assert.match(notice, /Articles 3–7 of Directive 2011\/93\/EU/);
-  assert.match(notice, /Article 16\(2\)\(b\) DSA/);
+  assert.match(notice, /Article 16\(2\)\(c\) DSA/);
+  assert.doesNotMatch(notice, /Article 16\(2\)\(b\) DSA/);
+  assert.match(notice, /art\. 16 ust\. 2 lit\. c DSA/);
+  assert.doesNotMatch(notice, /art\. 16 ust\. 2 lit\. b DSA/);
+  assert.match(notice, /artículo 16\(2\)\(c\) del DSA/);
+  assert.doesNotMatch(notice, /artículo 16\(2\)\(b\) del DSA/);
   assert.match(notice, /good-faith belief/i);
 });
 
