@@ -41,7 +41,7 @@ CREATE OR REPLACE FUNCTION public.delete_user_account()
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = pg_catalog, public, auth, pg_temp
+SET search_path = pg_catalog, pg_temp
 AS $function$
 DECLARE
   v_user_id uuid := auth.uid();
