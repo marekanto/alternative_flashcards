@@ -29,6 +29,18 @@ The owner confirms that the Polish sole proprietorship meets the EU micro-enterp
 
 AltCards stores creator-provided decks and makes them available to users of the public catalogue. This points toward a hosting service and may satisfy the Article 3(i) online-platform definition because the information is disseminated to a potentially unlimited number of third parties. The statutory exception for a minor and purely ancillary feature must be assessed against the actual product design. Keep the final classification documented as a controller/legal assessment rather than claiming certainty solely from the product description.
 
+## General DSA obligations not removed by micro-enterprise status
+
+Article 19 is not a blanket exemption. The following general requirements remain relevant if AltCards is an intermediary service:
+
+- **Article 11 — authority contact point:** designate one electronic point of contact for Member State authorities, the Commission and the Board. Publish information making it easy to identify and contact; keep it current and state the languages accepted. For a provider established in Poland, include Polish and at least one widely understood language. Use the publisher-controlled contact channel, not only an automated form acknowledgement.
+- **Article 12 — recipient contact point:** designate one point through which users can communicate directly and rapidly, electronically and in a user-friendly manner. Give users a real means of communication that is not solely automated. The existing in-app feedback form may be one route, but the public contact page should also expose the approved direct email/contact details and explain that the publisher personally monitors it.
+- **Article 14 — terms and conditions:** publish clear, plain, user-friendly and machine-readable terms that explain restrictions on user-provided information and the applicable content-moderation policies, procedures, measures and tools, including the limited deterministic pre-post filter and human post-publication review/takedown. Explain how significant changes are communicated. The trilingual Community Rules draft documents the UGC restrictions and controls; before launch, decide whether it is part of the service Terms or clearly incorporated by reference, and link it visibly from the app and public site.
+- **Article 13 — legal representative:** this requirement concerns providers that have no establishment in the Union but offer services in the Union. It does not appear applicable to the owner's Poland-established sole proprietorship on the current facts; reassess if the provider/entity structure changes.
+- **Article 14(3):** if AltCards is primarily directed at minors or predominantly used by them, the conditions and restrictions must be explained in a way minors can understand. The final target audience/age assessment remains part of the release review.
+
+These points are distinct from the formal Article 16 notice channel and from the user's in-app “Report deck” mechanism. Micro-enterprise status does not remove Articles 11, 12 or 14.
+
 ## Electronic notice channel
 
 - Public page: dsa-notice.html (linked from the app's feedback/contact dialog and copied into the Capacitor web build).
@@ -85,7 +97,9 @@ These are drafting aids, not final legal templates. Tailor every message to the 
 - [ ] Select and document the legal basis, recordkeeping method and retention period for notices and moderation records.
 - [ ] Complete and record the final service-classification assessment (hosting service; and, if relevant, online platform under Article 3(i)), including whether public-deck dissemination is minor and purely ancillary. The owner-confirmed micro-enterprise status and its provisional DSA consequences are recorded above.
 - [x] Preliminary Article 19 assessment: Articles 20–23 are excluded for a qualifying micro/small online-platform provider that is not a VLOP; they are not current release gates on the confirmed facts. Article 24(3) remains applicable upon request if AltCards is an online platform. Reassess if the enterprise loses micro/small status or is designated a VLOP.
-- [ ] Verify that public privacy/community pages disclose this channel and the actual processing, recipient, contact and retention facts before publication.
+- [ ] Publish and verify the Article 11 authority contact point, accepted languages (Polish plus a widely understood language), and the Article 12 recipient contact point with a real, non-automated communication route.
+- [ ] Publish clear, machine-readable service Terms and Conditions that include or clearly incorporate the trilingual Community Rules and accurately describe the limited filter, human review, reports, blocks and takedowns under Article 14.
+- [ ] Verify that public privacy/community pages disclose the formal notice channel and the actual processing, recipient, contact and retention facts before publication.
 
 ## Official reference
 
