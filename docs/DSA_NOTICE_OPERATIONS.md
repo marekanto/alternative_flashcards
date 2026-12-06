@@ -45,7 +45,7 @@ These points are distinct from the formal Article 16 notice channel and from the
 
 - Public page: dsa-notice.html (linked from the app's feedback/contact dialog and copied into the Capacitor web build).
 - Delivery: existing Web3Forms Free access key and monitored publisher mailbox. No paid autoresponder or new provider is added.
-- The form requests the exact electronic location, a sufficiently substantiated explanation of alleged illegality, notifier name and email unless the narrow Article 16(2)(b) exception is claimed, and a good-faith accuracy/completeness statement.
+- The form requests the exact electronic location, a sufficiently substantiated explanation of alleged illegality, notifier name and email unless the narrow Article 16(2)(c) exception is claimed, and a good-faith accuracy/completeness statement.
 - The statutory exception is presented only for information alleged to involve an offence referred to in Articles 3–7 of Directive 2011/93/EU. Selecting it hides and disables name/email fields; do not treat it as a general anonymous-report option.
 - Web3Forms Free does not send an automatic receipt email. The page confirms that the provider accepted the submission, but explicitly tells the notifier that the on-screen message is not an email acknowledgement. The owner must send the separate acknowledgement manually when contact details are provided.
 - No DSA compliance claim is made by this implementation alone. The service's status and any applicable exemptions must still be assessed by the controller.
