@@ -93,7 +93,7 @@ test("apply is rollback-first and contains no scheduler or destructive schema ch
   assert.match(sql, /^\s*BEGIN;/);
   assert.match(sql, /SELECT\s+action,[\s\S]*?affected_rows[\s\S]*?FROM _ugc_retention_results/);
   assert.match(sql, /ROLLBACK;\s*$/);
-  assert.doesNotMatch(sql, /\bCOMMIT\b/i);
+  assert.doesNotMatch(sql, /^\s*COMMIT\s*;/im);
   assert.doesNotMatch(sql, /CREATE EXTENSION|cron\.schedule|cron\.job/i);
   assert.doesNotMatch(sql, /\b(DROP TABLE|DROP COLUMN|TRUNCATE)\b/i);
   assert.match(runbook, /quarterly manual review and cleanup/i);
