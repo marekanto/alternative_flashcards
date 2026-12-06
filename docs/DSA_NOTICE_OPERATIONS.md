@@ -13,6 +13,22 @@ The owner submitted a test through the deployed public formal notice page and co
 
 This test does **not** establish that a notifier acknowledgement, a reasoned decision/redress message, or an uploader statement of reasons has been sent and tested. It also does not resolve DSA service classification, exemptions, legal basis, retention or recordkeeping. The old implementation gap concerning the **existence and technical delivery** of an electronic notice route is resolved; operational and legal gates remain open.
 
+## Owner-confirmed micro-enterprise status — 6 December 2026
+
+The owner confirms that the Polish sole proprietorship meets the EU micro-enterprise criteria relevant to DSA Article 19: fewer than 10 staff and the applicable EUR 2 million annual turnover / balance-sheet threshold. No exact financial figures are recorded in the repository. This is an owner-confirmed fact for the internal assessment, not an external legal certification. The SME calculation must include partner/linked enterprises where the rules require aggregation; reassess if that structure or the business size changes.
+
+### DSA effect of this status
+
+- **Article 15:** the annual intermediary-service transparency report in Article 15(1) does not apply to a qualifying micro/small provider that is not a VLOP (Article 15(2)).
+- **Articles 20–23:** if the public shared-deck feature is an online platform, Article 19(1) excludes Section 3 obligations for a qualifying micro-enterprise, subject to the VLOP exception. If the feature is not an online platform, those online-platform-only duties do not apply on that basis either. On the currently confirmed facts, Articles 20 and 21 are not release gates.
+- **Article 24(3):** remains applicable because Article 19(1) expressly preserves it. If AltCards is an online platform, provide updated average monthly active-recipient information to the Digital Services Coordinator / Commission upon request. Article 24(2)'s periodic public publication obligation is not retained by the Article 19 exception.
+- **Articles 16–17:** remain applicable to a provider of hosting services, including a micro-enterprise: an accessible electronic notice-and-action mechanism and statements of reasons for relevant content restrictions. Article 18 also remains relevant where the provider becomes aware of a qualifying suspected criminal offence involving a threat to life or safety.
+- **General intermediary-service requirements:** Article 19 does not remove Sections 1 and 2 as a whole; applicable duties such as points of contact and terms-and-conditions transparency must still be considered.
+
+### Provisional service classification
+
+AltCards stores creator-provided decks and makes them available to users of the public catalogue. This points toward a hosting service and may satisfy the Article 3(i) online-platform definition because the information is disseminated to a potentially unlimited number of third parties. The statutory exception for a minor and purely ancillary feature must be assessed against the actual product design. Keep the final classification documented as a controller/legal assessment rather than claiming certainty solely from the product description.
+
 ## Electronic notice channel
 
 - Public page: dsa-notice.html (linked from the app's feedback/contact dialog and copied into the Capacitor web build).
@@ -67,12 +83,13 @@ These are drafting aids, not final legal templates. Tailor every message to the 
 - [ ] Test ordinary identity/contact validation and the narrow statutory exception path without transmitting real sensitive content.
 - [ ] Confirm that the owner can manually send an acknowledgement, reasoned decision/redress and uploader statement-of-reasons messages. The templates above are not evidence that these messages have been tested.
 - [ ] Select and document the legal basis, recordkeeping method and retention period for notices and moderation records.
-- [ ] Determine whether AltCards is a hosting service / online platform for the relevant feature and whether any applicable micro/small-enterprise exemption applies. Article 16 sits in the hosting-services section; do not assume the online-platform exemption removes Article 16.
-- [ ] Determine whether Article 20 internal complaint-handling and Article 21 out-of-court settlement requirements apply to AltCards. Keep #133 open until this has been assessed and implemented if required.
+- [ ] Complete and record the final service-classification assessment (hosting service; and, if relevant, online platform under Article 3(i)), including whether public-deck dissemination is minor and purely ancillary. The owner-confirmed micro-enterprise status and its provisional DSA consequences are recorded above.
+- [x] Preliminary Article 19 assessment: Articles 20–23 are excluded for a qualifying micro/small online-platform provider that is not a VLOP; they are not current release gates on the confirmed facts. Article 24(3) remains applicable upon request if AltCards is an online platform. Reassess if the enterprise loses micro/small status or is designated a VLOP.
 - [ ] Verify that public privacy/community pages disclose this channel and the actual processing, recipient, contact and retention facts before publication.
 
 ## Official reference
 
-- Regulation (EU) 2022/2065 (Digital Services Act), Articles 16–17 and 19–21: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2065
+- Regulation (EU) 2022/2065 (Digital Services Act), Articles 3, 15–19 and 24: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2065
+- European Commission, SME definition (including partner/linked enterprise aggregation): https://single-market-economy.ec.europa.eu/smes/sme-fundamentals/sme-definition_en
 - Directive 2011/93/EU, Articles 3–7: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32011L0093
 - Web3Forms autoresponder documentation (Pro feature): https://docs.web3forms.com/getting-started/pro-features/autoresponder
