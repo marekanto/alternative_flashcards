@@ -23,9 +23,7 @@ const withoutComments = (sql) => sql.replace(/^\s*--.*$/gm, "");
 
 test("preview is non-mutating and outputs counts only", () => {
   const sql = withoutComments(preview);
-  assert.match(sql, /BEGIN;/);
-  assert.match(sql, /ROLLBACK;/);
-  assert.doesNotMatch(sql, /\b(INSERT|UPDATE|DELETE|TRUNCATE|ALTER|DROP|COMMIT)\b/i);
+  assert.doesNotMatch(sql, /\b(INSERT|UPDATE|DELETE|TRUNCATE|ALTER|DROP|COMMIT|BEGIN|ROLLBACK)\b/i);
   assert.match(sql, /eligible_rows/);
   assert.match(sql, /reports_due|report_metadata_deletion|audit_action_deletion|suspension_reason_redaction|deck_moderation_reason_redaction/i);
   assert.doesNotMatch(sql, /SELECT\s+(?:r\.)?(?:details|resolution_notes|reason|metadata)\b/i);
@@ -33,13 +31,14 @@ test("preview is non-mutating and outputs counts only", () => {
 
 test("preview and apply support explicit record-level dispute/legal holds", () => {
   for (const sql of [preview, apply]) {
-    assert.match(sql, /_ugc_retention_holds/);
     assert.match(sql, /'report'/);
     assert.match(sql, /'action'/);
     assert.match(sql, /'suspension_user'/);
     assert.match(sql, /'deck'/);
-    assert.match(sql, /PRIMARY KEY \(record_type, record_id\)/);
   }
+  assert.match(preview, /manual_holds \(record_type, record_id\)/);
+  assert.match(apply, /_ugc_retention_holds/);
+  assert.match(apply, /PRIMARY KEY \(record_type, record_id\)/);
 });
 
 test("report retention uses the final resolution timestamp and protects open cases", () => {
