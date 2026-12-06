@@ -350,7 +350,7 @@ const TR={
   'stats.backup':{pl:'Kopia',en:'Backup',es:'Copia'},'stats.backupInfo':{pl:'Zrób kopię na wypadek zmiany telefonu.',en:'Backup before switching phones.',es:'Haz una copia por si cambias de teléfono.'},'stats.copyBackup':{pl:'Kopiuj',en:'Copy',es:'Copiar'},'stats.pasteBackup':{pl:'Wklej',en:'Paste',es:'Pegar'},'stats.copied':{pl:'Skopiowano',en:'Copied',es:'Copiado'},'stats.restored':{pl:'Przywrócono',en:'Restored',es:'Restaurado'},'stats.invalidBackup':{pl:'Błąd kopii',en:'Invalid backup',es:'Copia no válida'},'stats.manualCopyTitle':{pl:'Skopiuj ręcznie',en:'Copy manually',es:'Copiar manualmente'},'stats.pasteTitle':{pl:'Wklej kopię',en:'Paste backup',es:'Pegar copia'},'stats.pastePlaceholder':{pl:'Kopia',en:'Backup',es:'Copia'},
   'stats.leaderboard':{pl:'Ranking',en:'Leaderboard',es:'Clasificación'},'stats.day':{pl:'Dziś',en:'Today',es:'Hoy'},'stats.month':{pl:'Miesiąc',en:'Month',es:'Mes'},'stats.noLbData':{pl:'Brak danych.',en:'No data.',es:'Sin datos.'},
   'settings.title':{pl:'Ustawienia',en:'Settings',es:'Ajustes'},'settings.sync':{pl:'Synchronizacja',en:'Sync',es:'Sincronización'},'settings.loggedIn':{pl:'Zalogowano: {email}',en:'Signed in: {email}',es:'Sesión iniciada: {email}'},'settings.notLoggedIn':{pl:'Nie zalogowano.',en:'Not signed in.',es:'No has iniciado sesión.'},'settings.logout':{pl:'Wyloguj',en:'Sign out',es:'Cerrar sesión'},
-  'settings.deleteAccount':{pl:'Usuń konto',en:'Delete account',es:'Eliminar cuenta'},'settings.deleteAccountTitle':{pl:'Usunąć konto?',en:'Delete account?',es:'¿Eliminar cuenta?'},'settings.deleteAccountConfirm':{pl:'Czy na pewno chcesz bezpowrotnie usunąć konto?',en:'Are you sure you want to permanently delete your account?',es:'¿Seguro que quieres eliminar tu cuenta permanentemente?'},'settings.deleteConfirmBtn':{pl:'Tak, usuń',en:'Yes, delete',es:'Sí, eliminar'},'settings.deleted':{pl:'Konto usunięte.',en:'Account deleted.',es:'Cuenta eliminada.'},
+  'settings.deleteAccount':{pl:'Usuń konto',en:'Delete account',es:'Eliminar cuenta'},'settings.deleteAccountTitle':{pl:'Usunąć konto?',en:'Delete account?',es:'¿Eliminar cuenta?'},'settings.deleteAccountConfirm':{pl:'Ta operacja jest nieodwracalna. Konto i powiązane dane zostaną usunięte. Czy chcesz kontynuować?',en:'This action cannot be undone. Your account and associated data will be deleted. Do you want to continue?',es:'Esta acción no se puede deshacer. Se eliminarán tu cuenta y los datos asociados. ¿Quieres continuar?'},'settings.deleteConfirmBtn':{pl:'Tak, usuń konto',en:'Yes, delete account',es:'Sí, eliminar cuenta'},'settings.deleteFailed':{pl:'Nie udało się usunąć konta. Twoje dane lokalne pozostały na urządzeniu. Spróbuj ponownie lub skontaktuj się z pomocą techniczną',en:'Account deletion failed. Your local data remains on this device. Try again or contact support',es:'No se pudo eliminar la cuenta. Tus datos locales permanecen en este dispositivo. Inténtalo de nuevo o contacta con soporte'},'settings.deleted':{pl:'Konto usunięte.',en:'Account deleted.',es:'Cuenta eliminada.'},
   'settings.newLimit':{pl:'Dzienny limit powtórek',en:'Daily review limit',es:'Límite diario de repaso'},'settings.newLimitInfo':{pl:'Maksymalna liczba kart (nowych + powtórek) na dzień.',en:'Max cards per day.',es:'Máximo de tarjetas por día.'},'settings.save':{pl:'Zapisz',en:'Save',es:'Guardar'},'add.contextSentence':{pl:'Opcjonalne zdanie kontekstowe. Ukryj frazę w podwójnych nawiasach klamrowych, np. {{photosynthesis}}.',en:'Optional context sentence. Hide the phrase in double braces, e.g. {{photosynthesis}}.',es:'Frase de contexto opcional. Oculta la frase entre dobles llaves, p. ej. {{photosynthesis}}.'},
 'settings.back':{pl:'← Wróć',en:'← Back',es:'← Volver'},'settings.saved':{pl:'Zapisano',en:'Saved',es:'Guardado'},'settings.loggedOut':{pl:'Wylogowano',en:'Signed out',es:'Sesión cerrada'},'settings.showTut':{pl:'📖 Pokaż instrukcję',en:'📖 Show tutorial',es:'📖 Mostrar tutorial'},
   'ui.lang':{pl:'Język interfejsu',en:'Interface language',es:'Idioma de la interfaz'},'ui.pet':{pl:'Wybierz zwierzaka',en:'Choose pet',es:'Elige mascota'},'ui.pet.dog':{pl:'🐕 Piesek',en:'🐕 Dog',es:'🐕 Perro'},'ui.pet.cat':{pl:'🐈 Kotek',en:'🐈 Cat',es:'🐈 Gato'},'ui.nick':{pl:'Pseudonim',en:'Nickname',es:'Apodo'},'ui.nick.change':{pl:'Zmień nick',en:'Change nickname',es:'Cambiar apodo'},
@@ -1005,13 +1005,28 @@ Sync = {
     const userId=this.user?.id;
     try {
       const {error} = await this.client.rpc('delete_user_account');
-      if(error){toast(error.message);if(btn){btn.textContent=t('settings.deleteConfirmBtn');btn.disabled=false}return}
+      if(error){
+        toast(t('settings.deleteFailed') + ': ' + (error.message || String(error)));
+        if(btn){btn.textContent=t('settings.deleteConfirmBtn');btn.disabled=false}
+        return;
+      }
+
+      // The server deletion succeeded. Clear this device's user data even if
+      // local session cleanup encounters a separate storage/network problem.
       this.clearProfileCache(userId);
-      await this.client.auth.signOut();
+      try {
+        const {error:signOutError} = await this.client.auth.signOut({scope:'local'});
+        if(signOutError) console.warn('Local auth cleanup after account deletion:',signOutError);
+      } catch(signOutError) {
+        console.warn('Local auth cleanup after account deletion:',signOutError);
+      }
       this.user=null; this.profile=null; this.profileOffline=false; this.offlineWorkspaceUnavailable=false; S=null;
       localStorage.removeItem('altcards-v1');
       $('#md')?.remove(); showLogin(); toast(t('settings.deleted'));
-    } catch(e){toast(e.message);if(btn){btn.textContent=t('settings.deleteConfirmBtn');btn.disabled=false}}
+    } catch(e){
+      toast(t('settings.deleteFailed') + ': ' + (e.message || String(e)));
+      if(btn){btn.textContent=t('settings.deleteConfirmBtn');btn.disabled=false}
+    }
   }
 };
 if(IS_DEV){Sync.user={id:'dev',email:'dev@local'};Sync.profile={nickname:'Dev'};}
