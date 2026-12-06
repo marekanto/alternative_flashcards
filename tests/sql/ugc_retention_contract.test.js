@@ -41,6 +41,16 @@ test("preview and apply support explicit record-level dispute/legal holds", () =
   assert.match(apply, /PRIMARY KEY \(record_type, record_id\)/);
 });
 
+test("manual holds protect linked report, deck, suspension and audit records", () => {
+  for (const sql of [preview, apply]) {
+    assert.match(sql, /h\.record_type = 'deck' AND h\.record_id = r\.target_deck_id/);
+    assert.match(sql, /h\.record_type = 'report' AND h\.record_id = a\.report_id::text/);
+    assert.match(sql, /h\.record_type = 'suspension_user'[\s\S]*?a\.target_user_id::text[\s\S]*?a\.actor_id::text/);
+    assert.match(sql, /h\.record_type = 'report'[\s\S]*?r\.id::text = h\.record_id[\s\S]*?d\.author_id = s\.user_id/);
+    assert.match(sql, /h\.record_type = 'deck'[\s\S]*?d\.id::text = h\.record_id[\s\S]*?d\.author_id = s\.user_id/);
+  }
+});
+
 test("report retention uses the final resolution timestamp and protects open cases", () => {
   assert.match(apply, /status IN \('resolved', 'dismissed'\)[\s\S]*?reviewed_at IS NOT NULL[\s\S]*?reviewed_at < now\(\) - interval '12 months'/);
   assert.match(apply, /status IN \('resolved', 'dismissed'\)[\s\S]*?reviewed_at IS NOT NULL[\s\S]*?reviewed_at < now\(\) - interval '24 months'/);
