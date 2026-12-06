@@ -352,3 +352,38 @@ The public shared-deck catalogue stores creator-provided information and makes i
 Official sources:
 - DSA Regulation (EU) 2022/2065, Articles 3, 15–19 and 24: https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng/
 - European Commission, SME definition and partner/linked enterprise aggregation: https://single-market-economy.ec.europa.eu/smes/sme-fundamentals/sme-definition_en
+
+
+## 13. Proposed retention schedule — NOT APPROVED
+
+**Status:** controller decision aid only. No retention period below has been approved or implemented. GDPR Article 5(1)(e) requires identifiable data to be kept no longer than necessary for the purpose; it does not prescribe one universal number of months for AltCards moderation records. The controller must approve the purpose, legal basis, review trigger and exception/hold rules before publication or cleanup deployment.
+
+| Data category | Proposed starting point for owner review | Trigger and cleanup behavior |
+|---|---|---|
+| In-app UGC report — free-text `details` and `resolution_notes` | Keep while open/in review and for 12 months after final resolution/dismissal | After 12 months from `reviewed_at` for a resolved/dismissed row, delete or redact both free-text fields. Keep only the minimum report metadata during the second year if still necessary for repeat-abuse review. |
+| In-app UGC report — remaining case metadata | Up to 24 months after final resolution/dismissal | At 24 months from `reviewed_at`, delete the report row unless a documented active dispute, legal hold or other necessary reason applies. Deleting the report sets `report_id` to NULL in related audit actions under the current FK. Do not start the clock for `open` or `in_review` reports; review those cases at least monthly. |
+| Moderation audit actions (`ugc_moderation_actions`) | Up to 24 months from `created_at` | Retain only the fields needed to identify the action, its date and the affected case during that period. At expiry, delete the row or irreversibly anonymise it if aggregate statistics are genuinely needed. Avoid personal or sensitive details in `reason` and `metadata`. |
+| Author suspension | While active, then up to 24 months after `lifted_at` | Keep the current row while suspension is active. After restoration, retain it only for the repeat-abuse review window, then delete. Account deletion currently cascades the target suspension. |
+| User block | Only while the block is active | Delete on user-initiated unblock or account deletion; this already matches current cascade/unblock behavior. Do not keep a separate historical block log unless a distinct need is justified. |
+| Community Rules acceptance | While the account is active | The current acceptance row records the policy version and `accepted_at`, and cascades on account deletion. Do not retain a separate identity-linked acceptance archive after deletion without a separately documented necessity and legal basis. |
+| Formal DSA notices and the publisher's decision/acknowledgement thread | Proposed internal mailbox review/deletion 24 months after final decision; Web3Forms copy may remain up to 3 years under the current DPA/setting | Keep the restricted email thread only as long as needed for accountability, dispute handling and evidence of the decision. The owner must verify whether the provider permits earlier deletion of an individual submission. Until that is verified, disclose the current provider maximum conservatively; do not claim a 24-month total deletion across all copies. |
+| General feedback submitted through Web3Forms | Current provider setting / published provider retention: up to 3 years | No evidence currently establishes a tested individual-submission deletion route or an account-level shorter TTL. Before publication, confirm DPA presentation/acceptance and practical export/deletion controls; do not promise earlier deletion without proof. |
+
+### Operational safeguards for the proposed schedule
+
+- Run a monthly review of unresolved reports and a quarterly review of records approaching their retention cutoff. Keep this manual until a secure, reliable scheduled-cleanup mechanism is selected and tested.
+- Exclude active investigations, live suspensions, unresolved appeals and documented legal holds from routine deletion; record the reason, reviewer and next review date for each exception.
+- Delete free-text details before keeping any minimal case metadata longer. Do not preserve report prose or moderator notes merely because the schema allows it.
+- Before deployment, implement a dry-run query/report showing the exact rows and fields that would be deleted or redacted. Require an owner-reviewed backup and preflight; test in a transaction and verify the counts. No production cleanup or schema change is authorised by this draft.
+- Align the public privacy notice with the actual implemented schedule and provider-side retention, not with this proposal until it is approved and verified.
+
+### Controller decisions still required
+
+1. Approve, change or reject the proposed 12-month full-case / 24-month minimal metadata and audit schedule.
+2. Decide whether the Web3Forms 3-year retention is acceptable for formal legal notices and ordinary feedback, given that individual-submission deletion/export controls have not yet been verified.
+3. Confirm the scope of any legal-hold exception and who may authorise it.
+4. Choose whether routine cleanup is a quarterly manual operation or a scheduled process; verify availability and security on the current Supabase Free plan before selecting automation.
+
+Sources:
+- GDPR Article 5(1)(e) and Article 6: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/
+- Web3Forms DPA, section 8 (submission TTL and service termination return/deletion): https://web3forms.com/dpa
