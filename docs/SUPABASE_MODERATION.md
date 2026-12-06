@@ -150,7 +150,7 @@ The owner personally monitors the approved Web3Forms Free mailbox. For each form
 - Author suspensions cascade when the target account is deleted.
 - Report rows retain the deck/category/details but set `reporter_id` to null when the reporting account is deleted.
 - Moderation action history is retained; `actor_id` and `target_user_id` are set to null when the associated Auth user is deleted.
-- The exact retention period and whether report details need additional redaction are owner/legal decisions tracked in #133; do not claim indefinite retention as a settled policy.
+- Owner approved the moderation/notice retention schedule on 6 Dec 2026 as the implementation basis. See docs/APP_STORE_PRIVACY_INVENTORY.md §13 and docs/UGC_RETENTION_RUNBOOK.md. Quarterly manual SQL preview/cleanup scripts are prepared; no production cleanup, schema migration or pg_cron scheduling has been executed.
 
 ## Rollback and recovery
 
@@ -180,3 +180,16 @@ The form requests:
 It reuses the already configured Web3Forms Free endpoint. The Free plan does not send an automatic acknowledgement email. On successful provider acceptance, the page displays an on-screen message explaining that it is not an email receipt; the owner must manually acknowledge notices when an email address is supplied and send the reasoned decision/redress. The selected internal target remains no more than 14 calendar days for acknowledgement and decision/redress, without delaying urgent cases or replacing the DSA standard of acting without undue delay.
 
 This is implementation evidence only, not a compliance conclusion. The technical form-delivery gate is complete: the owner submitted a non-sensitive test through the deployed GitHub Pages form and confirmed mailbox receipt on 6 Dec 2026. The manual acknowledgement/decision/uploader-reasons workflow still needs a practical exercise. Under the owner's confirmed micro-enterprise status, the Article 19 exemption means the Section 3 online-platform obligations (including Articles 20–23) are not current release gates unless the provider is designated a VLOP; Article 24(3) remains relevant if AltCards is an online platform. Legal basis, recordkeeping, retention, final service classification and the general Articles 11/12/14 contact-and-terms duties remain open in #133.
+
+## UGC retention operations — owner-approved implementation basis (2026-12-06)
+
+The owner approved the 12/24-month retention schedule as the implementation basis. The current schema contains free-text report details/resolution notes, moderation action reasons/metadata, suspension reasons and shared-deck moderation_reason; the operational scripts cover each of these fields and preserve core records only for the approved period.
+
+- Read-only preview: supabase/retention/ugc_retention_preview.sql
+- Rollback-first manual cleanup: supabase/retention/ugc_retention_apply.sql
+- Quarterly operating procedure: docs/UGC_RETENTION_RUNBOOK.md
+- Safety contract test: tests/sql/ugc_retention_contract.test.js
+
+The scripts redact report and moderation free text after 12 months, delete closed report metadata and expired audit/suspension rows after 24 months, and redact aged shared-deck moderation notes without changing decks/cards/status. They protect open/in-review reports, active suspensions, linked actions and explicitly held record IDs. The apply script defaults to ROLLBACK and must not be changed to COMMIT until preview counts, backup and holds have been reviewed.
+
+Production read-only verification on 6 Dec 2026 found zero eligible rows at the approved thresholds. The production database does not have pg_cron installed; this implementation selects quarterly manual execution and does not enable an extension or create a recurring job. No production cleanup or schema change has been performed. The public privacy policy must not claim that cleanup is operating until an actual committed run is recorded and provider-side retention is also verified.
