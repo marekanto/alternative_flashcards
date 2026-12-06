@@ -56,4 +56,6 @@ test("failed account deletion leaves local profile and learning data untouched",
   assert.doesNotMatch(failureBranch, /clearProfileCache|signOut|localStorage\.removeItem|this\.user=null|S=null/);
   assert.match(method, /auth\.signOut\(\{scope:'local'\}\)/);
   assert.match(method, /settings\.deleteFailed/);
+  assert.match(method, /settings\.deleteLocalClearFailed/);
+  assert.match(method, /localStorage\.removeItem\('altcards-v1'\)/);
 });
