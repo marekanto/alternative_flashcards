@@ -113,7 +113,7 @@ Apple's third-party SDK requirements explicitly list Capacitor as an SDK that re
 - [x] Removed the legacy optional AI suggestion UI and host bridge from root index.html. No AI SDK, model client, native handler or source request path remains; AI features stay deferred until after the mobile release.
 - [ ] Final archive review: Capacitor privacy manifest/signature, all bundled SDKs, required-reason APIs and Xcode report.
 - [x] PR #153 merged (`d98e71d`): app startup now selects only `id,nickname`; a preflighted transactional migration limits direct profile reads to the user's own profile and authors with currently visible approved decks. **Production deployment is still pending**; keep this release gate open until the owner approves the live migration, the post-deploy privilege/policy checks pass, and author/leaderboard/profile behavior is verified.
-- [ ] Review and approve/change/reject the proposed moderation-report and audit retention schedule in Section 13; document the final criteria, legal-hold exceptions and handling of copied content after account deletion.
+- [x] Owner approved the Section 13 12/24-month moderation/notice retention schedule on 6 Dec 2026 as the implementation basis. Quarterly manual SQL preview/cleanup scripts are prepared; legal-hold IDs are excluded, and the apply script defaults to ROLLBACK. No production cleanup or pg_cron job has been run. Verify actual operation and provider-side deletion/export before publishing retention claims.
 - [ ] Test account deletion with disposable user in #134; do not use owner's primary account.
 - [x] Documented the Guideline 1.2.1 Creator Content risk and conservative rule that public decks must stay within the final app age rating (Section 12 / PR #145).
 - [ ] Complete the final App Store Connect age-rating questionnaire and reflect Apple's generated rating; raise the 1.2.1 classification question in App Review notes rather than asserting the app is exempt.
@@ -355,36 +355,47 @@ Official sources:
 - European Commission, SME definition and partner/linked enterprise aggregation: https://single-market-economy.ec.europa.eu/smes/sme-fundamentals/sme-definition_en
 
 
-## 13. Proposed retention schedule — NOT APPROVED
+## 13. Owner-approved retention schedule — implementation basis (2026-12-06)
 
-**Status:** controller decision aid only. No retention period below has been approved or implemented. GDPR Article 5(1)(e) requires identifiable data to be kept no longer than necessary for the purpose; it does not prescribe one universal number of months for AltCards moderation records. The controller must approve the purpose, legal basis, review trigger and exception/hold rules before publication or cleanup deployment.
+**Owner decision:** approved on 6 December 2026 as the implementation basis for AltCards moderation/notice retention. This is not a legal opinion, does not close the Article 6/LIA questions, and is not yet a public privacy-policy commitment. The SQL runbook and scripts are prepared on a feature branch; **no cleanup has been executed in production**.
 
-| Data category | Proposed starting point for owner review | Trigger and cleanup behavior |
+GDPR Article 5(1)(e) requires identifiable data to be kept no longer than necessary for the purpose; it does not prescribe one universal number of months for AltCards moderation records. The controller's distinct legal bases, moderation-safety purpose and balancing analysis remain open in #133. Reassess the schedule if product scale, dispute patterns, legal requirements or provider terms change.
+
+| Data category | Approved period | Trigger and cleanup behavior |
 |---|---|---|
-| In-app UGC report — free-text `details` and `resolution_notes` | Keep while open/in review and for 12 months after final resolution/dismissal | After 12 months from `reviewed_at` for a resolved/dismissed row, delete or redact both free-text fields. Keep only the minimum report metadata during the second year if still necessary for repeat-abuse review. |
-| In-app UGC report — remaining case metadata | Up to 24 months after final resolution/dismissal | At 24 months from `reviewed_at`, delete the report row unless a documented active dispute, legal hold or other necessary reason applies. Deleting the report sets `report_id` to NULL in related audit actions under the current FK. Do not start the clock for `open` or `in_review` reports; review those cases at least monthly. |
-| Moderation audit actions (`ugc_moderation_actions`) | Up to 24 months from `created_at` | Retain only the fields needed to identify the action, its date and the affected case during that period. At expiry, delete the row or irreversibly anonymise it if aggregate statistics are genuinely needed. Avoid personal or sensitive details in `reason` and `metadata`. |
-| Author suspension | While active, then up to 24 months after `lifted_at` | Keep the current row while suspension is active. After restoration, retain it only for the repeat-abuse review window, then delete. Account deletion currently cascades the target suspension. |
-| User block | Only while the block is active | Delete on user-initiated unblock or account deletion; this already matches current cascade/unblock behavior. Do not keep a separate historical block log unless a distinct need is justified. |
-| Community Rules acceptance | While the account is active | The current acceptance row records the policy version and `accepted_at`, and cascades on account deletion. Do not retain a separate identity-linked acceptance archive after deletion without a separately documented necessity and legal basis. |
-| Formal DSA notices and the publisher's decision/acknowledgement thread | Proposed internal mailbox review/deletion 24 months after final decision; Web3Forms copy may remain up to 3 years under the current DPA/setting | Keep the restricted email thread only as long as needed for accountability, dispute handling and evidence of the decision. The owner must verify whether the provider permits earlier deletion of an individual submission. Until that is verified, disclose the current provider maximum conservatively; do not claim a 24-month total deletion across all copies. |
-| General feedback submitted through Web3Forms | Current provider setting / published provider retention: up to 3 years | No evidence currently establishes a tested individual-submission deletion route or an account-level shorter TTL. Before publication, confirm DPA presentation/acceptance and practical export/deletion controls; do not promise earlier deletion without proof. |
+| In-app UGC report — free-text details and resolution_notes | Keep while open/in review and for 12 months after final resolution/dismissal | After 12 months from reviewed_at for a resolved/dismissed row, redact both free-text fields to NULL. Never redact open/in-review reports or rows without reviewed_at. |
+| In-app UGC report — remaining case metadata | Up to 24 months after final resolution/dismissal | At 24 months from reviewed_at, delete the report row. The report_id FK on moderation actions is ON DELETE SET NULL. A missing reviewed_at is flagged for manual review and is not cleaned automatically. |
+| Moderation audit actions (ugc_moderation_actions) | Keep action metadata up to 24 months from created_at | After 12 months, redact free-text reason and reset metadata to an empty JSON object. At 24 months, delete the action row. Preserve actions linked to open/in-review reports or active suspensions; manual holds may protect individual records. |
+| Author suspension | While active, then up to 24 months after lifted_at | Never redact/delete an active suspension. After 12 months from lifted_at, redact reason and lifted_reason. Delete the lifted row after 24 months, unless an unresolved report or manual hold requires preservation. |
+| Deck moderation note (shared_decks.moderation_reason) | Up to 12 months from moderated_at | Redact the note after 12 months when no report for that deck is open/in review. Do not delete the deck or change its author, cards, moderation_status or publication visibility. |
+| User block | Only while the block is active | Delete on user-initiated unblock or account deletion; this already matches current cascade/unblock behavior. Do not keep a separate historical block log. |
+| Community Rules acceptance | While the account is active | The future ugc_community_acceptances row contains policy version and accepted_at and cascades on account deletion. The table is not yet deployed in production because migration 202612050004 remains pending; do not claim this data is currently collected in production. |
+| Formal DSA notices and publisher decision/acknowledgement thread | Internal mailbox review/deletion target: 24 months after final decision | Keep the restricted email thread only as long as needed for accountability, dispute handling and evidence. This is a separate manual mailbox process, not part of the SQL scripts. |
+| Web3Forms copy (formal notices and ordinary feedback) | May remain up to 3 years under the currently recorded DPA/setting | The provider-side copy may outlive the internal mailbox copy. Individual-submission deletion/export controls and account-specific DPA presentation/acceptance still need verification. Do not claim a shorter total retention without a tested provider-side deletion path. |
 
-### Operational safeguards for the proposed schedule
+### Operational method selected
 
-- Run a monthly review of unresolved reports and a quarterly review of records approaching their retention cutoff. Keep this manual until a secure, reliable scheduled-cleanup mechanism is selected and tested.
-- Exclude active investigations, live suspensions, unresolved appeals and documented legal holds from routine deletion; record the reason, reviewer and next review date for each exception.
-- Delete free-text details before keeping any minimal case metadata longer. Do not preserve report prose or moderator notes merely because the schema allows it.
-- Before deployment, implement a dry-run query/report showing the exact rows and fields that would be deleted or redacted. Require an owner-reviewed backup and preflight; test in a transaction and verify the counts. No production cleanup or schema change is authorised by this draft.
-- Align the public privacy notice with the actual implemented schedule and provider-side retention, not with this proposal until it is approved and verified.
+- **Quarterly manual cleanup** is selected for the first implementation. Review open/in-review reports and live suspensions at least monthly; run the retention preview and, where needed, the rollback-first cleanup script quarterly.
+- Production PostgreSQL 17.11 does not have pg_cron installed and the cron schema is absent. This work does not enable an extension or create a recurring job. Reconsider automation separately only if volume makes quarterly manual operation unsuitable.
+- Open/in-review reports, active suspensions and their linked moderation actions are excluded automatically. Individual legal holds, appeals or active disputes can be excluded through a temporary record-ID hold list; keep the legal basis/reason for each hold in a separate restricted case register, not in free-text SQL or public docs.
+- The report free-text fields, audit reason/metadata, suspension reasons and shared-deck moderation note are redacted before their remaining metadata expires. Avoid preserving personal or sensitive details merely because the schema allows it.
+- Run the preview first. Then take and verify the owner-reviewed logical backup, run the cleanup script in its default ROLLBACK mode, inspect affected-row counts, and only then use a SQL Editor scratch copy with COMMIT for an approved execution. Record UTC date, backup reference, counts and exceptions in the private operations log.
+- The preview/cleanup scripts do not delete shared decks, cards, deck copies, accounts, profiles, active user blocks, community-acceptance rows or mailbox/email records; they do not change moderation_status or publication visibility.
+- This schedule is the implementation basis, not proof of actual retention execution. Align the public privacy notice only after the cleanup process and provider-side retention have been verified and the remaining legal/controller decisions are complete.
 
-### Controller decisions still required
+### Production baseline — read-only, 6 December 2026
 
-1. Approve, change or reject the proposed 12-month full-case / 24-month minimal metadata and audit schedule.
-2. Decide whether the Web3Forms 3-year retention is acceptable for formal legal notices and ordinary feedback, given that individual-submission deletion/export controls have not yet been verified.
-3. Confirm the scope of any legal-hold exception and who may authorise it.
-4. Choose whether routine cleanup is a quarterly manual operation or a scheduled process; verify availability and security on the current Supabase Free plan before selecting automation.
+The current production snapshot contained 50 approved shared decks, 1 resolved report, 52 moderation actions, 0 blocks and 0 suspensions. One closed report had a reviewed_at timestamp; there were **zero** records currently eligible for the approved redaction/deletion thresholds. No report text or user identifiers were retrieved for this check. Do not bulk-reset the 50 approved decks.
+
+### Implementation files
+
+- supabase/retention/ugc_retention_preview.sql — counts-only read-only preview.
+- supabase/retention/ugc_retention_apply.sql — transactional cleanup with final ROLLBACK by default and record-level hold support.
+- docs/UGC_RETENTION_RUNBOOK.md — quarterly operating procedure and safeguards.
+
+These scripts are not migrations and do not change the production schema. Their behavior is covered by tests/sql/ugc_retention_contract.test.js. No production redaction, deletion, schema change, pg_cron installation or recurring job has been performed.
 
 Sources:
 - GDPR Article 5(1)(e) and Article 6: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/
+- Supabase Cron overview and current scheduling procedure: https://supabase.com/docs/guides/cron and https://supabase.com/docs/guides/cron/quickstart
 - Web3Forms DPA, section 8 (submission TTL and service termination return/deletion): https://web3forms.com/dpa
