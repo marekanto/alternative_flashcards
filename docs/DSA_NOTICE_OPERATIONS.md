@@ -1,15 +1,26 @@
 # AltCards — formal DSA notice operations
 
-**Status:** implementation draft; do not claim DSA readiness until the form and manual workflow have been tested end to end and the remaining legal/controller questions in #133 are resolved.
+**Status:** implementation and operations draft. The live form-to-mailbox delivery path was verified on 6 December 2026. Do not claim overall DSA readiness until the manual notice workflow, applicable legal/controller decisions and remaining release gates below are completed.
+
+## Owner verification — 6 December 2026
+
+The owner submitted a test through the deployed public formal notice page and confirmed receipt at the configured privacy/support mailbox. This confirms the live GitHub Pages → Web3Forms Free → owner-mailbox delivery path for the **formal DSA form**.
+
+- Public page: https://marekanto.github.io/alternative_flashcards/dsa-notice.html
+- Implementation: merged PR #155 (c1b187611dc07fac594da81ec10ae8234758640e).
+- GitHub Pages deployment: run 47576698155 succeeded.
+- Owner-confirmed result: test message received at the configured mailbox on 6 December 2026.
+
+This test does **not** establish that a notifier acknowledgement, a reasoned decision/redress message, or an uploader statement of reasons has been sent and tested. It also does not resolve DSA service classification, exemptions, legal basis, retention or recordkeeping. The old implementation gap concerning the **existence and technical delivery** of an electronic notice route is resolved; operational and legal gates remain open.
 
 ## Electronic notice channel
 
-- Public page: `dsa-notice.html` (linked from the app's feedback/contact dialog and copied into the Capacitor web build).
+- Public page: dsa-notice.html (linked from the app's feedback/contact dialog and copied into the Capacitor web build).
 - Delivery: existing Web3Forms Free access key and monitored publisher mailbox. No paid autoresponder or new provider is added.
 - The form requests the exact electronic location, a sufficiently substantiated explanation of alleged illegality, notifier name and email unless the narrow Article 16(2)(b) exception is claimed, and a good-faith accuracy/completeness statement.
 - The statutory exception is presented only for information alleged to involve an offence referred to in Articles 3–7 of Directive 2011/93/EU. Selecting it hides and disables name/email fields; do not treat it as a general anonymous-report option.
 - Web3Forms Free does not send an automatic receipt email. The page confirms that the provider accepted the submission, but explicitly tells the notifier that the on-screen message is not an email acknowledgement. The owner must send the separate acknowledgement manually when contact details are provided.
-- No DSA claim is made by this implementation alone. The service's status and any applicable exemptions must still be assessed by the controller.
+- No DSA compliance claim is made by this implementation alone. The service's status and any applicable exemptions must still be assessed by the controller.
 
 ## Owner workflow for every notice
 
@@ -52,13 +63,13 @@ These are drafting aids, not final legal templates. Tailor every message to the 
 
 ## Open release gates
 
-- End-to-end test the form in the production GitHub Pages environment and confirm the message arrives in the approved mailbox; do not submit fabricated live legal notices.
-- Test ordinary identity/contact validation and the narrow statutory exception path without transmitting real sensitive content.
-- Confirm that the owner can manually send acknowledgement, decision/redress and uploader statement-of-reasons messages.
-- Select and document the legal basis, recordkeeping method and retention period for notices and moderation records.
-- Determine whether AltCards is a hosting service / online platform for the relevant feature and whether any applicable micro/small-enterprise exemption applies. Article 16 sits in the hosting-services section; do not assume the online-platform exemption removes Article 16.
-- Determine whether Article 20 internal complaint-handling and Article 21 out-of-court settlement requirements apply to AltCards. Keep #133 open until this has been assessed and implemented if required.
-- Verify that public privacy/community pages disclose this channel and the actual processing, recipient, contact and retention facts before publication.
+- [x] End-to-end technical delivery test from the production GitHub Pages formal DSA form to the approved mailbox; owner confirmed receipt on 6 December 2026. This is distinct from the ordinary in-app “Report deck” flow.
+- [ ] Test ordinary identity/contact validation and the narrow statutory exception path without transmitting real sensitive content.
+- [ ] Confirm that the owner can manually send an acknowledgement, reasoned decision/redress and uploader statement-of-reasons messages. The templates above are not evidence that these messages have been tested.
+- [ ] Select and document the legal basis, recordkeeping method and retention period for notices and moderation records.
+- [ ] Determine whether AltCards is a hosting service / online platform for the relevant feature and whether any applicable micro/small-enterprise exemption applies. Article 16 sits in the hosting-services section; do not assume the online-platform exemption removes Article 16.
+- [ ] Determine whether Article 20 internal complaint-handling and Article 21 out-of-court settlement requirements apply to AltCards. Keep #133 open until this has been assessed and implemented if required.
+- [ ] Verify that public privacy/community pages disclose this channel and the actual processing, recipient, contact and retention facts before publication.
 
 ## Official reference
 
