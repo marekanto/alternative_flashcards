@@ -123,8 +123,27 @@ WITH changed AS (
         AND r.status IN ('open', 'in_review')
     )
     AND NOT EXISTS (
-      SELECT 1 FROM _ugc_retention_holds h
-      WHERE h.record_type = 'suspension_user' AND h.record_id = s.user_id::text
+      SELECT 1
+      FROM _ugc_retention_holds h
+      WHERE (h.record_type = 'suspension_user' AND h.record_id = s.user_id::text)
+         OR (
+           h.record_type = 'report'
+           AND EXISTS (
+             SELECT 1
+             FROM public.ugc_deck_reports r
+             JOIN public.shared_decks d ON d.id::text = r.target_deck_id
+             WHERE r.id::text = h.record_id
+               AND d.author_id = s.user_id
+           )
+         )
+         OR (
+           h.record_type = 'deck'
+           AND EXISTS (
+             SELECT 1 FROM public.shared_decks d
+             WHERE d.id::text = h.record_id
+               AND d.author_id = s.user_id
+           )
+         )
     )
   RETURNING 1
 )
@@ -244,8 +263,27 @@ WITH changed AS (
         AND r.status IN ('open', 'in_review')
     )
     AND NOT EXISTS (
-      SELECT 1 FROM _ugc_retention_holds h
-      WHERE h.record_type = 'suspension_user' AND h.record_id = s.user_id::text
+      SELECT 1
+      FROM _ugc_retention_holds h
+      WHERE (h.record_type = 'suspension_user' AND h.record_id = s.user_id::text)
+         OR (
+           h.record_type = 'report'
+           AND EXISTS (
+             SELECT 1
+             FROM public.ugc_deck_reports r
+             JOIN public.shared_decks d ON d.id::text = r.target_deck_id
+             WHERE r.id::text = h.record_id
+               AND d.author_id = s.user_id
+           )
+         )
+         OR (
+           h.record_type = 'deck'
+           AND EXISTS (
+             SELECT 1 FROM public.shared_decks d
+             WHERE d.id::text = h.record_id
+               AND d.author_id = s.user_id
+           )
+         )
     )
   RETURNING 1
 )
