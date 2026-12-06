@@ -330,3 +330,25 @@ Sources (official):
 - DSA Regulation (EU) 2022/2065, Articles 8, 16, 17 and 19: https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng/
 - Apple App Store Review Guidelines, section 1.2: https://developer.apple.com/app-store/review/guidelines/
 - Google Play Developer Program Policy, User Generated Content: https://support.google.com/googleplay/android-developer/answer/18265346?hl=en
+
+
+## 12. DSA scope update — owner-confirmed micro-enterprise status (2026-12-06)
+
+This update supersedes the preliminary size/classification wording in Section 11.2 where it conflicts with the following confirmed facts and assessment. The owner confirms that the Polish sole proprietorship meets the EU micro-enterprise criteria relevant to DSA Article 19 (fewer than 10 staff and the applicable EUR 2 million annual turnover / balance-sheet threshold). No exact financial figures are stored in the repository. The SME calculation must include partner/linked enterprises where the rules require aggregation; reassess if that structure or the business size changes.
+
+### DSA consequences
+
+- **Article 15(1) annual transparency reporting:** does not apply to a qualifying micro/small intermediary-service provider that is not a VLOP, under Article 15(2).
+- **Articles 20–23 (online-platform obligations):** Article 19(1) excludes Section 3 for a qualifying micro/small online-platform provider, subject to VLOP designation, except Article 24(3). On the currently confirmed facts, Articles 20 and 21 are not release gates. If AltCards is not an online platform, Section 3 online-platform obligations do not apply on that basis either.
+- **Article 24(3):** expressly remains applicable under Article 19(1): if AltCards is an online platform, it must provide updated average monthly active-recipient information to the Digital Services Coordinator / Commission upon request. The periodic public publication in Article 24(2) is not retained by the Article 19 exception.
+- **Articles 16–17:** remain applicable to hosting services, including micro-enterprise providers. The formal electronic notice path is now implemented and its live GitHub Pages → Web3Forms → mailbox delivery was owner-tested on 6 December 2026. Manual acknowledgement, reasoned decision/redress and uploader statement-of-reasons execution still require operational testing.
+- **Article 18:** remains relevant if the provider becomes aware of information giving rise to suspicion of a criminal offence involving a threat to the life or safety of a person.
+- **Other general intermediary/hosting duties:** Article 19 does not remove Sections 1 and 2 wholesale; assess applicable contact-point and terms-and-conditions requirements separately.
+
+### Provisional service classification
+
+The public shared-deck catalogue stores creator-provided information and makes it available to a potentially unlimited number of users. This indicates hosting-service status and may meet the Article 3(i) online-platform definition. The exception for dissemination that is a minor and purely ancillary feature must be assessed against AltCards' actual functionality and user journey. Record a reasoned controller/legal classification; do not claim certainty solely from the product description.
+
+Official sources:
+- DSA Regulation (EU) 2022/2065, Articles 3, 15–19 and 24: https://eur-lex.europa.eu/eli/reg/2022/2065/oj/eng/
+- European Commission, SME definition and partner/linked enterprise aggregation: https://single-market-economy.ec.europa.eu/smes/sme-fundamentals/sme-definition_en
