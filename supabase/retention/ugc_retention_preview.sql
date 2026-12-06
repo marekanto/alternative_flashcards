@@ -3,24 +3,15 @@
 -- This is a quarterly manual workflow. pg_cron is not installed in the production project.
 --
 -- To protect an individual record under an active dispute/legal hold, add its identifier
--- to the temporary hold table below (record_type: report, action, suspension_user, or deck).
+-- to the manual_holds CTE below (record_type: report, action, suspension_user, or deck).
 -- Do not put personal details or legal narratives in this script.
 
-BEGIN;
-
-CREATE TEMP TABLE _ugc_retention_holds (
-  record_type text NOT NULL CHECK (
-    record_type IN ('report', 'action', 'suspension_user', 'deck')
-  ),
-  record_id text NOT NULL,
-  PRIMARY KEY (record_type, record_id)
-) ON COMMIT DROP;
-
--- Example only; uncomment and replace with records from the restricted hold register:
--- INSERT INTO _ugc_retention_holds (record_type, record_id)
--- VALUES ('report', '00000000-0000-0000-0000-000000000000');
-
-WITH candidates AS (
+WITH manual_holds (record_type, record_id) AS (
+  SELECT NULL::text, NULL::text WHERE FALSE
+  -- Example only; uncomment and replace with records from the restricted hold register:
+  -- UNION ALL SELECT 'report', '00000000-0000-0000-0000-000000000000'
+),
+candidates AS (
   SELECT
     'report_free_text_redaction'::text AS action,
     count(*)::bigint AS eligible_rows
@@ -30,7 +21,7 @@ WITH candidates AS (
     AND r.reviewed_at < now() - interval '12 months'
     AND (r.details IS NOT NULL OR r.resolution_notes IS NOT NULL)
     AND NOT EXISTS (
-      SELECT 1 FROM _ugc_retention_holds h
+      SELECT 1 FROM manual_holds h
       WHERE h.record_type = 'report' AND h.record_id = r.id::text
     )
 
@@ -44,7 +35,7 @@ WITH candidates AS (
     AND r.reviewed_at IS NOT NULL
     AND r.reviewed_at < now() - interval '24 months'
     AND NOT EXISTS (
-      SELECT 1 FROM _ugc_retention_holds h
+      SELECT 1 FROM manual_holds h
       WHERE h.record_type = 'report' AND h.record_id = r.id::text
     )
 
@@ -79,7 +70,7 @@ WITH candidates AS (
       WHERE s.user_id = a.target_user_id AND s.lifted_at IS NULL
     )
     AND NOT EXISTS (
-      SELECT 1 FROM _ugc_retention_holds h
+      SELECT 1 FROM manual_holds h
       WHERE h.record_type = 'action' AND h.record_id = a.id::text
     )
 
@@ -104,7 +95,7 @@ WITH candidates AS (
       WHERE s.user_id = a.target_user_id AND s.lifted_at IS NULL
     )
     AND NOT EXISTS (
-      SELECT 1 FROM _ugc_retention_holds h
+      SELECT 1 FROM manual_holds h
       WHERE h.record_type = 'action' AND h.record_id = a.id::text
     )
 
@@ -126,7 +117,7 @@ WITH candidates AS (
         AND r.status IN ('open', 'in_review')
     )
     AND NOT EXISTS (
-      SELECT 1 FROM _ugc_retention_holds h
+      SELECT 1 FROM manual_holds h
       WHERE h.record_type = 'suspension_user' AND h.record_id = s.user_id::text
     )
 
@@ -147,7 +138,7 @@ WITH candidates AS (
         AND r.status IN ('open', 'in_review')
     )
     AND NOT EXISTS (
-      SELECT 1 FROM _ugc_retention_holds h
+      SELECT 1 FROM manual_holds h
       WHERE h.record_type = 'suspension_user' AND h.record_id = s.user_id::text
     )
 
@@ -166,7 +157,7 @@ WITH candidates AS (
         AND r.status IN ('open', 'in_review')
     )
     AND NOT EXISTS (
-      SELECT 1 FROM _ugc_retention_holds h
+      SELECT 1 FROM manual_holds h
       WHERE h.record_type = 'deck' AND h.record_id = d.id::text
     )
 )
@@ -177,4 +168,3 @@ SELECT
 FROM candidates
 ORDER BY action;
 
-ROLLBACK;
