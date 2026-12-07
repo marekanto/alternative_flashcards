@@ -35,7 +35,7 @@ test("Supabase bundle is present and exposes the legacy global API", async () =>
 test("Capacitor build bundles the native auth deep-link bridge", async () => {
   const bundleStats = await stat(nativeAuthBundlePath);
   assert.ok(bundleStats.size > 1_000, "Native auth plugin bundle unexpectedly small");
-  assert.match(nativeAuthBundle, /appUrlOpen/);
+  assert.match(html, /addListener\\('appUrlOpen'/);
   assert.match(nativeAuthBundle, /getLaunchUrl/);
   assert.match(html, /<script src="\.\/assets\/native-auth\.js"><\/script>/);
   assert.doesNotMatch(html, /ALT_CARDS_NATIVE_AUTH_PLUGIN/);
