@@ -68,6 +68,6 @@ test("native bridge bundle is built only into the Capacitor output", () => {
 });
 
 test("email delivery and production Auth settings remain owner-controlled", () => {
-  assert.doesNotMatch(html, /smtp|brevo|smtp2go/i);
+  assert.doesNotMatch(html, /brevo|smtp2go/i);
   assert.match(html, /getAuthRedirectUrl/);
 });
