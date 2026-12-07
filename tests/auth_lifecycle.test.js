@@ -41,7 +41,7 @@ test("signup and password recovery use the same verified return destination", ()
 test("native callback is allowlisted by the app and PKCE code is validated before exchange", () => {
   assert.match(html, /parsed\.protocol==='altcards:'/);
   assert.match(html, /parsed\.hostname==='auth'/);
-  assert.match(html, /parsed\.pathname==='/callback'/);
+  assert.ok(html.includes("parsed.pathname==='/callback'"));
   assert.match(html, /_processedAuthCodes\.has\(code\)/);
   assert.match(html, /addListener\('appUrlOpen'/);
   assert.match(html, /getLaunchUrl\(\)/);
