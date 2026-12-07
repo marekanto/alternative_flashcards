@@ -24,6 +24,8 @@ test("Supabase client uses PKCE with manual callback exchange", () => {
   assert.match(html, /detectSessionInUrl:false/);
   assert.match(html, /exchangeCodeForSession\(code\)/);
   assert.match(html, /processWebAuthRedirect/);
+  assert.match(html, /new URLSearchParams\(parsed\.hash\.replace/);
+  assert.match(html, /queueMicrotask\(async\(\)=>/);
   assert.match(html, /getAuthRedirectUrl=\(\)=>isNativeAuthRuntime\(\)\?NATIVE_AUTH_CALLBACK_URL/);
 });
 
