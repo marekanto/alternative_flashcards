@@ -18,7 +18,8 @@
   },
   "dependencies": {
     "@capacitor/core": "8.6.3",
-    "@supabase/supabase-js": "2.120.0"
+    "@supabase/supabase-js": "2.120.0",
+    "@capacitor/app": "8.1.2"
   },
   "devDependencies": {
     "@capacitor/android": "8.6.3",
