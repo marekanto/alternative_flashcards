@@ -511,6 +511,8 @@ function showInfo(title, text) {
 const SUPABASE_URL='https://icwmcoxscwpswrhmfiht.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_saVIwdtGphXww4eraJIr-w_0qy5ShrO';
 const NATIVE_AUTH_CALLBACK_URL='altcards://auth/callback';
+// Enable only after Supabase Confirm Email, SMTP delivery and exact redirect allowlist are configured.
+const EMAIL_CONFIRMATION_REDIRECT_ENABLED=false;
 const isNativeAuthRuntime=()=>window.AltCardsNativeAuth?.isNative?.()===true;
 const getAuthRedirectUrl=()=>isNativeAuthRuntime()?NATIVE_AUTH_CALLBACK_URL:`${location.origin}${location.pathname}`;
 const createSupabaseClient=()=>{try{return window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{flowType:'pkce',detectSessionInUrl:false,autoRefreshToken:true,persistSession:true}})}catch(e){return null}};
@@ -669,7 +671,8 @@ function showLogin(){
     if(p.length<6){err.textContent=t('login.err.pass');return}
     const btn=signUp?$('#rbtn'):$('#lbtn'); const orig=btn.textContent;
     btn.textContent='⏳'; btn.disabled=true;
-    const r=signUp?await Sync.client.auth.signUp({email:e,password:p,options:{emailRedirectTo:getAuthRedirectUrl()}}):await Sync.client.auth.signInWithPassword({email:e,password:p});
+    const signUpOptions=EMAIL_CONFIRMATION_REDIRECT_ENABLED?{options:{emailRedirectTo:getAuthRedirectUrl()}}:{};
+    const r=signUp?await Sync.client.auth.signUp({email:e,password:p,...signUpOptions}):await Sync.client.auth.signInWithPassword({email:e,password:p});
     btn.textContent=orig; btn.disabled=false;
     if(r.error){err.textContent=r.error.message;return}
     if(signUp&&!r.data.session){err.textContent=t('login.err.confirm');return}
