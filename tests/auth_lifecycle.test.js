@@ -30,7 +30,8 @@ test("Supabase client uses PKCE with manual callback exchange", () => {
 });
 
 test("signup and password recovery use the same verified return destination", () => {
-  assert.match(html, /emailRedirectTo:getAuthRedirectUrl\(\)/);
+  assert.match(html, /EMAIL_CONFIRMATION_REDIRECT_ENABLED=false/);
+  assert.match(html, /EMAIL_CONFIRMATION_REDIRECT_ENABLED\?\{options:\{emailRedirectTo:getAuthRedirectUrl\(\)\}\}:\{\}/);
   assert.match(html, /resetPasswordForEmail\(e,\{redirectTo:getAuthRedirectUrl\(\)\}\)/);
   assert.match(html, /updateUser\(\{password\}\)/);
   assert.match(html, /event==='PASSWORD_RECOVERY'/);
