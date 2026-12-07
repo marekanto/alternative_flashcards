@@ -304,7 +304,7 @@ body.adding .add-grid textarea{margin:0;height:100%;min-height:90px;resize:none}
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><!-- ALT_CARDS_NATIVE_AUTH_PLUGIN --><script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const IS_DEV = location.protocol === 'file:' || new URLSearchParams(location.search).has('dev');
@@ -440,6 +440,19 @@ const TR={
   'moderation.inReview':{pl:'W trakcie',en:'In review',es:'En revisión'},
   'moderation.targetMissing':{pl:'Nie znaleziono autora tej talii.',en:'Could not find this deck author.',es:'No se encontró al autor de este mazo.'},
   'login.title':{pl:'AltCards',en:'AltCards',es:'AltCards'},'login.tagline':{pl:'Alternatywny sposób nauki.',en:'An alternative way to learn.',es:'Una forma alternativa de aprender.'},'login.subtitle':{pl:'Zaloguj się, aby zsynchronizować fiszki.',en:'Sign in to sync your cards.',es:'Inicia sesión para sincronizar tus tarjetas.'},'login.email':{pl:'E-mail',en:'Email',es:'Correo'},'login.password':{pl:'Hasło (min. 6 znaków)',en:'Password (min. 6)',es:'Contraseña (mín. 6)'},'login.login':{pl:'Zaloguj',en:'Sign in',es:'Iniciar sesión'},'login.signup':{pl:'Załóż konto',en:'Create account',es:'Crear cuenta'},'login.err.notConfig':{pl:'Brak konfiguracji.',en:'Not configured.',es:'Sin configuración.'},'login.err.confirm':{pl:'Sprawdź e-mail.',en:'Check email.',es:'Revisa el correo.'},'login.err.email':{pl:'Poprawny e-mail.',en:'Valid email.',es:'Correo válido.'},'login.err.pass':{pl:'Min. 6 znaków.',en:'Min. 6 characters.',es:'Mín. 6 caracteres.'},
+  'auth.forgot':{pl:'Nie pamiętasz hasła?',en:'Forgot password?',es:'¿Olvidaste tu contraseña?'},
+  'auth.reset.title':{pl:'Ustaw nowe hasło',en:'Set a new password',es:'Establece una nueva contraseña'},
+  'auth.reset.desc':{pl:'Wpisz nowe hasło do swojego konta.',en:'Enter a new password for your account.',es:'Introduce una nueva contraseña para tu cuenta.'},
+  'auth.reset.new':{pl:'Nowe hasło (min. 6 znaków)',en:'New password (min. 6 characters)',es:'Nueva contraseña (mín. 6 caracteres)'},
+  'auth.reset.confirm':{pl:'Powtórz nowe hasło',en:'Confirm new password',es:'Confirma la nueva contraseña'},
+  'auth.reset.update':{pl:'Zapisz nowe hasło',en:'Update password',es:'Actualizar contraseña'},
+  'auth.reset.mismatch':{pl:'Hasła nie są identyczne.',en:'Passwords do not match.',es:'Las contraseñas no coinciden.'},
+  'auth.reset.sent':{pl:'Jeśli konto z tym adresem istnieje, wyślemy na nie link do zmiany hasła.',en:'If an account exists for this address, a password reset link will be sent.',es:'Si existe una cuenta con esta dirección, se enviará un enlace para restablecer la contraseña.'},
+  'auth.reset.updated':{pl:'Hasło zostało zmienione.',en:'Your password has been updated.',es:'Tu contraseña se ha actualizado.'},
+  'auth.emailConfirmed':{pl:'Adres e-mail został potwierdzony.',en:'Email address confirmed.',es:'Dirección de correo confirmada.'},
+  'auth.linkError':{pl:'Nie udało się otworzyć linku',en:'Could not open the link',es:'No se pudo abrir el enlace'},
+  'auth.linkExpired':{pl:'Link jest nieprawidłowy lub wygasł. Poproś o nowy.',en:'This link is invalid or has expired. Request a new one.',es:'Este enlace no es válido o ha caducado. Solicita uno nuevo.'},
+  'auth.back':{pl:'Wróć do logowania',en:'Back to sign in',es:'Volver al inicio de sesión'},
   'nick.title':{pl:'Witaj w społeczności!',en:'Welcome to the community!',es:'¡Bienvenido a la comunidad!'},'nick.desc':{pl:'Aplikacja się rozwija! Wprowadzamy rankingi i bibliotekę talii. Wybierz swój unikalny pseudonim, który będzie widoczny publicznie.',en:'The app is growing! We are adding leaderboards and a deck library. Choose your unique nickname, which will be publicly visible.',es:'¡La aplicación está creciendo! Añadimos clasificaciones y una biblioteca de mazos. Elige tu apodo único, que será visible públicamente.'},'nick.btn':{pl:'Zapisz pseudonim',en:'Save nickname',es:'Guardar apodo'},'nick.taken':{pl:'Ten nick jest już zajęty.',en:'This nickname is taken.',es:'Este apodo ya está en uso.'},'nick.short':{pl:'Min. 3 znaki.',en:'Min. 3 characters.',es:'Mín. 3 caracteres.'},'nick.welcome':{pl:'Witaj, {n}!',en:'Welcome, {n}!',es:'¡Bienvenido, {n}!'},'nick.offlineTitle':{pl:'Brak połączenia',en:'No connection',es:'Sin conexión'},'nick.offlineDesc':{pl:'Nie udało się potwierdzić pseudonimu. Połącz się z internetem i spróbuj ponownie.',en:'Your nickname could not be verified. Connect to the internet and try again.',es:'No se pudo verificar tu apodo. Conéctate a internet e inténtalo de nuevo.'},'nick.offlineStateDesc':{pl:'Nie znaleziono lokalnej kopii Twoich danych. Połącz się z internetem, aby je pobrać.',en:'No local copy of your learning data was found. Connect to the internet to download it.',es:'No se encontró una copia local de tus datos. Conéctate a internet para descargarlos.'},'nick.retry':{pl:'Spróbuj ponownie',en:'Try again',es:'Intentar de nuevo'},
   'common.cancel':{pl:'Anuluj',en:'Cancel',es:'Cancelar'},'common.ok':{pl:'OK',en:'OK',es:'OK'},'common.info':{pl:'Info',en:'Info',es:'Info'},
   'tut.title':{pl:'Witaj w AltCards! 👋',en:'Welcome to AltCards! 👋',es:'¡Bienvenido a AltCards! 👋'},'tut.step1':{pl:'➕ <b>Dodawaj karty</b> albo skorzystaj z Biblioteki talii – wpisz słowo i tłumaczenie lub skopiuj gotową talię.',en:'➕ <b>Add cards</b> or use the Deck Library – enter word and translation or copy a ready deck.',es:'➕ <b>Añade tarjetas</b> o usa la Biblioteca de mazos – introduce la palabra y su traducción o copia un mazo listo.'},'tut.step2':{pl:'🧠 <b>Ucz się</b> – apka sama przypomni Ci, kiedy powtórzyć materiał.',en:'🧠 <b>Study</b> – the app reminds you when to review.',es:'🧠 <b>Estudia</b> – la app te recuerda cuándo repasar.'},'tut.step3':{pl:'☁️ <b>Synchronizuj</b> – Twoje postępy w chmurze.',en:'☁️ <b>Sync</b> – your progress in the cloud.',es:'☁️ <b>Sincroniza</b> – tu progreso en la nube.'},'tut.btn':{pl:'Zaczynamy! 🚀',en:'Let\'s start! 🚀',es:'¡Empecemos! 🚀'},'tut.moreBtn':{pl:'📚 Szczegółowa instrukcja',en:'📚 Detailed guide',es:'📚 Guía detallada'},'tut.g.back':{pl:'← Wróć',en:'← Back',es:'← Volver'},
@@ -497,7 +510,12 @@ function showInfo(title, text) {
 
 const SUPABASE_URL='https://icwmcoxscwpswrhmfiht.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_saVIwdtGphXww4eraJIr-w_0qy5ShrO';
-const createSupabaseClient=()=>{try{return window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY)}catch(e){return null}};
+const NATIVE_AUTH_CALLBACK_URL='altcards://auth/callback';
+// Enable only after Supabase Confirm Email, SMTP delivery and exact redirect allowlist are configured.
+const EMAIL_CONFIRMATION_REDIRECT_ENABLED=false;
+const isNativeAuthRuntime=()=>window.AltCardsNativeAuth?.isNative?.()===true;
+const getAuthRedirectUrl=()=>isNativeAuthRuntime()?NATIVE_AUTH_CALLBACK_URL:`${location.origin}${location.pathname}`;
+const createSupabaseClient=()=>{try{return window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{flowType:'pkce',detectSessionInUrl:false,autoRefreshToken:true,persistSession:true}})}catch(e){return null}};
 
 let Sync=null, S=null, undoStack=[], tab='study', sess=null, flip=false, imgRev=false, sd='', lastDeck='', lbTab='day';
 let studyTypedRecall = false, studyTypedText = '';
@@ -640,6 +658,7 @@ function showLogin(){
     <p class="mu" style="text-align:center;margin-bottom:28px">${t('login.tagline')}</p>
     <input id="lemail" type="email" placeholder="${t('login.email')}">
     <div class="pass-wrap"><input id="lpass" type="password" placeholder="${t('login.password')}"><button class="pass-toggle" type="button" onclick="const p=document.getElementById('lpass');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'👁️':'🙈'">👁️</button></div>
+    <button class="s" id="forgot-pass" type="button" style="width:100%;border:0;background:transparent;color:var(--ac);text-align:right;padding:0 2px 10px">${t('auth.forgot')}</button>
     <button class="p" id="lbtn" style="margin-top:8px">${t('login.login')}</button>
     <button class="s" id="rbtn" style="width:100%;border:none;background:transparent;color:var(--ac)">${t('login.signup')}</button>
     <p class="mu" id="lerr" style="color:#ef4444;text-align:center;margin-top:12px"></p>
@@ -652,7 +671,8 @@ function showLogin(){
     if(p.length<6){err.textContent=t('login.err.pass');return}
     const btn=signUp?$('#rbtn'):$('#lbtn'); const orig=btn.textContent;
     btn.textContent='⏳'; btn.disabled=true;
-    const r=signUp?await Sync.client.auth.signUp({email:e,password:p}):await Sync.client.auth.signInWithPassword({email:e,password:p});
+    const signUpOptions=EMAIL_CONFIRMATION_REDIRECT_ENABLED?{options:{emailRedirectTo:getAuthRedirectUrl()}}:{};
+    const r=signUp?await Sync.client.auth.signUp({email:e,password:p,...signUpOptions}):await Sync.client.auth.signInWithPassword({email:e,password:p});
     btn.textContent=orig; btn.disabled=false;
     if(r.error){err.textContent=r.error.message;return}
     if(signUp&&!r.data.session){err.textContent=t('login.err.confirm');return}
@@ -663,6 +683,65 @@ function showLogin(){
   $('#lbtn').onclick=()=>go(false);
   $('#rbtn').onclick=()=>go(true);
   $('#lpass').onkeydown=e=>{if(e.key==='Enter')go(false)};
+  $('#forgot-pass').onclick=async()=>{
+    const e=$('#lemail').value.trim(),err=$('#lerr'),btn=$('#forgot-pass');
+    err.textContent='';
+    if(!e||!e.includes('@')){err.textContent=t('login.err.email');return}
+    btn.disabled=true;
+    try{
+      const {error}=await Sync.client.auth.resetPasswordForEmail(e,{redirectTo:getAuthRedirectUrl()});
+      if(error)err.textContent=error.message;
+      else err.textContent=t('auth.reset.sent');
+    }catch(error){err.textContent=error?.message||t('auth.linkError');}
+    finally{btn.disabled=false;}
+  };
+}
+
+function showPasswordReset(){
+  document.body.classList.add('locked');
+  $('#login')?.remove();
+  $('#md')?.remove();
+  const d=document.createElement('div');d.id='md';
+  d.innerHTML=`<div class="mb" style="max-width:420px">
+    <h3>${t('auth.reset.title')}</h3>
+    <p class="mu" style="margin-bottom:18px">${t('auth.reset.desc')}</p>
+    <input id="auth-reset-new" type="password" autocomplete="new-password" minlength="6" placeholder="${t('auth.reset.new')}">
+    <input id="auth-reset-confirm" type="password" autocomplete="new-password" minlength="6" placeholder="${t('auth.reset.confirm')}">
+    <p class="mu" id="auth-reset-error" role="status" aria-live="polite" style="color:#ef4444"></p>
+    <button class="p" id="auth-reset-submit">${t('auth.reset.update')}</button>
+    <button class="s" id="auth-reset-cancel" style="width:100%;border:0;background:transparent;color:var(--ac)">${t('auth.back')}</button>
+  </div>`;
+  document.body.appendChild(d);
+  $('#auth-reset-submit').onclick=async()=>{
+    const password=$('#auth-reset-new').value,confirm=$('#auth-reset-confirm').value;
+    const err=$('#auth-reset-error'),btn=$('#auth-reset-submit');
+    err.textContent='';
+    if(password.length<6){err.textContent=t('login.err.pass');return;}
+    if(password!==confirm){err.textContent=t('auth.reset.mismatch');return;}
+    btn.disabled=true;
+    try{
+      const {error}=await Sync.client.auth.updateUser({password});
+      if(error){err.textContent=error.message;return;}
+      d.remove();document.body.classList.remove('locked');toast(t('auth.reset.updated'));
+    }catch(error){err.textContent=error?.message||t('auth.linkError');}
+    finally{btn.disabled=false;}
+  };
+  $('#auth-reset-cancel').onclick=async()=>{
+    const err=$('#auth-reset-error'),btn=$('#auth-reset-cancel');
+    btn.disabled=true;
+    try{
+      const {error}=await Sync.client.auth.signOut();
+      if(error){err.textContent=error.message;return;}
+      d.remove();document.body.classList.remove('locked');showLogin();
+    }catch(error){err.textContent=error?.message||t('auth.linkError');}
+    finally{btn.disabled=false;}
+  };
+}
+
+function showAuthLinkError(message){
+  const safeMessage=String(message||t('auth.linkExpired')).slice(0,240);
+  if($('#lerr')) $('#lerr').textContent=safeMessage;
+  else showInfo(t('auth.linkError'),esc(safeMessage));
 }
 
 function changeLoginLang(v){
@@ -694,6 +773,73 @@ Sync = {
     if(!userId)return;
     try{localStorage.removeItem('altcards-profile-'+userId)}catch(e){}
   },
+  _initialized:false,
+  _authRedirectPending:false,
+  _processedAuthCodes:new Set(),
+  _authCallbackMessage:'',
+  _nativeAuthListenerReady:false,
+  async handleAuthRedirectUrl(rawUrl){
+    let parsed;
+    try{parsed=new URL(rawUrl);}catch(e){return;}
+    const params=new URLSearchParams(parsed.search);
+    const fragmentParams=new URLSearchParams(parsed.hash.replace(/^#/,''));
+    for(const [key,value] of fragmentParams.entries())if(!params.has(key))params.set(key,value);
+    const hasCallbackParams=['code','error','error_code','error_description'].some(key=>params.has(key));
+    const nativeCallback=parsed.protocol==='altcards:'&&parsed.hostname==='auth'&&parsed.pathname==='/callback';
+    const browserCallback=['https:','http:'].includes(parsed.protocol)&&parsed.origin===location.origin&&parsed.pathname===location.pathname&&hasCallbackParams;
+    if(!nativeCallback&&!browserCallback)return;
+    const callbackError=params.get('error_description')||params.get('error')||params.get('error_code');
+    if(callbackError){
+      this._authCallbackMessage=callbackError;
+      if(this._initialized)showAuthLinkError(callbackError);
+      return;
+    }
+    const code=params.get('code');
+    if(!code){
+      this._authCallbackMessage=t('auth.linkExpired');
+      if(this._initialized)showAuthLinkError(this._authCallbackMessage);
+      return;
+    }
+    if(this._processedAuthCodes.has(code))return;
+    this._processedAuthCodes.add(code);
+    this._authRedirectPending=true;
+    const {error}=await this.client.auth.exchangeCodeForSession(code);
+    if(error){
+      this._authRedirectPending=false;
+      this._authCallbackMessage=error.message||t('auth.linkExpired');
+      if(this._initialized)showAuthLinkError(this._authCallbackMessage);
+      return;
+    }
+    if(browserCallback){
+      const cleanUrl=new URL(location.href);
+      const authKeys=['code','error','error_code','error_description'];
+      authKeys.forEach(key=>cleanUrl.searchParams.delete(key));
+      const cleanHashParams=new URLSearchParams(cleanUrl.hash.replace(/^#/,''));
+      authKeys.forEach(key=>cleanHashParams.delete(key));
+      cleanUrl.hash=cleanHashParams.toString()?'#'+cleanHashParams.toString():'';
+      history.replaceState({},document.title,cleanUrl.pathname+cleanUrl.search+cleanUrl.hash);
+    }
+  },
+  async processWebAuthRedirect(){
+    if(isNativeAuthRuntime())return;
+    const params=new URLSearchParams(location.search);
+    const fragmentParams=new URLSearchParams(location.hash.replace(/^#/,''));
+    if(['code','error','error_code','error_description'].some(key=>params.has(key)||fragmentParams.has(key)))await this.handleAuthRedirectUrl(location.href);
+  },
+  async setupNativeAuthRedirects(){
+    const native=window.AltCardsNativeAuth;
+    if(!native?.isNative?.()||!native.App||this._nativeAuthListenerReady)return;
+    this._nativeAuthListenerReady=true;
+    await native.App.addListener('appUrlOpen',({url})=>{
+      this.handleAuthRedirectUrl(url).catch(error=>{
+        const message=error?.message||t('auth.linkExpired');
+        this._authCallbackMessage=message;
+        if(this._initialized)showAuthLinkError(message);
+      });
+    });
+    const launch=await native.App.getLaunchUrl();
+    if(launch?.url)await this.handleAuthRedirectUrl(launch.url);
+  },
   async init(){
     if(!this.client){showLogin();return}
     window.addEventListener('online',()=>{
@@ -703,16 +849,44 @@ Sync = {
       });
     });
     try {
-      const {data:{session}} = await this.client.auth.getSession();
-      this.user = session?.user || null;
-      if(this.user) await this.startSession();
-      else showLogin();
-      this.client.auth.onAuthStateChange(async(_e,s)=>{
+      this.client.auth.onAuthStateChange((event,s)=>{
+        if(event==='INITIAL_SESSION')return;
         this.user = s?.user || null;
         this.profile = null; this.profileOffline = false; this.offlineWorkspaceUnavailable = false;
-        if(this.user) await this.startSession();
-        else showLogin();
+        if(event==='PASSWORD_RECOVERY'){
+          this._authRedirectPending=false;
+          queueMicrotask(()=>{
+            showPasswordReset();
+            if(this.user)this.startSession().catch(e=>console.warn('Sync.recovery session setup failed:',e));
+          });
+          return;
+        }
+        queueMicrotask(async()=>{
+          try{
+            if(this.user) await this.startSession();
+            else showLogin();
+            if(event==='SIGNED_IN'&&this._authRedirectPending){
+              this._authRedirectPending=false;
+              toast(t('auth.emailConfirmed'));
+            }
+          }catch(error){
+            console.warn('Sync.auth state setup failed:',error);
+            showAuthLinkError(error?.message||t('auth.linkExpired'));
+          }
+        });
       });
+      await this.processWebAuthRedirect();
+      await this.setupNativeAuthRedirects();
+      const {data:{session}} = await this.client.auth.getSession();
+      this.user = session?.user || this.user || null;
+      if(this.user) await this.startSession();
+      else showLogin();
+      this._initialized=true;
+      if(this._authCallbackMessage){
+        const message=this._authCallbackMessage;
+        this._authCallbackMessage='';
+        showAuthLinkError(message);
+      }
     } catch(e) {
       this.user = null;
       if(S && S.cards && S.cards.length) { hideLogin(); render(); }

@@ -107,6 +107,9 @@ jobs:
       - name: Test account deletion security contract
         run: node tests/sql/account_deletion_contract.test.js
 
+      - name: Test authentication recovery and deep-link contract
+        run: node tests/auth_lifecycle.test.js
+
       - name: Compile Python sources
         run: python -B -m py_compile agent/*.py tests/*.py
 

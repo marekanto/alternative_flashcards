@@ -8,6 +8,8 @@ const config = JSON.parse(
 );
 const bundlePath = new URL("../www/assets/supabase.js", import.meta.url);
 const bundle = await readFile(bundlePath, "utf8");
+const nativeAuthBundlePath = new URL("../www/assets/native-auth.js", import.meta.url);
+const nativeAuthBundle = await readFile(nativeAuthBundlePath, "utf8");
 const noticeSource = await readFile(new URL("../dsa-notice.html", import.meta.url), "utf8");
 const noticeHtml = await readFile(new URL("../www/dsa-notice.html", import.meta.url), "utf8");
 
@@ -29,6 +31,15 @@ test("Supabase bundle is present and exposes the legacy global API", async () =>
   assert.match(bundle, /createClient/);
 });
 
+
+test("Capacitor build bundles the native auth deep-link bridge", async () => {
+  const bundleStats = await stat(nativeAuthBundlePath);
+  assert.ok(bundleStats.size > 1_000, "Native auth plugin bundle unexpectedly small");
+  assert.ok(html.includes("addListener('appUrlOpen'"));
+  assert.match(nativeAuthBundle, /getLaunchUrl/);
+  assert.match(html, /<script src="\.\/assets\/native-auth\.js"><\/script>/);
+  assert.doesNotMatch(html, /ALT_CARDS_NATIVE_AUTH_PLUGIN/);
+});
 
 test("Capacitor build includes the standalone DSA notice page without modifying it", () => {
   assert.equal(noticeHtml, noticeSource);
