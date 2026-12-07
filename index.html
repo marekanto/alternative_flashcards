@@ -778,16 +778,20 @@ Sync = {
   async handleAuthRedirectUrl(rawUrl){
     let parsed;
     try{parsed=new URL(rawUrl);}catch(e){return;}
+    const params=new URLSearchParams(parsed.search);
+    const fragmentParams=new URLSearchParams(parsed.hash.replace(/^#/,''));
+    for(const [key,value] of fragmentParams.entries())if(!params.has(key))params.set(key,value);
+    const hasCallbackParams=['code','error','error_code','error_description'].some(key=>params.has(key));
     const nativeCallback=parsed.protocol==='altcards:'&&parsed.hostname==='auth'&&parsed.pathname==='/callback';
-    const browserCallback=['https:','http:'].includes(parsed.protocol)&&parsed.origin===location.origin&&parsed.pathname===location.pathname&&(parsed.searchParams.has('code')||parsed.searchParams.has('error'));
+    const browserCallback=['https:','http:'].includes(parsed.protocol)&&parsed.origin===location.origin&&parsed.pathname===location.pathname&&hasCallbackParams;
     if(!nativeCallback&&!browserCallback)return;
-    const callbackError=parsed.searchParams.get('error_description')||parsed.searchParams.get('error');
+    const callbackError=params.get('error_description')||params.get('error')||params.get('error_code');
     if(callbackError){
       this._authCallbackMessage=callbackError;
       if(this._initialized)showAuthLinkError(callbackError);
       return;
     }
-    const code=parsed.searchParams.get('code');
+    const code=params.get('code');
     if(!code){
       this._authCallbackMessage=t('auth.linkExpired');
       if(this._initialized)showAuthLinkError(this._authCallbackMessage);
@@ -805,14 +809,19 @@ Sync = {
     }
     if(browserCallback){
       const cleanUrl=new URL(location.href);
-      ['code','error','error_code','error_description'].forEach(key=>cleanUrl.searchParams.delete(key));
+      const authKeys=['code','error','error_code','error_description'];
+      authKeys.forEach(key=>cleanUrl.searchParams.delete(key));
+      const cleanHashParams=new URLSearchParams(cleanUrl.hash.replace(/^#/,''));
+      authKeys.forEach(key=>cleanHashParams.delete(key));
+      cleanUrl.hash=cleanHashParams.toString()?'#'+cleanHashParams.toString():'';
       history.replaceState({},document.title,cleanUrl.pathname+cleanUrl.search+cleanUrl.hash);
     }
   },
   async processWebAuthRedirect(){
     if(isNativeAuthRuntime())return;
     const params=new URLSearchParams(location.search);
-    if(params.has('code')||params.has('error'))await this.handleAuthRedirectUrl(location.href);
+    const fragmentParams=new URLSearchParams(location.hash.replace(/^#/,''));
+    if(['code','error','error_code','error_description'].some(key=>params.has(key)||fragmentParams.has(key)))await this.handleAuthRedirectUrl(location.href);
   },
   async setupNativeAuthRedirects(){
     const native=window.AltCardsNativeAuth;
@@ -837,22 +846,31 @@ Sync = {
       });
     });
     try {
-      this.client.auth.onAuthStateChange(async(event,s)=>{
+      this.client.auth.onAuthStateChange((event,s)=>{
         if(event==='INITIAL_SESSION')return;
         this.user = s?.user || null;
         this.profile = null; this.profileOffline = false; this.offlineWorkspaceUnavailable = false;
         if(event==='PASSWORD_RECOVERY'){
           this._authRedirectPending=false;
-          showPasswordReset();
-          if(this.user)this.startSession().catch(e=>console.warn('Sync.recovery session setup failed:',e));
+          queueMicrotask(()=>{
+            showPasswordReset();
+            if(this.user)this.startSession().catch(e=>console.warn('Sync.recovery session setup failed:',e));
+          });
           return;
         }
-        if(this.user) await this.startSession();
-        else showLogin();
-        if(event==='SIGNED_IN'&&this._authRedirectPending){
-          this._authRedirectPending=false;
-          toast(t('auth.emailConfirmed'));
-        }
+        queueMicrotask(async()=>{
+          try{
+            if(this.user) await this.startSession();
+            else showLogin();
+            if(event==='SIGNED_IN'&&this._authRedirectPending){
+              this._authRedirectPending=false;
+              toast(t('auth.emailConfirmed'));
+            }
+          }catch(error){
+            console.warn('Sync.auth state setup failed:',error);
+            showAuthLinkError(error?.message||t('auth.linkExpired'));
+          }
+        });
       });
       await this.processWebAuthRedirect();
       await this.setupNativeAuthRedirects();
