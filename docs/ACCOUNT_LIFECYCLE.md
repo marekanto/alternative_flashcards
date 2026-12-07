@@ -1,6 +1,6 @@
 # AltCards — account lifecycle operations
 
-**Status (6 December 2026):** this is an implementation note, not evidence that recovery or account deletion is fully operational. The repository change in PR #158 hardens the account-deletion RPC and improves client cleanup after a successful deletion. Its database migration is **not deployed to production**. Password recovery, email confirmation and mobile deep-link handling remain incomplete.
+**Status (7 December 2026):** implementation work for password recovery, email confirmation and mobile deep links is in the feature branch `feat/auth-recovery-deep-links`. It is not yet merged or end-to-end tested. PR #158 hardens the account-deletion RPC and improves client cleanup after a successful deletion. Its database migration is **not deployed to production**. No production Auth setting, SMTP configuration, DNS record or account has been changed.
 
 ## Production Auth settings — owner-confirmed read-only review
 
@@ -61,18 +61,25 @@ Current production FK inspection indicates:
 
 The last point is a product/controller decision still required in #134: determine whether a source deck's deletion should also invalidate or remove copied cards from other users' independent learning data, and how copyright/illegal-content takedowns differ from voluntary source deletion. Do not silently expand the deletion RPC to modify other users' learning state without that decision.
 
-## Email confirmation and password recovery — still pending
+## Email confirmation and password recovery — implementation in progress
 
-The app currently has no password-reset request UI/handler, no explicit `PASSWORD_RECOVERY` state handling and no configured native return route for email links. Signup calls Supabase `signUp({ email, password })` without an explicit `emailRedirectTo` route. The native projects do not currently expose a completed AltCards auth callback flow.
+The feature branch `feat/auth-recovery-deep-links` adds:
+
+- Supabase Auth `flowType: 'pkce'` with explicit code exchange after browser redirects and native deep links. Automatic URL detection is disabled so the app registers its auth listener before processing the one-time authorization code.
+- A localized “Forgot password?” action using `resetPasswordForEmail`, a localized new-password form triggered by `PASSWORD_RECOVERY`, and `updateUser({ password })` with minimum-length and confirmation checks.
+- `emailRedirectTo` for signup and `redirectTo` for password recovery. The web return address is derived from the app's current origin and pathname: the currently deployed GitHub Pages path is `https://marekanto.github.io/alternative_flashcards/`; after the custom domain is connected, this naturally becomes `https://getaltcards.com/`.
+- Capacitor `@capacitor/app` 8.1.2, a bundled native bridge, cold-start `getLaunchUrl()` handling and warm `appUrlOpen` handling for the validated `altcards://auth/callback` URI. Android and iOS both register the `altcards` scheme.
+- Callback code is exchanged once through the same Supabase client and PKCE verifier; codes from unrelated URLs are ignored. Invalid/expired callbacks show an actionable error.
+
+**Not yet verified:** PR CI, signup confirmation, recovery request, password update, re-login and expired/invalid links on web, Android and iOS. Repository implementation does not prove that the configured Auth settings or email delivery are operational.
 
 Required before this gate can be closed:
 
 1. Select and configure a working custom SMTP provider in the Supabase Dashboard. Do not put SMTP credentials in Git, app source or this document.
-2. Agree the exact production web callback and native callback scheme. The current Supabase Site URL/Redirect URLs are unsuitable and empty; no production redirect allowlist change has been made.
-3. Implement PKCE callback handling for browser and Capacitor iOS/Android, including cold-start URL and in-app URL-open events, and handle `PASSWORD_RECOVERY` before presenting a password-update form.
-4. Implement a localized “Forgot password?” request and usable confirmation/reset return states.
-5. Test signup confirmation, recovery request, email link, password update, re-login and expired/invalid link handling on web, Android and iOS.
-6. Only after the code path and test destinations are ready, update Supabase Site URL and Redirect URL allowlist manually in Dashboard. Record the approved exact URLs and a screenshot/export of settings without exposing secrets.
+2. Keep the production Auth settings unchanged until the PR is merged and a delivery provider has been selected. Then manually set the web Site URL to the approved primary web origin and add the exact current web return URL, the future `https://getaltcards.com/` return URL when that domain is serving the app, and `altcards://auth/callback` to the Redirect URL allowlist. Do not add broad wildcard redirects.
+3. Enable email confirmation only after SMTP and redirect allowlist are configured and the owner approves the change.
+4. Test signup confirmation, recovery request, email link, password update, re-login and expired/invalid link handling on web, Android and iOS using disposable accounts.
+5. Record the approved exact URLs and a screenshot/export of Auth settings without exposing secrets.
 
 ## Required disposable-account deletion test
 
